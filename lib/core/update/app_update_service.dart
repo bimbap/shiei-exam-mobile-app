@@ -115,8 +115,8 @@ class AppUpdateService {
   static const MethodChannel _platformChannel = MethodChannel('id.shiei/lockdown');
   final ApiClient _api = ApiClient();
 
-  static String _runtimeAppVersion = '2.7.0';
-  static int _runtimeAppBuild = 9;
+  static String _runtimeAppVersion = '2.8.0';
+  static int _runtimeAppBuild = 10;
 
   static String get currentAppVersion => _runtimeAppVersion;
   static int get currentAppBuild => _runtimeAppBuild;
@@ -163,10 +163,34 @@ class AppUpdateService {
   // Local fallback changelogs to ensure offline availability
   static final List<VersionChangelog> fallbackChangelogs = [
     VersionChangelog(
+      version: '2.8.0',
+      buildNumber: '2026.10',
+      releaseDate: '30 November 2026',
+      isLatest: true,
+      title: 'Pembaruan Aplikasi v2.8.0',
+      headline: 'Pembaruan v2.8.0 menghadirkan dukungan penuh Bahasa Universal (Indonesia ↔ English) secara real-time di seluruh halaman siswa dan portal pengawas.',
+      categories: [
+        ChangelogCategory(
+          name: 'Fitur Baru',
+          items: [
+            'Bahasa Universal (ID ↔ EN): Alihkan bahasa antarmuka secara instan dari layar Login, Pengaturan, maupun Profil Pengawas tanpa restart aplikasi.',
+            'Dukungan Bilingual Menyeluruh: Seluruh alur siswa, ujian, penguncian, notifikasi, serta Portal Pengawas & Admin kini tersedia dalam Bahasa Indonesia dan Inggris.',
+          ],
+        ),
+        ChangelogCategory(
+          name: 'Peningkatan & Perbaikan',
+          items: [
+            'Format Tanggal & Durasi Adaptif: Penyesuaian otomatis format waktu dan label durasi mengikuti bahasa aktif.',
+            'Konsistensi Identitas Visual: Penyelarasan ikon Dual-Arc S dan penyempurnaan tata letak komponen di berbagai ukuran layar.',
+          ],
+        ),
+      ],
+    ),
+    VersionChangelog(
       version: '2.7.0',
       buildNumber: '2026.9',
       releaseDate: '18 November 2026',
-      isLatest: true,
+      isLatest: false,
       title: 'Pembaruan Aplikasi v2.7.0',
       headline: 'Pembaruan v2.7.0 menghadirkan proteksi ruang penyimpanan otomatis saat update OTA serta peningkatan keamanan pergantian akun & validasi form.',
       categories: [
