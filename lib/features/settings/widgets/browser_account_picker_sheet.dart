@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../../core/auth/token_storage.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../core/lockdown/volume_lock_service.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../exam_player/url_exam_player.dart';
@@ -113,8 +114,8 @@ class BrowserAccountPickerSheet {
                       Expanded(
                         child: Text(
                           isActiveTarget
-                              ? 'Putuskan & Hapus Akun?'
-                              : 'Hapus Akun dari Daftar?',
+                              ? tr('Putuskan & Hapus Akun?', 'Disconnect & Remove Account?')
+                              : tr('Hapus Akun dari Daftar?', 'Remove Account from List?'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -126,8 +127,14 @@ class BrowserAccountPickerSheet {
                   ),
                   content: Text(
                     isActiveTarget
-                        ? 'Akun $email saat ini terhubung di peramban ujian.\n\nMemutuskan akan menghapus sesi & cookie web secara permanen serta menghilangkannya dari daftar pilih cepat.'
-                        : 'Akun $email akan dihapus dari daftar pilih cepat SHIEI. Anda tetap bisa login lagi kapan saja.',
+                        ? tr(
+                            'Akun $email saat ini terhubung di peramban ujian.\n\nMemutuskan akan menghapus sesi & cookie web secara permanen serta menghilangkannya dari daftar pilih cepat.',
+                            'Account $email is currently connected in the exam browser.\n\nDisconnecting will permanently clear web sessions & cookies and remove it from the quick-pick list.',
+                          )
+                        : tr(
+                            'Akun $email akan dihapus dari daftar pilih cepat SHIEI. Anda tetap bisa login lagi kapan saja.',
+                            'Account $email will be removed from SHIEI quick-pick list. You can still sign in again anytime.',
+                          ),
                     style: TextStyle(
                       fontSize: 12.2,
                       height: 1.45,
@@ -149,9 +156,9 @@ class BrowserAccountPickerSheet {
                               ),
                             ),
                             onPressed: () => Navigator.pop(dlgCtx, false),
-                            child: const Text(
-                              'Batal',
-                              style: TextStyle(fontWeight: FontWeight.w600),
+                            child: Text(
+                              tr('Batal', 'Cancel'),
+                              style: const TextStyle(fontWeight: FontWeight.w600),
                             ),
                           ),
                         ),
@@ -169,7 +176,9 @@ class BrowserAccountPickerSheet {
                             ),
                             onPressed: () => Navigator.pop(dlgCtx, true),
                             child: Text(
-                              isActiveTarget ? 'Ya, Putuskan' : 'Ya, Hapus',
+                              isActiveTarget
+                                  ? tr('Ya, Putuskan', 'Yes, Disconnect')
+                                  : tr('Ya, Hapus', 'Yes, Remove'),
                               style:
                                   const TextStyle(fontWeight: FontWeight.w700),
                             ),
@@ -250,7 +259,7 @@ class BrowserAccountPickerSheet {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Pilih Akun Google',
+                                tr('Pilih Akun Google', 'Select Google Account'),
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w800,
@@ -259,7 +268,10 @@ class BrowserAccountPickerSheet {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Pilih akun cepat atau hapus akun yang tidak dipakai',
+                                tr(
+                                  'Pilih akun cepat atau hapus akun yang tidak dipakai',
+                                  'Quickly pick an account or remove unused accounts',
+                                ),
                                 style: TextStyle(fontSize: 11.5, color: subColor),
                               ),
                             ],
@@ -285,7 +297,10 @@ class BrowserAccountPickerSheet {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Belum ada akun Google tersimpan di daftar.',
+                              tr(
+                                'Belum ada akun Google tersimpan di daftar.',
+                                'No Google accounts saved in the list yet.',
+                              ),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 12.5,
@@ -295,7 +310,10 @@ class BrowserAccountPickerSheet {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Tekan tombol di bawah untuk login ke akun Google baru.',
+                              tr(
+                                'Tekan tombol di bawah untuk login ke akun Google baru.',
+                                'Tap the button below to sign in to a new Google account.',
+                              ),
                               textAlign: TextAlign.center,
                               style: TextStyle(fontSize: 11.2, color: subColor),
                             ),
@@ -402,10 +420,10 @@ class BrowserAccountPickerSheet {
                                             const SizedBox(height: 1),
                                             Text(
                                               isActive
-                                                  ? 'Akun terhubung saat ini'
+                                                  ? tr('Akun terhubung saat ini', 'Currently connected account')
                                                   : (isSaved
-                                                      ? 'Tersimpan di SHIEI'
-                                                      : 'Akun Google Perangkat'),
+                                                      ? tr('Tersimpan di SHIEI', 'Saved in SHIEI')
+                                                      : tr('Akun Google Perangkat', 'Device Google Account')),
                                               style: TextStyle(
                                                 fontSize: 10.8,
                                                 fontWeight: isActive
@@ -429,7 +447,7 @@ class BrowserAccountPickerSheet {
                                           ),
                                         ),
                                       IconButton(
-                                        tooltip: 'Hapus akun dari daftar',
+                                        tooltip: tr('Hapus akun dari daftar', 'Remove account from list'),
                                         visualDensity: VisualDensity.compact,
                                         constraints: const BoxConstraints(
                                           minWidth: 34,
@@ -469,9 +487,9 @@ class BrowserAccountPickerSheet {
                         ),
                       ),
                       icon: const Icon(Icons.person_add_alt_1_rounded, size: 17),
-                      label: const Text(
-                        'Masuk dengan Akun Google Lain',
-                        style: TextStyle(
+                      label: Text(
+                        tr('Masuk dengan Akun Google Lain', 'Sign in with Another Google Account'),
+                        style: const TextStyle(
                           fontSize: 12.2,
                           fontWeight: FontWeight.bold,
                         ),
@@ -490,9 +508,9 @@ class BrowserAccountPickerSheet {
                         ),
                       ),
                       onPressed: () => Navigator.pop(sheetCtx),
-                      child: const Text(
-                        'Batal',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                      child: Text(
+                        tr('Batal', 'Cancel'),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],

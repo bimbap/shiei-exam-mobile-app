@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/auth/token_storage.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../shared/theme/app_theme.dart';
 
 /// Comprehensive 2-phase Onboarding Tour for Students:
@@ -116,54 +117,80 @@ class _AppTourDialogState extends State<AppTourDialog> with TickerProviderStateM
   late Animation<double> _pulseAnimation;
   Rect? _previousRect;
 
-  late final List<Map<String, dynamic>> _steps;
-
-  @override
-  void initState() {
-    super.initState();
+  List<Map<String, dynamic>> get _steps {
     final keys = widget.targetKeys;
-    _steps = [
+    return [
       {
-        'title': 'Identitas & Status Siswa',
-        'desc':
-            'Kartu digital resmi menampilkan nama lengkap, NISN, kelas, dan status kehadiran akunmu yang terdaftar resmi di sekolah.',
-        'tip': 'Tips: Pastikan data nama dan kelas sesuai dengan akun terdaftar di sekolahmu.',
+        'title': tr('Identitas & Status Siswa', 'Student Identity & Status'),
+        'desc': tr(
+          'Kartu digital resmi menampilkan nama lengkap, NISN, kelas, dan status kehadiran akunmu yang terdaftar resmi di sekolah.',
+          'Your official digital card displays your full name, NISN, class, and registered school account status.',
+        ),
+        'tip': tr(
+          'Tips: Pastikan data nama dan kelas sesuai dengan akun terdaftar di sekolahmu.',
+          'Tip: Make sure your name and class match your official school account.',
+        ),
         'tabIndex': 0,
         'key': keys?.studentCardKey ?? AppTourKeys.studentCardKey,
       },
       {
-        'title': 'Pencarian Jadwal Ujian',
-        'desc':
-            'Temukan mata pelajaran, judul ujian, atau guru pengampu secara instan tanpa perlu menggulir daftar panjang.',
-        'tip': 'Tips: Cukup ketik sebagian nama mapel untuk langsung menyaring jadwal ujian yang ingin kamu ikuti.',
+        'title': tr('Pencarian Jadwal Ujian', 'Search Exam Schedule'),
+        'desc': tr(
+          'Temukan mata pelajaran, judul ujian, atau guru pengampu secara instan tanpa perlu menggulir daftar panjang.',
+          'Instantly find subjects, exam titles, or teachers without scrolling through long lists.',
+        ),
+        'tip': tr(
+          'Tips: Cukup ketik sebagian nama mapel untuk langsung menyaring jadwal ujian yang ingin kamu ikuti.',
+          'Tip: Type part of a subject name to quickly filter the exam schedule you need.',
+        ),
         'tabIndex': 0,
         'key': keys?.examSearchKey ?? AppTourKeys.examSearchKey,
       },
       {
-        'title': 'Daftar Ujian Terjadwal',
-        'desc':
-            'Daftar ujian aktif untuk kelasmu. Menampilkan durasi pengerjaan, jumlah butir soal, dan kesiapan perangkat sebelum mulai.',
-        'tip': 'Tips: Pastikan daya baterai ponselmu minimal 20% sebelum menekan tombol Mulai Ujian.',
+        'title': tr('Daftar Ujian Terjadwal', 'Scheduled Exams List'),
+        'desc': tr(
+          'Daftar ujian aktif untuk kelasmu. Menampilkan durasi pengerjaan, jumlah butir soal, dan kesiapan perangkat sebelum mulai.',
+          'Active exams for your class. Shows duration, question count, and device readiness before starting.',
+        ),
+        'tip': tr(
+          'Tips: Pastikan daya baterai ponselmu minimal 20% sebelum menekan tombol Mulai Ujian.',
+          'Tip: Ensure your battery is at least 20% before tapping Start Exam.',
+        ),
         'tabIndex': 0,
         'key': keys?.examSectionKey ?? AppTourKeys.examSectionKey,
       },
       {
-        'title': 'Riwayat Ujian & Hasil',
-        'desc':
-            'Pantau rekap seluruh ujian yang telah kamu selesaikan. Lembar jawaban tersimpan aman dan terenkripsi langsung ke server sekolah.',
-        'tip': 'Tips: Gunakan kolom pencarian riwayat untuk mengecek status dan rekam jejak ujian terdahulu.',
+        'title': tr('Riwayat Ujian & Hasil', 'Exam History & Results'),
+        'desc': tr(
+          'Pantau rekap seluruh ujian yang telah kamu selesaikan. Lembar jawaban tersimpan aman dan terenkripsi langsung ke server sekolah.',
+          'Track all completed exams. Your answer sheets are securely saved and encrypted directly to the school server.',
+        ),
+        'tip': tr(
+          'Tips: Gunakan kolom pencarian riwayat untuk mengecek status dan rekam jejak ujian terdahulu.',
+          'Tip: Use the history search bar to check the status and records of past exams.',
+        ),
         'tabIndex': 1,
         'key': keys?.historyKey ?? AppTourKeys.historyKey,
       },
       {
-        'title': 'Kartu Digital & Mode Kiosk',
-        'desc':
-            'Tanda pengenal digital resmi peserta ujian. Akunmu terikat aman pada HP ini dan layar otomatis terkunci ke Mode Kiosk selama ujian berlangsung.',
-        'tip': 'Selamat menempuh ujian! Dilarang berpindah aplikasi atau split screen. Kerjakan dengan jujur & percaya diri!',
+        'title': tr('Kartu Digital & Mode Kiosk', 'Digital Card & Kiosk Mode'),
+        'desc': tr(
+          'Tanda pengenal digital resmi peserta ujian. Akunmu terikat aman pada HP ini dan layar otomatis terkunci ke Mode Kiosk selama ujian berlangsung.',
+          'Official digital student exam ID. Your account is securely bound to this device and the screen locks into Kiosk Mode during exams.',
+        ),
+        'tip': tr(
+          'Selamat menempuh ujian! Dilarang berpindah aplikasi atau split screen. Kerjakan dengan jujur & percaya diri!',
+          'Good luck on your exams! Do not switch apps or use split screen. Work honestly and with confidence!',
+        ),
         'tabIndex': 2,
         'key': keys?.profileCardKey ?? AppTourKeys.profileCardKey,
       },
     ];
+  }
+
+  @override
+  void initState() {
+    super.initState();
 
     _isWelcomePhase = !widget.startInCoachmark;
     _welcomeAnimController = AnimationController(
@@ -451,7 +478,7 @@ class _AppTourDialogState extends State<AppTourDialog> with TickerProviderStateM
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text(
-                            'Selamat Datang di Shiei Exam',
+                            tr('Selamat Datang di Shiei Exam', 'Welcome to Shiei Exam'),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 18,
@@ -462,7 +489,10 @@ class _AppTourDialogState extends State<AppTourDialog> with TickerProviderStateM
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Ikuti tur panduan interaktif untuk mengenal fitur aplikasi, tata tertib ujian, dan panduan keamanan Shiei Exam.',
+                            tr(
+                              'Ikuti tur panduan interaktif untuk mengenal fitur aplikasi, tata tertib ujian, dan panduan keamanan Shiei Exam.',
+                              'Take an interactive tour to learn about app features, exam regulations, and Shiei Exam security guidelines.',
+                            ),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 13,
@@ -486,9 +516,9 @@ class _AppTourDialogState extends State<AppTourDialog> with TickerProviderStateM
                                     minimumSize: const Size(0, 46),
                                   ),
                                   onPressed: _handleSkip,
-                                  child: const Text(
-                                    'Lewatkan',
-                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                                  child: Text(
+                                    tr('Lewatkan', 'Skip'),
+                                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                                   ),
                                 ),
                               ),
@@ -503,9 +533,9 @@ class _AppTourDialogState extends State<AppTourDialog> with TickerProviderStateM
                                     elevation: 4,
                                   ),
                                   onPressed: _startCoachmarkTour,
-                                  child: const Text(
-                                    'Mulai Tur Siswa',
-                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                                  child: Text(
+                                    tr('Mulai Tur Siswa', 'Start Student Tour'),
+                                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                                   ),
                                 ),
                               ),
@@ -655,7 +685,10 @@ class _AppTourDialogState extends State<AppTourDialog> with TickerProviderStateM
                                   ),
                                 ),
                                 child: Text(
-                                  'Langkah ${_currentStep + 1} dari ${_steps.length}',
+                                  tr(
+                                    'Langkah ${_currentStep + 1} dari ${_steps.length}',
+                                    'Step ${_currentStep + 1} of ${_steps.length}',
+                                  ),
                                   style: const TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w800,
@@ -673,7 +706,7 @@ class _AppTourDialogState extends State<AppTourDialog> with TickerProviderStateM
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
-                                    'Lewati',
+                                    tr('Lewati', 'Skip'),
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
@@ -840,12 +873,15 @@ class _AppTourDialogState extends State<AppTourDialog> with TickerProviderStateM
                                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                                         minimumSize: const Size(0, 34),
                                       ),
-                                      child: const Row(
+                                      child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Icon(Icons.chevron_left_rounded, size: 16),
-                                          SizedBox(width: 2),
-                                          Text('Kembali', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                                          const Icon(Icons.chevron_left_rounded, size: 16),
+                                          const SizedBox(width: 2),
+                                          Text(
+                                            tr('Kembali', 'Back'),
+                                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                          ),
                                         ],
                                       ),
                                     ),
@@ -865,7 +901,7 @@ class _AppTourDialogState extends State<AppTourDialog> with TickerProviderStateM
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Text(
-                                          isLast ? 'Selesai' : 'Lanjut',
+                                          isLast ? tr('Selesai', 'Finish') : tr('Lanjut', 'Next'),
                                           style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
                                         ),
                                         const SizedBox(width: 4),

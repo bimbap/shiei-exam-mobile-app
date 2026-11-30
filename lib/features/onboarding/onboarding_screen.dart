@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../config/routes.dart';
 import '../../core/auth/token_storage.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/lockdown/volume_lock_service.dart';
 import '../../core/notifications/exam_reminder_service.dart';
 import '../../core/theme/theme_controller.dart';
@@ -110,7 +111,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
         if (pickedEmail != null) 'prefillEmail': pickedEmail,
         if (previousEmail != null && previousEmail.isNotEmpty)
           'previousEmail': previousEmail,
-        'providerLabel': 'Akun Google',
+        'providerLabel': tr('Akun Google', 'Google Account'),
       },
     );
     await _loadBrowserModeState();
@@ -242,7 +243,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                     IconButton(
                       icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
                       color: skipColor,
-                      tooltip: 'Kembali',
+                      tooltip: tr('Kembali', 'Back'),
                       onPressed: () {
                         _pageController.previousPage(
                           duration: const Duration(milliseconds: 350),
@@ -262,7 +263,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                           foregroundColor: skipColor,
                           textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
                         ),
-                        child: const Text('Lewati'),
+                        child: Text(tr('Lewati', 'Skip')),
                       ),
                     ),
                   ),
@@ -342,8 +343,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                         Flexible(
                           child: Text(
                             isLast
-                                ? 'Saya Setuju & Siap Ujian'
-                                : (!_canProceed ? 'Aktifkan Izin untuk Lanjut' : 'Lanjutkan'),
+                                ? tr('Saya Setuju & Siap Ujian', 'I Agree & Ready for Exam')
+                                : (!_canProceed
+                                    ? tr('Aktifkan Izin untuk Lanjut', 'Enable Permission to Continue')
+                                    : tr('Lanjutkan', 'Continue')),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -382,10 +385,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   Widget _buildSlide1Welcome(bool isDark) {
     return _buildSlideContainer(
       isDark: isDark,
-      tag: 'SELAMAT DATANG',
-      title: 'Selamat Datang di Shiei Exam',
-      description:
-          'Halo! Saya pengawas digitalmu. Saya akan mendampingi dan memastikan seluruh ujianmu berlangsung aman, tertib, dan lancar.',
+      tag: tr('SELAMAT DATANG', 'WELCOME'),
+      title: tr('Selamat Datang di Shiei Exam', 'Welcome to Shiei Exam'),
+      description: tr(
+        'Halo! Saya pengawas digitalmu. Saya akan mendampingi dan memastikan seluruh ujianmu berlangsung aman, tertib, dan lancar.',
+        'Hello! I am your digital proctor. I will accompany you and ensure all your exams run safely, orderly, and smoothly.',
+      ),
       imageAsset: 'assets/images/shiei_proctor_female_half.webp',
     );
   }
@@ -455,9 +460,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: tagBorder),
             ),
-            child: const Text(
-              'PILIHAN TEMA',
-              style: TextStyle(
+            child: Text(
+              tr('PILIHAN TEMA', 'THEME PREFERENCE'),
+              style: const TextStyle(
                 color: AppTheme.primaryGlow,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w800,
@@ -469,7 +474,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
 
           // Title
           Text(
-            'Pilih Mode Tema',
+            tr('Pilih Mode Tema', 'Choose Theme Mode'),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: titleColor,
@@ -485,7 +490,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 340),
             child: Text(
-              'Sesuaikan kenyamanan visual tampilan saat membaca naskah soal dan mengikuti ujian.',
+              tr(
+                'Sesuaikan kenyamanan visual tampilan saat membaca naskah soal dan mengikuti ujian.',
+                'Customize visual comfort when reading exam questions and taking tests.',
+              ),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: descColor,
@@ -498,8 +506,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
 
           // 3 Theme Option Cards
           _buildThemeCard(
-            title: 'Mode Terang',
-            subtitle: 'Tampilan bersih dan kontras jelas di ruangan terang',
+            title: tr('Mode Terang', 'Light Mode'),
+            subtitle: tr(
+              'Tampilan bersih dan kontras jelas di ruangan terang',
+              'Clean display and crisp contrast in bright rooms',
+            ),
             icon: Icons.light_mode_rounded,
             iconColor: const Color(0xFFF59E0B),
             mode: ThemeMode.light,
@@ -508,8 +519,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           ),
           const SizedBox(height: 10),
           _buildThemeCard(
-            title: 'Mode Gelap',
-            subtitle: 'Mata lebih rileks dan hemat konsumsi baterai',
+            title: tr('Mode Gelap', 'Dark Mode'),
+            subtitle: tr(
+              'Mata lebih rileks dan hemat konsumsi baterai',
+              'Easier on the eyes and saves battery power',
+            ),
             icon: Icons.dark_mode_rounded,
             iconColor: const Color(0xFF818CF8),
             mode: ThemeMode.dark,
@@ -518,8 +532,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           ),
           const SizedBox(height: 10),
           _buildThemeCard(
-            title: 'Ikuti Sistem HP',
-            subtitle: 'Otomatis mengikuti preferensi tema perangkat',
+            title: tr('Ikuti Sistem HP', 'Follow Device System'),
+            subtitle: tr(
+              'Otomatis mengikuti preferensi tema perangkat',
+              'Automatically matches your device theme preference',
+            ),
             icon: Icons.settings_brightness_rounded,
             iconColor: const Color(0xFF10B981),
             mode: ThemeMode.system,
@@ -613,9 +630,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                             color: AppTheme.primaryShiei,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Text(
-                            'Aktif',
-                            style: TextStyle(
+                          child: Text(
+                            tr('Aktif', 'Active'),
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
@@ -666,10 +683,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   Widget _buildSlide2Notification(bool isDark) {
     return _buildSlideContainer(
       isDark: isDark,
-      tag: 'IZIN PENTING',
-      title: 'Aktifkan Izin Notifikasi',
-      description:
-          'Dapatkan ralat soal seketika dari pengawas saat ujian berlangsung, serta pengingat jadwal ujian H-1 dan 30 menit sebelum mulai.',
+      tag: tr('IZIN PENTING', 'ESSENTIAL PERMISSION'),
+      title: tr('Aktifkan Izin Notifikasi', 'Enable Notification Permission'),
+      description: tr(
+        'Dapatkan ralat soal seketika dari pengawas saat ujian berlangsung, serta pengingat jadwal ujian H-1 dan 30 menit sebelum mulai.',
+        'Receive instant question updates from proctors during exams, plus exam schedule reminders 1 day and 30 minutes before start.',
+      ),
       imageAsset: 'assets/images/shiei_mascot_notif_female.webp',
       extraContent: Container(
         margin: const EdgeInsets.only(top: 18),
@@ -681,14 +700,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppTheme.accentGreen.withValues(alpha: 0.35)),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.check_circle_rounded, color: AppTheme.accentGreen, size: 18),
-                    SizedBox(width: 8),
+                    const Icon(Icons.check_circle_rounded, color: AppTheme.accentGreen, size: 18),
+                    const SizedBox(width: 8),
                     Text(
-                      'Izin Notifikasi Sudah Aktif',
-                      style: TextStyle(
+                      tr('Izin Notifikasi Sudah Aktif', 'Notification Permission Active'),
+                      style: const TextStyle(
                         color: AppTheme.accentGreen,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -707,9 +726,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                 ),
                 icon: const Icon(Icons.notifications_active_rounded, size: 18),
-                label: const Text(
-                  'Izinkan Notifikasi Sekarang',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                label: Text(
+                  tr('Izinkan Notifikasi Sekarang', 'Allow Notifications Now'),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
               ),
       ),
@@ -720,10 +739,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   Widget _buildSlide3AppInstall(bool isDark) {
     return _buildSlideContainer(
       isDark: isDark,
-      tag: 'PEMBARUAN SISTEM',
-      title: 'Izinkan Pembaruan Otomatis',
-      description:
-          'Agar Shiei Exam selalu mendapatkan pembaruan sistem dan keamanan terbaru dari sekolah secara instan tanpa perlu download manual dari browser.',
+      tag: tr('PEMBARUAN SISTEM', 'SYSTEM UPDATES'),
+      title: tr('Izinkan Pembaruan Otomatis', 'Allow Automatic Updates'),
+      description: tr(
+        'Agar Shiei Exam selalu mendapatkan pembaruan sistem dan keamanan terbaru dari sekolah secara instan tanpa perlu download manual dari browser.',
+        'So Shiei Exam always receives the latest system and security updates from your school instantly without manual browser downloads.',
+      ),
       imageAsset: 'assets/images/shiei_mascot_student_female.webp',
       extraContent: Container(
         margin: const EdgeInsets.only(top: 18),
@@ -735,14 +756,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppTheme.accentGreen.withValues(alpha: 0.35)),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.verified_rounded, color: AppTheme.accentGreen, size: 18),
-                    SizedBox(width: 8),
+                    const Icon(Icons.verified_rounded, color: AppTheme.accentGreen, size: 18),
+                    const SizedBox(width: 8),
                     Text(
-                      'Izin Pembaruan Sudah Aktif',
-                      style: TextStyle(
+                      tr('Izin Pembaruan Sudah Aktif', 'Update Permission Active'),
+                      style: const TextStyle(
                         color: AppTheme.accentGreen,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -761,9 +782,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                 ),
                 icon: const Icon(Icons.system_update_rounded, size: 18),
-                label: const Text(
-                  'Buka Setelan Izin Instalasi',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                label: Text(
+                  tr('Buka Setelan Izin Instalasi', 'Open Install Permission Settings'),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
               ),
       ),
@@ -774,10 +795,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   Widget _buildSlide4ContactsPermission(bool isDark) {
     return _buildSlideContainer(
       isDark: isDark,
-      tag: 'IZIN AKUN & KONTAK',
-      title: 'Akses Daftar Akun Perangkat',
-      description:
-          'Wajib diaktifkan sebelum memilih mode peramban ujian agar SHIEI dapat membaca daftar akun Google perangkat dengan aman di dalam aplikasi tanpa dialog bawaan OS.',
+      tag: tr('IZIN AKUN & KONTAK', 'ACCOUNT & CONTACTS PERMISSION'),
+      title: tr('Akses Daftar Akun Perangkat', 'Device Account List Access'),
+      description: tr(
+        'Wajib diaktifkan sebelum memilih mode peramban ujian agar SHIEI dapat membaca daftar akun Google perangkat dengan aman di dalam aplikasi tanpa dialog bawaan OS.',
+        'Required before choosing the exam browser mode so SHIEI can safely read your device Google account list in-app without OS system popups.',
+      ),
       imageAsset: 'assets/images/shiei_mascot_contacts.webp',
       extraContent: Container(
         margin: const EdgeInsets.only(top: 18),
@@ -791,18 +814,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                     color: AppTheme.accentGreen.withValues(alpha: 0.35),
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.check_circle_rounded,
                       color: AppTheme.accentGreen,
                       size: 18,
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Text(
-                      'Izin Akses Akun Sudah Aktif',
-                      style: TextStyle(
+                      tr('Izin Akses Akun Sudah Aktif', 'Account Access Permission Active'),
+                      style: const TextStyle(
                         color: AppTheme.accentGreen,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -833,9 +856,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                       ),
                     ),
                     icon: const Icon(Icons.contacts_rounded, size: 18),
-                    label: const Text(
-                      'Izinkan Akses Akun & Kontak',
-                      style: TextStyle(
+                    label: Text(
+                      tr('Izinkan Akses Akun & Kontak', 'Allow Account & Contacts Access'),
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
                       ),
@@ -846,9 +869,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                     TextButton.icon(
                       onPressed: VolumeLockService.openAppPermissionSettings,
                       icon: const Icon(Icons.settings_outlined, size: 15),
-                      label: const Text(
-                        'Buka Setelan Izin Aplikasi',
-                        style: TextStyle(
+                      label: Text(
+                        tr('Buka Setelan Izin Aplikasi', 'Open App Permission Settings'),
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -928,9 +951,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: tagBorder),
                   ),
-                  child: const Text(
-                    'PREFERENSI BROWSER UJIAN',
-                    style: TextStyle(
+                  child: Text(
+                    tr('PREFERENSI BROWSER UJIAN', 'EXAM BROWSER PREFERENCE'),
+                    style: const TextStyle(
                       color: AppTheme.primaryGlow,
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
@@ -940,7 +963,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Mode Login Browser Ujian',
+                  tr('Mode Login Browser Ujian', 'Exam Browser Login Mode'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: titleColor,
@@ -953,7 +976,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 340),
                   child: Text(
-                    'Tentukan apakah browser ujian menyimpan sesi akun Anda atau selalu berjalan bersih tanpa history (Incognito). Dapat diubah kapan saja di Pengaturan.',
+                    tr(
+                      'Tentukan apakah browser ujian menyimpan sesi akun Anda atau selalu berjalan bersih tanpa history (Incognito). Dapat diubah kapan saja di Pengaturan.',
+                      'Choose whether the exam browser saves your account session or always runs cleanly without history (Incognito). Can be changed anytime in Settings.',
+                    ),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: descColor,
@@ -964,8 +990,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                 ),
                 const SizedBox(height: 18),
                 _buildBrowserModeCard(
-                  title: 'Mode Guest (Incognito)',
-                  subtitle: 'Mode penyamaran penuh',
+                  title: tr('Mode Guest (Incognito)', 'Guest Mode (Incognito)'),
+                  subtitle: tr('Mode penyamaran penuh', 'Full incognito browsing mode'),
                   icon: Icons.security_rounded,
                   iconColor: const Color(0xFF10B981),
                   isSelected: !_keepBrowserLogin,
@@ -976,8 +1002,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                 _buildBrowserModeCard(
                   title: 'Connected Account',
                   subtitle: _browserLoginConnected
-                      ? 'Terhubung: ${_browserLoginEmail ?? 'Akun Aktif'}'
-                      : 'Simpan login Google / portal CBT agar siap dipakai saat ujian',
+                      ? tr(
+                          'Terhubung: ${_browserLoginEmail ?? 'Akun Aktif'}',
+                          'Connected: ${_browserLoginEmail ?? 'Active Account'}',
+                        )
+                      : tr(
+                          'Simpan login Google / portal CBT agar siap dipakai saat ujian',
+                          'Save Google / CBT portal login so it is ready during exams',
+                        ),
                   icon: Icons.verified_user_rounded,
                   iconColor: AppTheme.primaryGlow,
                   isSelected: _keepBrowserLogin,
@@ -996,8 +1028,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                           icon: const Icon(Icons.login_rounded, size: 15),
                           label: Text(
                             _browserLoginConnected
-                                ? 'Ganti Akun'
-                                : 'Hubungkan Sekarang',
+                                ? tr('Ganti Akun', 'Switch Account')
+                                : tr('Hubungkan Sekarang', 'Connect Now'),
                             style: const TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
@@ -1153,9 +1185,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: isDark ? AppTheme.borderSubtle : const Color(0xFFE2E8F0)),
             ),
-            child: const Text(
-              'TATA TERTIB UJIAN',
-              style: TextStyle(
+            child: Text(
+              tr('TATA TERTIB UJIAN', 'EXAM REGULATIONS'),
+              style: const TextStyle(
                 color: AppTheme.primaryGlow,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w800,
@@ -1166,7 +1198,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           const SizedBox(height: 12),
 
           Text(
-            'Tata Tertib & Etika Ujian',
+            tr('Tata Tertib & Etika Ujian', 'Exam Rules & Ethics'),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: titleColor,
@@ -1177,7 +1209,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           ),
           const SizedBox(height: 6),
           Text(
-            'Harap patuhi ketentuan berikut demi ketertiban dan kejujuran ujian:',
+            tr(
+              'Harap patuhi ketentuan berikut demi ketertiban dan kejujuran ujian:',
+              'Please follow these rules to ensure an orderly and honest exam:',
+            ),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: textDesc,
@@ -1191,8 +1226,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           _buildRuleItem(
             icon: Icons.volume_off_rounded,
             iconColor: const Color(0xFF38BDF8),
-            title: 'Jaga Ketenangan Ruangan',
-            desc: 'Dilarang membuat kegaduhan, berbicara, atau mengganggu konsentrasi peserta ujian lain.',
+            title: tr('Jaga Ketenangan Ruangan', 'Keep the Room Quiet'),
+            desc: tr(
+              'Dilarang membuat kegaduhan, berbicara, atau mengganggu konsentrasi peserta ujian lain.',
+              'Do not make noise, talk, or disturb other exam participants.',
+            ),
             cardBg: cardBg,
             cardBorder: cardBorder,
             textHead: textHead,
@@ -1204,8 +1242,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           _buildRuleItem(
             icon: Icons.edit_note_rounded,
             iconColor: const Color(0xFFF59E0B),
-            title: 'Jujur & Mengerjakan Mandiri',
-            desc: 'Dilarang mencontek, bekerja sama, membawa catatan, atau membuka aplikasi lain di luar ujian.',
+            title: tr('Jujur & Mengerjakan Mandiri', 'Be Honest & Work Independently'),
+            desc: tr(
+              'Dilarang mencontek, bekerja sama, membawa catatan, atau membuka aplikasi lain di luar ujian.',
+              'Do not cheat, collaborate, bring notes, or open other apps outside the exam.',
+            ),
             cardBg: cardBg,
             cardBorder: cardBorder,
             textHead: textHead,
@@ -1217,8 +1258,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           _buildRuleItem(
             icon: Icons.school_rounded,
             iconColor: AppTheme.accentGreen,
-            title: 'Patuhi Arahan Pengawas',
-            desc: 'Disiplin mengikuti seluruh instruksi, waktu pengerjaan, dan ketentuan dari guru pengawas.',
+            title: tr('Patuhi Arahan Pengawas', 'Follow Proctor Instructions'),
+            desc: tr(
+              'Disiplin mengikuti seluruh instruksi, waktu pengerjaan, dan ketentuan dari guru pengawas.',
+              'Follow all instructions, exam timing, and rules from the supervising proctor.',
+            ),
             cardBg: cardBg,
             cardBorder: cardBorder,
             textHead: textHead,

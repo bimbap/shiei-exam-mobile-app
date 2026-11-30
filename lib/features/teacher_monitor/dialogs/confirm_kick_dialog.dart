@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 
 class ConfirmKickDialog extends StatelessWidget {
@@ -76,7 +77,7 @@ class ConfirmKickDialog extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Keluarkan Peserta Ujian',
+                          tr('Keluarkan Peserta Ujian', 'Remove Exam Participant'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
@@ -86,7 +87,7 @@ class ConfirmKickDialog extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Konfirmasi tindakan pengawas',
+                          tr('Konfirmasi tindakan pengawas', 'Confirm proctor action'),
                           style: TextStyle(
                             fontSize: 12,
                             color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -115,7 +116,10 @@ class ConfirmKickDialog extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Tindakan ini akan langsung menghentikan sesi pengerjaan siswa dan mengeluarkan siswa dari ujian.',
+                        tr(
+                          'Tindakan ini akan langsung menghentikan sesi pengerjaan siswa dan mengeluarkan siswa dari ujian.',
+                          'This action will immediately terminate the student\'s session and remove them from the exam.',
+                        ),
                         style: TextStyle(
                           fontSize: 11.5,
                           height: 1.35,
@@ -177,7 +181,7 @@ class ConfirmKickDialog extends StatelessWidget {
                       ),
                       onPressed: () => Navigator.of(context).pop(false),
                       child: Text(
-                        'Batal',
+                        tr('Batal', 'Cancel'),
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
@@ -197,11 +201,11 @@ class ConfirmKickDialog extends StatelessWidget {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       onPressed: () => Navigator.of(context).pop(true),
-                      child: const FittedBox(
+                      child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          'Keluarkan Siswa',
-                          style: TextStyle(
+                          tr('Keluarkan Siswa', 'Remove Student'),
+                          style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w800,
                           ),

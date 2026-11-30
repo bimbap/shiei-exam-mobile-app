@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/utils/format_utils.dart';
 import '../../../shared/widgets/app_notification.dart';
@@ -53,7 +54,7 @@ class DashboardTab extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Token Akses Ujian',
+                    tr('Token Akses Ujian', 'Exam Access Tokens'),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -61,7 +62,7 @@ class DashboardTab extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Khusus jadwal ujian yang sedang aktif',
+                    tr('Khusus jadwal ujian yang sedang aktif', 'Active exam schedules only'),
                     style: TextStyle(
                       fontSize: 11,
                       color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -88,7 +89,7 @@ class DashboardTab extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          'Tidak Ada Jadwal Ujian Aktif',
+                          tr('Tidak Ada Jadwal Ujian Aktif', 'No Active Exam Schedules'),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 13.5,
@@ -97,7 +98,10 @@ class DashboardTab extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Token hanya dimunculkan untuk ujian yang sedang berlangsung atau aktif saat ini.',
+                          tr(
+                            'Token hanya dimunculkan untuk ujian yang sedang berlangsung atau aktif saat ini.',
+                            'Tokens are only shown for currently ongoing or active exams.',
+                          ),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 11,
@@ -116,8 +120,8 @@ class DashboardTab extends StatelessWidget {
                     final exam = activeExams[index];
                     final token = exam['token']?.toString() ?? '-';
                     final bool hasToken = token.isNotEmpty && token != '-' && token != 'TIDAK-ADA';
-                    final title = exam['title']?.toString() ?? 'Ujian';
-                    final subject = exam['subject']?.toString() ?? 'Umum';
+                    final title = exam['title']?.toString() ?? tr('Ujian', 'Exam');
+                    final subject = exam['subject']?.toString() ?? tr('Umum', 'General');
 
                     return Container(
                       padding: const EdgeInsets.all(12),
@@ -159,8 +163,11 @@ class DashboardTab extends StatelessWidget {
                               Clipboard.setData(ClipboardData(text: token));
                               AppNotification.showSuccess(
                                 context,
-                                'Token Disalin',
-                                subtitle: 'Kode PIN $token tersimpan di clipboard.',
+                                tr('Token Disalin', 'Token Copied'),
+                                subtitle: tr(
+                                  'Kode PIN $token tersimpan di clipboard.',
+                                  'PIN code $token copied to clipboard.',
+                                ),
                               );
                             } : null,
                             borderRadius: BorderRadius.circular(8),
@@ -216,7 +223,7 @@ class DashboardTab extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Tutup'),
+            child: Text(tr('Tutup', 'Close')),
           ),
         ],
       ),
@@ -227,12 +234,14 @@ class DashboardTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = AppTheme.isDark(context);
     final isTablet = MediaQuery.sizeOf(context).width >= 600;
-    final schoolName = controller.school?['name']?.toString() ?? 'Sekolah Terdaftar';
+    final schoolName = controller.school?['name']?.toString() ?? tr('Sekolah Terdaftar', 'Registered School');
     final rawUserName = controller.currentUser?['name']?.toString().trim();
     final userName = (rawUserName != null && rawUserName.isNotEmpty)
         ? rawUserName
-        : (controller.isAdmin ? 'Admin Sekolah' : 'Pengawas Ujian');
-    final roleName = controller.isAdmin ? 'Administrator Sekolah' : 'Pengawas Ujian';
+        : (controller.isAdmin ? tr('Admin Sekolah', 'School Admin') : tr('Pengawas Ujian', 'Exam Proctor'));
+    final roleName = controller.isAdmin
+        ? tr('Administrator Sekolah', 'School Administrator')
+        : tr('Pengawas Ujian', 'Exam Proctor');
 
     return RefreshIndicator(
       color: AppTheme.primaryShiei,
@@ -322,18 +331,23 @@ class DashboardTab extends StatelessWidget {
                                 controller.loadMonitoringData(clearPrevious: false);
                                 AppNotification.showInfo(
                                   context,
-                                  'Mencoba Menghubungkan Ulang',
-                                  subtitle: 'Memeriksa kembali koneksi ke server ujian...',
+                                  tr('Mencoba Menghubungkan Ulang', 'Attempting to Reconnect'),
+                                  subtitle: tr(
+                                    'Memeriksa kembali koneksi ke server ujian...',
+                                    'Rechecking connection to the exam server...',
+                                  ),
                                 );
                                 return;
                               }
                               controller.toggleAutoRefresh(!controller.autoRefresh);
                               AppNotification.show(
                                 context,
-                                title: controller.autoRefresh ? 'Live Sync DIAKTIFKAN' : 'Live Sync DIMATIKAN',
+                                title: controller.autoRefresh
+                                    ? tr('Live Sync DIAKTIFKAN', 'Live Sync ENABLED')
+                                    : tr('Live Sync DIMATIKAN', 'Live Sync DISABLED'),
                                 subtitle: controller.autoRefresh
-                                    ? 'Monitoring siswa update otomatis per 5 detik.'
-                                    : 'Update otomatis dimatikan.',
+                                    ? tr('Monitoring siswa update otomatis per 5 detik.', 'Student monitoring auto-updates every 5 seconds.')
+                                    : tr('Update otomatis dimatikan.', 'Auto-refresh disabled.'),
                                 type: controller.autoRefresh ? NotificationType.success : NotificationType.info,
                               );
                             },
@@ -463,14 +477,20 @@ class DashboardTab extends StatelessWidget {
                       size: 18,
                       color: controller.fraudAlertEnabled ? const Color(0xFFF59E0B) : (isDark ? AppTheme.textSecondary : const Color(0xFF94A3B8)),
                     ),
-                    tooltip: controller.fraudAlertEnabled ? 'Alarm Suara/Getar Aktif' : 'Alarm Dibisukan',
+                    tooltip: controller.fraudAlertEnabled
+                        ? tr('Alarm Suara/Getar Aktif', 'Sound/Vibrate Alarm Active')
+                        : tr('Alarm Dibisukan', 'Alarm Muted'),
                     padding: EdgeInsets.zero,
                     onPressed: () {
                       controller.toggleFraudAlertSound();
                       AppNotification.show(
                         context,
-                        title: controller.fraudAlertEnabled ? 'Alarm Fraud DIAKTIFKAN' : 'Alarm Fraud DIBISUKAN',
-                        subtitle: controller.fraudAlertEnabled ? 'HP akan bergetar dan membunyikan sirene jika ada siswa melanggar.' : 'Pemberitahuan suara dimatikan.',
+                        title: controller.fraudAlertEnabled
+                            ? tr('Alarm Fraud DIAKTIFKAN', 'Fraud Alarm ENABLED')
+                            : tr('Alarm Fraud DIBISUKAN', 'Fraud Alarm MUTED'),
+                        subtitle: controller.fraudAlertEnabled
+                            ? tr('HP akan bergetar dan membunyikan sirene jika ada siswa melanggar.', 'Device will vibrate and sound a siren when a student triggers a violation.')
+                            : tr('Pemberitahuan suara dimatikan.', 'Sound alerts muted.'),
                         type: controller.fraudAlertEnabled ? NotificationType.warning : NotificationType.info,
                       );
                     },
@@ -500,7 +520,7 @@ class DashboardTab extends StatelessWidget {
                       Expanded(
                         child: _buildKpiCard(
                           context,
-                          title: 'UJIAN AKTIF',
+                          title: tr('UJIAN AKTIF', 'ACTIVE EXAMS'),
                           value: controller.activeLiveExams.length.toString(),
                           icon: Icons.play_circle_fill_rounded,
                           color: const Color(0xFF10B981),
@@ -511,7 +531,7 @@ class DashboardTab extends StatelessWidget {
                       Expanded(
                         child: _buildKpiCard(
                           context,
-                          title: 'TERKUNCI / ALERT',
+                          title: tr('TERKUNCI / ALERT', 'LOCKED / ALERTS'),
                           value: controller.lockedCount.toString(),
                           icon: Icons.warning_rounded,
                           color: controller.lockedCount > 0 ? const Color(0xFFEF4444) : const Color(0xFF64748B),
@@ -523,7 +543,7 @@ class DashboardTab extends StatelessWidget {
                       Expanded(
                         child: _buildKpiCard(
                           context,
-                          title: 'TOTAL SISWA',
+                          title: tr('TOTAL SISWA', 'TOTAL STUDENTS'),
                           value: (controller.students.isNotEmpty
                                   ? controller.students.length
                                   : (controller.allUsers.where((u) => u['role']?.toString().toLowerCase() == 'student').length))
@@ -537,7 +557,7 @@ class DashboardTab extends StatelessWidget {
                       Expanded(
                         child: _buildKpiCard(
                           context,
-                          title: 'TOTAL KELAS',
+                          title: tr('TOTAL KELAS', 'TOTAL CLASSES'),
                           value: controller.classes.length.toString(),
                           icon: Icons.meeting_room_rounded,
                           color: const Color(0xFFF59E0B),
@@ -553,7 +573,7 @@ class DashboardTab extends StatelessWidget {
                           Expanded(
                             child: _buildKpiCard(
                               context,
-                              title: 'UJIAN AKTIF',
+                              title: tr('UJIAN AKTIF', 'ACTIVE EXAMS'),
                               value: controller.activeLiveExams.length.toString(),
                               icon: Icons.play_circle_fill_rounded,
                               color: const Color(0xFF10B981),
@@ -564,7 +584,7 @@ class DashboardTab extends StatelessWidget {
                           Expanded(
                             child: _buildKpiCard(
                               context,
-                              title: 'TERKUNCI / ALERT',
+                              title: tr('TERKUNCI / ALERT', 'LOCKED / ALERTS'),
                               value: controller.lockedCount.toString(),
                               icon: Icons.warning_rounded,
                               color: controller.lockedCount > 0 ? const Color(0xFFEF4444) : const Color(0xFF64748B),
@@ -580,7 +600,7 @@ class DashboardTab extends StatelessWidget {
                           Expanded(
                             child: _buildKpiCard(
                               context,
-                              title: 'TOTAL SISWA',
+                              title: tr('TOTAL SISWA', 'TOTAL STUDENTS'),
                               value: (controller.students.isNotEmpty
                                       ? controller.students.length
                                       : (controller.allUsers.where((u) => u['role']?.toString().toLowerCase() == 'student').length))
@@ -594,7 +614,7 @@ class DashboardTab extends StatelessWidget {
                           Expanded(
                             child: _buildKpiCard(
                               context,
-                              title: 'TOTAL KELAS',
+                              title: tr('TOTAL KELAS', 'TOTAL CLASSES'),
                               value: controller.classes.length.toString(),
                               icon: Icons.meeting_room_rounded,
                               color: const Color(0xFFF59E0B),
@@ -615,7 +635,7 @@ class DashboardTab extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'AKSI CEPAT PENGAWAS',
+            tr('AKSI CEPAT PENGAWAS', 'PROCTOR QUICK ACTIONS'),
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -631,8 +651,8 @@ class DashboardTab extends StatelessWidget {
                 Expanded(
                   child: _buildActionButton(
                     context,
-                    label: 'Scan QR',
-                    subtitle: 'Buka Kunci Kamera',
+                    label: tr('Scan QR', 'Scan QR'),
+                    subtitle: tr('Buka Kunci Kamera', 'Camera Unlock'),
                     icon: Icons.qr_code_scanner_rounded,
                     color: const Color(0xFF8B5CF6),
                     isDark: isDark,
@@ -643,8 +663,8 @@ class DashboardTab extends StatelessWidget {
                 Expanded(
                   child: _buildActionButton(
                     context,
-                    label: 'Pengumuman',
-                    subtitle: 'Kirim Pesan ke Siswa',
+                    label: tr('Pengumuman', 'Announcement'),
+                    subtitle: tr('Kirim Pesan ke Siswa', 'Broadcast to Students'),
                     icon: Icons.campaign_rounded,
                     color: const Color(0xFFF59E0B),
                     isDark: isDark,
@@ -655,8 +675,8 @@ class DashboardTab extends StatelessWidget {
                 Expanded(
                   child: _buildActionButton(
                     context,
-                    label: 'Pelanggaran',
-                    subtitle: 'Log Pelanggaran Siswa',
+                    label: tr('Pelanggaran', 'Violations'),
+                    subtitle: tr('Log Pelanggaran Siswa', 'Student Violation Logs'),
                     icon: Icons.security_update_warning_rounded,
                     color: const Color(0xFFEF4444),
                     isDark: isDark,
@@ -667,8 +687,8 @@ class DashboardTab extends StatelessWidget {
                 Expanded(
                   child: _buildActionButton(
                     context,
-                    label: 'Token Ujian',
-                    subtitle: 'Lihat PIN Ujian Aktif',
+                    label: tr('Token Ujian', 'Exam Tokens'),
+                    subtitle: tr('Lihat PIN Ujian Aktif', 'View Active Exam PINs'),
                     icon: Icons.vpn_key_rounded,
                     color: const Color(0xFFF97316),
                     isDark: isDark,
@@ -685,8 +705,8 @@ class DashboardTab extends StatelessWidget {
                     Expanded(
                       child: _buildActionButton(
                         context,
-                        label: 'Scan QR',
-                        subtitle: 'Buka Kunci Kamera',
+                        label: tr('Scan QR', 'Scan QR'),
+                        subtitle: tr('Buka Kunci Kamera', 'Camera Unlock'),
                         icon: Icons.qr_code_scanner_rounded,
                         color: const Color(0xFF8B5CF6),
                         isDark: isDark,
@@ -697,8 +717,8 @@ class DashboardTab extends StatelessWidget {
                     Expanded(
                       child: _buildActionButton(
                         context,
-                        label: 'Pengumuman',
-                        subtitle: 'Kirim Pesan ke Siswa',
+                        label: tr('Pengumuman', 'Announcement'),
+                        subtitle: tr('Kirim Pesan ke Siswa', 'Broadcast to Students'),
                         icon: Icons.campaign_rounded,
                         color: const Color(0xFFF59E0B),
                         isDark: isDark,
@@ -713,8 +733,8 @@ class DashboardTab extends StatelessWidget {
                     Expanded(
                       child: _buildActionButton(
                         context,
-                        label: 'Pelanggaran',
-                        subtitle: 'Log Pelanggaran Siswa',
+                        label: tr('Pelanggaran', 'Violations'),
+                        subtitle: tr('Log Pelanggaran Siswa', 'Student Violation Logs'),
                         icon: Icons.security_update_warning_rounded,
                         color: const Color(0xFFEF4444),
                         isDark: isDark,
@@ -725,8 +745,8 @@ class DashboardTab extends StatelessWidget {
                     Expanded(
                       child: _buildActionButton(
                         context,
-                        label: 'Token Ujian',
-                        subtitle: 'Lihat PIN Ujian Aktif',
+                        label: tr('Token Ujian', 'Exam Tokens'),
+                        subtitle: tr('Lihat PIN Ujian Aktif', 'View Active Exam PINs'),
                         icon: Icons.vpn_key_rounded,
                         color: const Color(0xFFF97316),
                         isDark: isDark,
@@ -750,7 +770,7 @@ class DashboardTab extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'SESI UJIAN AKTIF',
+                    tr('SESI UJIAN AKTIF', 'ACTIVE EXAM SESSIONS'),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -780,9 +800,9 @@ class DashboardTab extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: () => onNavigateTab(1),
-                child: const Text(
-                  'Lihat Semua →',
-                  style: TextStyle(
+                child: Text(
+                  tr('Lihat Semua →', 'View All →'),
+                  style: const TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFFF97316),
@@ -819,7 +839,7 @@ class DashboardTab extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Tidak Ada Ujian yang Sedang Berjalan',
+                      tr('Tidak Ada Ujian yang Sedang Berjalan', 'No Ongoing Exams'),
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
@@ -828,7 +848,10 @@ class DashboardTab extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Saat ada jadwal ujian yang aktif dikerjakan siswa, sesi ujian akan langsung terpantau di sini secara real-time.',
+                      tr(
+                        'Saat ada jadwal ujian yang aktif dikerjakan siswa, sesi ujian akan langsung terpantau di sini secara real-time.',
+                        'When students are actively taking an exam, the session will be monitored here in real time.',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 11,
@@ -847,8 +870,8 @@ class DashboardTab extends StatelessWidget {
                       icon: const Icon(Icons.assignment_outlined, size: 16),
                       label: Text(
                         controller.exams.isNotEmpty
-                            ? 'Buka Jadwal Ujian (${controller.exams.length} Terdaftar)'
-                            : 'Buka Jadwal Ujian',
+                            ? tr('Buka Jadwal Ujian (${controller.exams.length} Terdaftar)', 'Open Exam Schedules (${controller.exams.length} Total)')
+                            : tr('Buka Jadwal Ujian', 'Open Exam Schedules'),
                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                       onPressed: () => onNavigateTab(1),
@@ -899,12 +922,12 @@ class DashboardTab extends StatelessWidget {
   ) {
     final token = exam['token']?.toString() ?? '';
     final bool hasToken = token.isNotEmpty && token != '-' && token != 'TIDAK-ADA';
-    final title = exam['title']?.toString() ?? 'Ujian';
-    final subject = exam['subject']?.toString() ?? 'Umum';
+    final title = exam['title']?.toString() ?? tr('Ujian', 'Exam');
+    final subject = exam['subject']?.toString() ?? tr('Umum', 'General');
     final duration = exam['duration_minutes']?.toString() ?? '60';
 
     // Target class name
-    String className = 'Semua Kelas';
+    String className = tr('Semua Kelas', 'All Classes');
     if (exam['class_majors'] != null && (exam['class_majors'] as List).isNotEmpty) {
       final names = (exam['class_majors'] as List)
           .map((m) => m['name']?.toString() ?? '')
@@ -913,7 +936,7 @@ class DashboardTab extends StatelessWidget {
       if (names.length == 1) {
         className = names.first;
       } else if (names.length > 1) {
-        className = '${names.length} Kelas';
+        className = tr('${names.length} Kelas', '${names.length} Classes');
       }
     } else if (exam['class_major']?['name'] != null) {
       className = exam['class_major']['name'].toString();
@@ -944,26 +967,26 @@ class DashboardTab extends StatelessWidget {
       }
     }
     if (creatorName.isEmpty) {
-      creatorName = 'Guru Pembuat';
+      creatorName = tr('Guru Pembuat', 'Exam Creator');
     }
 
     // Schedule date & time window
     final startTimeRaw = exam['start_time'];
     final endTimeRaw = exam['end_time'];
 
-    String dateFormatted = 'Sesuai Jadwal';
-    String timeWindowFormatted = 'Waktu Fleksibel';
+    String dateFormatted = tr('Sesuai Jadwal', 'Scheduled');
+    String timeWindowFormatted = tr('Waktu Fleksibel', 'Flexible Time');
     if (startTimeRaw != null) {
       try {
         final startDt = DateTime.parse(startTimeRaw.toString()).toLocal();
-        dateFormatted = DateFormat('d MMM yyyy', 'id_ID').format(startDt);
+        dateFormatted = DateFormat('d MMM yyyy', LocaleController.instance.intlLocale).format(startDt);
         final startHm = DateFormat('HH:mm').format(startDt);
         if (endTimeRaw != null) {
           final endDt = DateTime.parse(endTimeRaw.toString()).toLocal();
           final endHm = DateFormat('HH:mm').format(endDt);
           timeWindowFormatted = '$startHm - $endHm WIB';
         } else {
-          timeWindowFormatted = '$startHm WIB - Selesai';
+          timeWindowFormatted = tr('$startHm WIB - Selesai', '$startHm WIB - End');
         }
       } catch (_) {}
     }
@@ -1044,8 +1067,8 @@ class DashboardTab extends StatelessWidget {
                           const SizedBox(width: 5),
                           Text(
                             activeStudentCount > 0
-                                ? '$activeStudentCount Siswa Mengerjakan'
-                                : 'Sesi Ujian Berjalan',
+                                ? tr('$activeStudentCount Siswa Mengerjakan', '$activeStudentCount Active Students')
+                                : tr('Sesi Ujian Berjalan', 'Ongoing Session'),
                             style: const TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
@@ -1098,7 +1121,7 @@ class DashboardTab extends StatelessWidget {
                           ),
                         ),
                         child: Text(
-                          'Bebas Token',
+                          tr('Bebas Token', 'No Token'),
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
@@ -1134,7 +1157,7 @@ class DashboardTab extends StatelessWidget {
                         const SizedBox(width: 5),
                         Expanded(
                           child: Text(
-                            '$lockedCount Siswa Terkunci (Butuh Buka Kunci)',
+                            tr('$lockedCount Siswa Terkunci (Butuh Buka Kunci)', '$lockedCount Students Locked (Needs Unlock)'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -1345,7 +1368,7 @@ class DashboardTab extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            'Durasi',
+                            tr('Durasi', 'Duration'),
                             style: TextStyle(
                               fontSize: 9.5,
                               color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1528,42 +1551,42 @@ class DashboardTab extends StatelessWidget {
 
 
   static String formatReason(String? reason) {
-    if (reason == null || reason.isEmpty) return 'Pelanggaran Keamanan';
+    if (reason == null || reason.isEmpty) return tr('Pelanggaran Keamanan', 'Security Violation');
     final lower = reason.toLowerCase();
     if (lower.contains('proctor_kick') || lower.contains('kicked')) {
-      return 'Dikeluarkan Pengawas';
+      return tr('Dikeluarkan Pengawas', 'Removed by Proctor');
     } else if (lower.contains('split') || lower.contains('multi_window')) {
-      return 'Layar Terbelah (Split Screen)';
+      return tr('Layar Terbelah (Split Screen)', 'Split Screen Mode');
     } else if (lower.contains('overlay') || lower.contains('floating')) {
-      return 'Jendela Mengambang (Overlay)';
+      return tr('Jendela Mengambang (Overlay)', 'Floating Window (Overlay)');
     } else if (lower.contains('minimize')) {
-      return 'Keluar Aplikasi (Minimize)';
+      return tr('Keluar Aplikasi (Minimize)', 'App Minimized');
     } else if (lower.contains('app_switch') || lower.contains('switch')) {
-      return 'Pindah Aplikasi';
+      return tr('Pindah Aplikasi', 'App Switching');
     } else if (lower.contains('screenshot') || lower.contains('capture')) {
-      return 'Percobaan Tangkapan Layar';
+      return tr('Percobaan Tangkapan Layar', 'Screenshot Attempt');
     } else if (lower.contains('pip')) {
-      return 'Mode Picture-in-Picture';
+      return tr('Mode Picture-in-Picture', 'Picture-in-Picture Mode');
     } else if (lower.contains('phone_call') || lower.contains('call')) {
-      return 'Panggilan Suara / Telepon';
+      return tr('Panggilan Suara / Telepon', 'Phone Call Detected');
     } else if (lower.contains('bluetooth')) {
-      return 'Koneksi Bluetooth Aktif';
+      return tr('Koneksi Bluetooth Aktif', 'Active Bluetooth Connection');
     } else if (lower.contains('external_display') || lower.contains('hdmi') || lower.contains('mirroring')) {
-      return 'Layar Eksternal / Mirroring';
+      return tr('Layar Eksternal / Mirroring', 'External Display / Mirroring');
     } else if (lower.contains('notification') || lower.contains('pulldown')) {
-      return 'Buka Bar Notifikasi';
+      return tr('Buka Bar Notifikasi', 'Notification Bar Pulldown');
     }
     return reason;
   }
 
   void _showFraudAlertDetailSheet(BuildContext context, Map<String, dynamic> alert) {
     final isDark = AppTheme.isDark(context);
-    final studentName = alert['student_name']?.toString() ?? 'Siswa';
+    final studentName = alert['student_name']?.toString() ?? tr('Siswa', 'Student');
     final rawReason = alert['lock_reason']?.toString() ??
         alert['reason']?.toString() ??
         alert['event_type']?.toString();
     final reason = formatReason(rawReason);
-    final examTitle = alert['exam_title']?.toString() ?? 'Sesi Ujian';
+    final examTitle = alert['exam_title']?.toString() ?? tr('Sesi Ujian', 'Exam Session');
     final linkId = alert['exam_id'] ?? alert['link_id'];
     final userId = alert['student_id'] ?? alert['user_id'];
     final rawTs = alert['locked_at'] ??
@@ -1575,6 +1598,7 @@ class DashboardTab extends StatelessWidget {
 
     final bool isKicked = rawReason == 'proctor_kick' ||
         reason.toLowerCase().contains('pengawas') ||
+        reason.toLowerCase().contains('proctor') ||
         alert['is_kicked'] == true ||
         alert['status'] == 'terminated';
     final bool isExamEnded = alert['is_exam_ended'] == true;
@@ -1627,15 +1651,18 @@ class DashboardTab extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Detail Pelanggaran Ujian',
-                          style: TextStyle(
+                        Text(
+                          tr('Detail Pelanggaran Ujian', 'Exam Violation Details'),
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
                           ),
                         ),
                         Text(
-                          'Sesi terkunci otomatis oleh sistem keamanan kiosk',
+                          tr(
+                            'Sesi terkunci otomatis oleh sistem keamanan kiosk',
+                            'Session automatically locked by kiosk security',
+                          ),
                           style: TextStyle(
                             fontSize: 11.5,
                             color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1659,12 +1686,12 @@ class DashboardTab extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    _buildAlertDetailRow('Nama Siswa', studentName, isDark, isBold: true),
+                    _buildAlertDetailRow(tr('Nama Siswa', 'Student Name'), studentName, isDark, isBold: true),
                     const Divider(height: 16),
-                    _buildAlertDetailRow('Jadwal Ujian', examTitle, isDark),
+                    _buildAlertDetailRow(tr('Jadwal Ujian', 'Exam Schedule'), examTitle, isDark),
                     const Divider(height: 16),
                     _buildAlertDetailRow(
-                      'Jenis Pelanggaran',
+                      tr('Jenis Pelanggaran', 'Violation Type'),
                       reason,
                       isDark,
                       valueColor: const Color(0xFFEF4444),
@@ -1673,7 +1700,7 @@ class DashboardTab extends StatelessWidget {
                     if (rawTs != null) ...[
                       const Divider(height: 16),
                       _buildAlertDetailRow(
-                        'Waktu Kejadian',
+                        tr('Waktu Kejadian', 'Incident Time'),
                         formattedTimestamp,
                         isDark,
                         valueColor: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
@@ -1695,7 +1722,7 @@ class DashboardTab extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       onPressed: () => Navigator.pop(sheetCtx),
-                      child: const Text('Tutup', style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: Text(tr('Tutup', 'Close'), style: const TextStyle(fontWeight: FontWeight.bold)),
                     ),
                   ),
                   if (canUnlock) ...[
@@ -1711,7 +1738,7 @@ class DashboardTab extends StatelessWidget {
                           elevation: 0,
                         ),
                         icon: const Icon(Icons.lock_open_rounded, size: 17),
-                        label: const Text('Buka Kunci Siswa', style: TextStyle(fontWeight: FontWeight.w900)),
+                        label: Text(tr('Buka Kunci Siswa', 'Unlock Student'), style: const TextStyle(fontWeight: FontWeight.w900)),
                         onPressed: () async {
                           final intLinkId = linkId is int ? linkId : int.tryParse(linkId.toString()) ?? 0;
                           final intUserId = userId is int ? userId : int.tryParse(userId.toString()) ?? 0;
@@ -1733,8 +1760,11 @@ class DashboardTab extends StatelessWidget {
                               controller.removeFraudAlertForStudent(intUserId);
                               AppNotification.showSuccess(
                                 context,
-                                'Kunci Berhasil Dibuka',
-                                subtitle: '$studentName sekarang dapat melanjutkan ujian.',
+                                tr('Kunci Berhasil Dibuka', 'Unlocked Successfully'),
+                                subtitle: tr(
+                                  '$studentName sekarang dapat melanjutkan ujian.',
+                                  '$studentName can now resume the exam.',
+                                ),
                               );
                             }
                           }
@@ -1761,7 +1791,7 @@ class DashboardTab extends StatelessWidget {
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(
-                                'Akses Terbatas',
+                                tr('Akses Terbatas', 'Restricted Access'),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
@@ -1784,14 +1814,14 @@ class DashboardTab extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.person_off_rounded, size: 16, color: Color(0xFFEF4444)),
-                            SizedBox(width: 6),
+                            const Icon(Icons.person_off_rounded, size: 16, color: Color(0xFFEF4444)),
+                            const SizedBox(width: 6),
                             Text(
-                              'Siswa Dikeluarkan',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: Color(0xFFEF4444)),
+                              tr('Siswa Dikeluarkan', 'Student Removed'),
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: Color(0xFFEF4444)),
                             ),
                           ],
                         ),
@@ -1903,7 +1933,7 @@ class _FraudAlertsCarouselState extends State<_FraudAlertsCarousel> {
             },
             itemBuilder: (context, index) {
               final alert = alerts[index];
-              final studentName = alert['student_name']?.toString() ?? 'Siswa';
+              final studentName = alert['student_name']?.toString() ?? tr('Siswa', 'Student');
               final rawReason = alert['lock_reason']?.toString() ??
                   alert['reason']?.toString() ??
                   alert['event_type']?.toString();
@@ -1961,9 +1991,9 @@ class _FraudAlertsCarouselState extends State<_FraudAlertsCarousel> {
                             children: [
                               Row(
                                 children: [
-                                  const Text(
-                                    '🚨 PELANGGARAN TERDETEKSI!',
-                                    style: TextStyle(
+                                  Text(
+                                    tr('🚨 PELANGGARAN TERDETEKSI!', '🚨 VIOLATION DETECTED!'),
+                                    style: const TextStyle(
                                       color: Color(0xFFF87171),
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w900,
@@ -2060,9 +2090,9 @@ class _FraudAlertsCarouselState extends State<_FraudAlertsCarousel> {
                               elevation: 0,
                             ),
                             icon: const Icon(Icons.remove_red_eye_outlined, size: 16),
-                            label: const Text(
-                              'Lihat Detail & Buka Kunci',
-                              style: TextStyle(
+                            label: Text(
+                              tr('Lihat Detail & Buka Kunci', 'View Details & Unlock'),
+                              style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12.5,
                               ),
@@ -2085,9 +2115,9 @@ class _FraudAlertsCarouselState extends State<_FraudAlertsCarousel> {
                             padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
                           ),
                           icon: const Icon(Icons.qr_code_scanner_rounded, size: 15),
-                          label: const Text(
-                            'Scan QR',
-                            style: TextStyle(
+                          label: Text(
+                            tr('Scan QR', 'Scan QR'),
+                            style: const TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 12,
                             ),

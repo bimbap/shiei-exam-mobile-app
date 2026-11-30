@@ -4,6 +4,7 @@ import 'package:excel/excel.dart' hide Border, TextSpan;
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/app_notification.dart';
 import '../../../shared/widgets/shiei_bottom_sheet.dart';
@@ -307,15 +308,15 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
         // --- 1. CEK ANTI-DUPLIKAT NAMA (Cek 1 by 1) ---
         final lowerName = name.toLowerCase();
         if (name.isEmpty) {
-          errors.add('Nama lengkap siswa wajib diisi');
+          errors.add(tr('Nama lengkap siswa wajib diisi', 'Student full name is required'));
         } else {
           if (seenNames.contains(lowerName)) {
-            errors.add('Nama duplikat dalam baris teks');
+            errors.add(tr('Nama duplikat dalam baris teks', 'Duplicate name in input lines'));
           } else if (dbStudentNames.contains(lowerName)) {
             final existCls = dbStudentNameToClass[lowerName];
             errors.add(existCls != null && existCls.isNotEmpty
-                ? 'Nama sudah terdaftar (kelas $existCls)'
-                : 'Nama sudah terdaftar di sekolah ini');
+                ? tr('Nama sudah terdaftar (kelas $existCls)', 'Name already registered (class $existCls)')
+                : tr('Nama sudah terdaftar di sekolah ini', 'Name already registered in this school'));
           }
           seenNames.add(lowerName);
         }
@@ -323,17 +324,17 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
         // --- 2. CEK ANTI-DUPLIKAT NISN (Cek 1 by 1) ---
         if (cleanNisn != null && cleanNisn.isNotEmpty && cleanNisn != '-') {
           if (!RegExp(r'^\d+$').hasMatch(cleanNisn)) {
-            errors.add('NISN harus berupa angka');
+            errors.add(tr('NISN harus berupa angka', 'NISN must be numeric'));
           } else if (cleanNisn.length < 4 || cleanNisn.length > 10) {
-            errors.add('NISN harus 4–10 digit angka');
+            errors.add(tr('NISN harus 4–10 digit angka', 'NISN must be 4–10 digits'));
           } else {
             if (seenNisns.contains(cleanNisn)) {
-              errors.add('NISN duplikat dalam baris teks');
+              errors.add(tr('NISN duplikat dalam baris teks', 'Duplicate NISN in input lines'));
             } else if (dbStudentNisns.contains(cleanNisn)) {
               final existCls = dbStudentNisnToClass[cleanNisn];
               errors.add(existCls != null && existCls.isNotEmpty
-                  ? 'NISN sudah digunakan (kelas $existCls)'
-                  : 'NISN sudah digunakan di sistem');
+                  ? tr('NISN sudah digunakan (kelas $existCls)', 'NISN already used (class $existCls)')
+                  : tr('NISN sudah digunakan di sistem', 'NISN already exists in system'));
             }
             seenNisns.add(cleanNisn);
           }
@@ -351,7 +352,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
             matchedClassId = matched['id'] as int?;
             matchedClassName = matched['name'] as String?;
           } else {
-            errors.add('Kelas "$rawClass" tidak terdaftar di sistem');
+            errors.add(tr('Kelas "$rawClass" tidak terdaftar di sistem', 'Class "$rawClass" is not registered'));
           }
         } else {
           // Fallback to default class selector
@@ -361,9 +362,9 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
               (c) => c['id'] == _selectedClassId,
               orElse: () => <String, dynamic>{},
             );
-            matchedClassName = defClass['name']?.toString() ?? 'Kelas #$_selectedClassId';
+            matchedClassName = defClass['name']?.toString() ?? tr('Kelas #$_selectedClassId', 'Class #$_selectedClassId');
           } else {
-            errors.add('Kelas siswa belum diisi');
+            errors.add(tr('Kelas siswa belum diisi', 'Student class is required'));
           }
         }
 
@@ -374,12 +375,12 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
           'name': name,
           if (cleanNisn != null) 'nisn': cleanNisn,
           if (matchedClassId != null) 'class_major_id': matchedClassId,
-          'class_name': matchedClassName ?? rawClass ?? 'Tanpa Kelas',
+          'class_name': matchedClassName ?? rawClass ?? tr('Tanpa Kelas', 'No Class'),
           'password': customPass,
           'is_valid': errors.isEmpty,
           'error': error,
           'errors': errors,
-          'status': error ?? 'Siap',
+          'status': error ?? tr('Siap', 'Ready'),
         });
       } else if (widget.category == 'teachers') {
         // Kolom A: Nama Lengkap
@@ -406,11 +407,11 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
         // Check name anti-duplicate
         final seenNames = seenNamesByRole['teacher']!;
         if (name.isEmpty) {
-          error = 'Nama lengkap guru/staf wajib diisi';
+          error = tr('Nama lengkap guru/staf wajib diisi', 'Teacher/staff full name is required');
         } else if (seenNames.contains(name.toLowerCase())) {
-          error = 'Nama "$name" duplikat dalam baris teks';
+          error = tr('Nama "$name" duplikat dalam baris teks', 'Duplicate name "$name" in input lines');
         } else if (dbTeacherNames.contains(name.toLowerCase())) {
-          error = 'Nama "$name" sudah terdaftar di sistem sekolah';
+          error = tr('Nama "$name" sudah terdaftar di sistem sekolah', 'Name "$name" is already registered');
         } else {
           seenNames.add(name.toLowerCase());
         }
@@ -423,9 +424,9 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
             cleanEmail = rawNipOrEmail.trim().toLowerCase();
             if (error == null) {
               if (seenEmails.contains(cleanEmail)) {
-                error = 'Email "$cleanEmail" duplikat dalam teks';
+                error = tr('Email "$cleanEmail" duplikat dalam teks', 'Duplicate email "$cleanEmail" in input');
               } else if (dbEmails.contains(cleanEmail)) {
-                error = 'Email "$cleanEmail" sudah terdaftar di sistem';
+                error = tr('Email "$cleanEmail" sudah terdaftar di sistem', 'Email "$cleanEmail" is already registered');
               } else {
                 seenEmails.add(cleanEmail);
               }
@@ -435,11 +436,11 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
             if (cleanNip.isEmpty) cleanNip = rawNipOrEmail.trim();
             if (error == null) {
               if (cleanNip.length > 18) {
-                error = 'NIP "$cleanNip" maksimal 18 digit angka';
+                error = tr('NIP "$cleanNip" maksimal 18 digit angka', 'NIP "$cleanNip" max 18 digits');
               } else if (seenNips.contains(cleanNip)) {
-                error = 'NIP "$cleanNip" duplikat dalam teks';
+                error = tr('NIP "$cleanNip" duplikat dalam teks', 'Duplicate NIP "$cleanNip" in input');
               } else if (dbTeacherNips.contains(cleanNip)) {
-                error = 'NIP "$cleanNip" sudah terdaftar di sistem';
+                error = tr('NIP "$cleanNip" sudah terdaftar di sistem', 'NIP "$cleanNip" is already registered');
               } else {
                 seenNips.add(cleanNip);
               }
@@ -456,7 +457,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
           'password': customPass,
           'is_valid': error == null,
           'error': error,
-          'status': error ?? 'Siap',
+          'status': error ?? tr('Siap', 'Ready'),
         });
       } else {
         // Kolom A: Nama Lengkap
@@ -482,19 +483,23 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
         final roleSeen = seenNamesByRole.putIfAbsent(role, () => <String>{});
         final lowerName = name.toLowerCase();
         if (name.isEmpty) {
-          error = 'Nama lengkap pengguna wajib diisi';
+          error = tr('Nama lengkap pengguna wajib diisi', 'User full name is required');
         } else if (roleSeen.contains(lowerName)) {
-          final roleLabel = role == 'student' ? 'siswa' : role == 'teacher' ? 'guru' : 'admin';
-          error = 'Nama "$name" duplikat untuk peran $roleLabel dalam teks';
+          final roleLabel = role == 'student'
+              ? tr('siswa', 'student')
+              : role == 'teacher'
+                  ? tr('guru', 'teacher')
+                  : 'admin';
+          error = tr('Nama "$name" duplikat untuk peran $roleLabel dalam teks', 'Duplicate name "$name" for $roleLabel role in input');
         } else if (role == 'student' && dbStudentNames.contains(lowerName)) {
           final existCls = dbStudentNameToClass[lowerName];
           error = existCls != null && existCls.isNotEmpty
-              ? 'Nama siswa "$name" sudah terdaftar di kelas $existCls'
-              : 'Nama siswa "$name" sudah terdaftar di sistem';
+              ? tr('Nama siswa "$name" sudah terdaftar di kelas $existCls', 'Student "$name" is already registered in class $existCls')
+              : tr('Nama siswa "$name" sudah terdaftar di sistem', 'Student "$name" is already registered');
         } else if (role == 'teacher' && dbTeacherNames.contains(lowerName)) {
-          error = 'Nama guru/staf "$name" sudah terdaftar di sistem';
+          error = tr('Nama guru/staf "$name" sudah terdaftar di sistem', 'Teacher/staff "$name" is already registered');
         } else if ((role == 'school_admin' || role == 'admin') && dbAdminNames.contains(lowerName)) {
-          error = 'Nama admin "$name" sudah terdaftar di sistem';
+          error = tr('Nama admin "$name" sudah terdaftar di sistem', 'Admin "$name" is already registered');
         } else {
           roleSeen.add(lowerName);
         }
@@ -505,9 +510,9 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
             final cleanEmail = rawEmailOrUser.trim().toLowerCase();
             if (error == null) {
               if (seenEmails.contains(cleanEmail)) {
-                error = 'Email "$cleanEmail" duplikat dalam teks';
+                error = tr('Email "$cleanEmail" duplikat dalam teks', 'Duplicate email "$cleanEmail" in input');
               } else if (dbEmails.contains(cleanEmail)) {
-                error = 'Email "$cleanEmail" sudah terdaftar di sistem';
+                error = tr('Email "$cleanEmail" sudah terdaftar di sistem', 'Email "$cleanEmail" is already registered');
               } else {
                 seenEmails.add(cleanEmail);
               }
@@ -516,9 +521,9 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
             final cleanUser = rawEmailOrUser.trim().toLowerCase();
             if (error == null) {
               if (seenUsernames.contains(cleanUser)) {
-                error = 'Username "$cleanUser" duplikat dalam teks';
+                error = tr('Username "$cleanUser" duplikat dalam teks', 'Duplicate username "$cleanUser" in input');
               } else if (dbUsernames.contains(cleanUser)) {
-                error = 'Username "$cleanUser" sudah terdaftar di sistem';
+                error = tr('Username "$cleanUser" sudah terdaftar di sistem', 'Username "$cleanUser" is already registered');
               } else {
                 seenUsernames.add(cleanUser);
               }
@@ -536,9 +541,9 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
               (c) => c['id'] == _selectedClassId,
               orElse: () => <String, dynamic>{},
             );
-            matchedClassName = defClass['name']?.toString() ?? 'Kelas #$_selectedClassId';
+            matchedClassName = defClass['name']?.toString() ?? tr('Kelas #$_selectedClassId', 'Class #$_selectedClassId');
           } else {
-            error ??= 'Siswa wajib memiliki kelas terdaftar';
+            error ??= tr('Siswa wajib memiliki kelas terdaftar', 'Student must have a registered class');
           }
         }
 
@@ -554,7 +559,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
           'password': customPass,
           'is_valid': error == null,
           'error': error,
-          'status': error ?? 'Siap',
+          'status': error ?? tr('Siap', 'Ready'),
         });
       }
     }
@@ -614,16 +619,16 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
       _rawTextController.clear();
     });
     if (mounted) {
-      AppNotification.showInfo(context, 'Teks baris data telah dibersihkan.');
+      AppNotification.showInfo(context, tr('Teks baris data telah dibersihkan.', 'Data input text cleared.'));
     }
   }
 
   Future<void> _pickAndUploadFile() async {
     HapticFeedback.lightImpact();
     try {
-      const typeGroup = XTypeGroup(
-        label: 'File Excel & Dokumen Teks',
-        extensions: ['xlsx', 'xls', 'csv', 'txt', 'tsv'],
+      final typeGroup = XTypeGroup(
+        label: tr('File Excel & Dokumen Teks', 'Excel & Text Files'),
+        extensions: const ['xlsx', 'xls', 'csv', 'txt', 'tsv'],
       );
       final file = await openFile(acceptedTypeGroups: [typeGroup]);
       if (file == null) return;
@@ -668,14 +673,14 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
           final count = _parseLines().length;
           AppNotification.showSuccess(
             context,
-            'Berhasil memuat file "${file.name}" ($count baris data terdeteksi)',
+            tr('Berhasil memuat file "${file.name}" ($count baris data terdeteksi)', 'Loaded file "${file.name}" ($count rows detected)'),
           );
         }
       } else {
         if (mounted) {
           AppNotification.showWarning(
             context,
-            'File kosong atau tidak berisi baris data yang dapat dibaca.',
+            tr('File kosong atau tidak berisi baris data yang dapat dibaca.', 'File is empty or contains no readable rows.'),
           );
         }
       }
@@ -683,7 +688,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
       if (mounted) {
         AppNotification.showError(
           context,
-          'Gagal membaca file: $e',
+          tr('Gagal membaca file: $e', 'Failed to read file: $e'),
         );
       }
     }
@@ -748,7 +753,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Pilih Format Template',
+                          tr('Pilih Format Template', 'Choose Template Format'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -756,7 +761,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                           ),
                         ),
                         Text(
-                          'Unduh format tabel resmi untuk data ${widget.category}',
+                          tr('Unduh format tabel resmi untuk data ${widget.category}', 'Download official table template for ${widget.category}'),
                           style: TextStyle(
                             fontSize: 12,
                             color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -772,9 +777,9 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
               _buildTemplateOptionTile(
                 icon: Icons.table_chart_rounded,
                 iconColor: const Color(0xFF10B981),
-                title: 'Template Excel (.xlsx)',
-                subtitle: 'Format tabel Microsoft Excel & Google Sheets (Kolom A, B, C, D)',
-                badge: 'Disarankan',
+                title: tr('Template Excel (.xlsx)', 'Excel Template (.xlsx)'),
+                subtitle: tr('Format tabel Microsoft Excel & Google Sheets (Kolom A, B, C, D)', 'Microsoft Excel & Google Sheets format (Columns A, B, C, D)'),
+                badge: tr('Disarankan', 'Recommended'),
                 badgeColor: const Color(0xFF10B981),
                 isDark: isDark,
                 onTap: () {
@@ -787,8 +792,8 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
               _buildTemplateOptionTile(
                 icon: Icons.description_rounded,
                 iconColor: const Color(0xFF0284C7),
-                title: 'Template CSV (.csv)',
-                subtitle: 'Format teks pemisah koma standar universal',
+                title: tr('Template CSV (.csv)', 'CSV Template (.csv)'),
+                subtitle: tr('Format teks pemisah koma standar universal', 'Universal comma-separated values format'),
                 isDark: isDark,
                 onTap: () {
                   Navigator.pop(ctx);
@@ -827,7 +832,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
       if (mounted) {
         AppNotification.showError(
           context,
-          'Izin penyimpanan dibutuhkan untuk mengunduh template.',
+          tr('Izin penyimpanan dibutuhkan untuk mengunduh template.', 'Storage permission is required to download templates.'),
         );
       }
       return;
@@ -878,7 +883,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
     final fileBytes = excel.save();
     if (fileBytes == null) {
       if (mounted) {
-        AppNotification.showError(context, 'Gagal membuat file template Excel.');
+        AppNotification.showError(context, tr('Gagal membuat file template Excel.', 'Failed to generate Excel template file.'));
       }
       return;
     }
@@ -894,12 +899,12 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
     if (fileSaved) {
       AppNotification.showSuccess(
         context,
-        'File "$filename" berhasil disimpan di folder Download!',
+        tr('File "$filename" berhasil disimpan di folder Download!', 'File "$filename" saved to Downloads folder!'),
       );
     } else {
       AppNotification.showError(
         context,
-        'Gagal menyimpan file ke folder Download perangkat.',
+        tr('Gagal menyimpan file ke folder Download perangkat.', 'Failed to save file to device Downloads folder.'),
       );
     }
   }
@@ -912,7 +917,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
       if (mounted) {
         AppNotification.showError(
           context,
-          'Izin penyimpanan dibutuhkan untuk mengunduh template.',
+          tr('Izin penyimpanan dibutuhkan untuk mengunduh template.', 'Storage permission is required to download templates.'),
         );
       }
       return;
@@ -953,12 +958,12 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
     if (fileSaved) {
       AppNotification.showSuccess(
         context,
-        'File "$filename" berhasil disimpan di folder Download!',
+        tr('File "$filename" berhasil disimpan di folder Download!', 'File "$filename" saved to Downloads folder!'),
       );
     } else {
       AppNotification.showError(
         context,
-        'Gagal menyimpan file ke folder Download perangkat.',
+        tr('Gagal menyimpan file ke folder Download perangkat.', 'Failed to save file to device Downloads folder.'),
       );
     }
   }
@@ -1003,11 +1008,11 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
       _rawTextController.text = data.text!;
       setState(() {});
       if (mounted) {
-        AppNotification.showSuccess(context, 'Data berhasil ditempel dari clipboard.');
+        AppNotification.showSuccess(context, tr('Data berhasil ditempel dari clipboard.', 'Data pasted from clipboard.'));
       }
     } else {
       if (mounted) {
-        AppNotification.showInfo(context, 'Clipboard kosong atau tidak berisi teks.');
+        AppNotification.showInfo(context, tr('Clipboard kosong atau tidak berisi teks.', 'Clipboard is empty or contains no text.'));
       }
     }
   }
@@ -1034,7 +1039,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
     if (mounted) {
       AppNotification.showSuccess(
         context,
-        'Template format kolom berhasil disalin! Anda bisa langsung paste di Microsoft Excel.',
+        tr('Template format kolom berhasil disalin! Anda bisa langsung paste di Microsoft Excel.', 'Column template copied! You can paste it directly into Microsoft Excel.'),
       );
     }
   }
@@ -1046,7 +1051,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
     final validRows = parsed.where((r) => r['is_valid'] == true).toList();
     if (validRows.isEmpty) {
       setState(() {
-        _errorMessage = 'Masukkan minimal satu baris data yang valid tanpa error.';
+        _errorMessage = tr('Masukkan minimal satu baris data yang valid tanpa error.', 'Enter at least one valid row without errors.');
       });
       return;
     }
@@ -1084,7 +1089,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
       Navigator.pop(context, true);
       AppNotification.showSuccess(
         context,
-        'Berhasil menambahkan ${validRows.length} data baru sekaligus.',
+        tr('Berhasil menambahkan ${validRows.length} data baru sekaligus.', 'Successfully added ${validRows.length} new records.'),
       );
     } else {
       setState(() {
@@ -1108,16 +1113,25 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
 
     if (widget.category == 'students') {
       categoryColor = const Color(0xFF8B5CF6);
-      categoryTitle = 'Import Siswa Massal (By Column)';
-      exampleHint = 'Format per baris: Nama, NISN, Kelas, Kata Sandi\nContoh:\nAhmad Fauzi, 0071234501, XII RPL, siswa123\nBudi Santoso, 0071234502, XII RPL, siswa123';
+      categoryTitle = tr('Import Siswa Massal (By Column)', 'Bulk Import Students (By Column)');
+      exampleHint = tr(
+        'Format per baris: Nama, NISN, Kelas, Kata Sandi\nContoh:\nAhmad Fauzi, 0071234501, XII RPL, siswa123\nBudi Santoso, 0071234502, XII RPL, siswa123',
+        'Format per row: Name, NISN, Class, Password\nExample:\nAhmad Fauzi, 0071234501, XII RPL, siswa123\nBudi Santoso, 0071234502, XII RPL, siswa123',
+      );
     } else if (widget.category == 'teachers') {
       categoryColor = const Color(0xFF10B981);
-      categoryTitle = 'Import Guru & Staf Massal (By Column)';
-      exampleHint = 'Format per baris: Nama Lengkap, NIP/Email, Penugasan, Kata Sandi\nContoh:\nDrs. Hendra, 197801012005011001, Guru, guru123\nBambang, bambang@sekolah.sch.id, Staf, staf123';
+      categoryTitle = tr('Import Guru & Staf Massal (By Column)', 'Bulk Import Teachers & Staff (By Column)');
+      exampleHint = tr(
+        'Format per baris: Nama Lengkap, NIP/Email, Penugasan, Kata Sandi\nContoh:\nDrs. Hendra, 197801012005011001, Guru, guru123\nBambang, bambang@sekolah.sch.id, Staf, staf123',
+        'Format per row: Full Name, NIP/Email, Role, Password\nExample:\nDrs. Hendra, 197801012005011001, Teacher, guru123\nBambang, bambang@sekolah.sch.id, Staff, staf123',
+      );
     } else {
       categoryColor = const Color(0xFF3B82F6);
-      categoryTitle = 'Import Pengguna Massal (By Column)';
-      exampleHint = 'Format per baris: Nama, Email/User, Peran, Kata Sandi\nContoh:\nOperator Sesi, op1@sekolah.sch.id, admin, admin123\nSiswa Tamu, siswa_tamu, student, siswa123';
+      categoryTitle = tr('Import Pengguna Massal (By Column)', 'Bulk Import Users (By Column)');
+      exampleHint = tr(
+        'Format per baris: Nama, Email/User, Peran, Kata Sandi\nContoh:\nOperator Sesi, op1@sekolah.sch.id, admin, admin123\nSiswa Tamu, siswa_tamu, student, siswa123',
+        'Format per row: Name, Email/User, Role, Password\nExample:\nSession Operator, op1@sekolah.sch.id, admin, admin123\nGuest Student, siswa_tamu, student, siswa123',
+      );
     }
 
     return ShieiBottomSheet(
@@ -1151,7 +1165,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Input terstruktur multi-kolom Excel & CSV otomatis',
+                    tr('Input terstruktur multi-kolom Excel & CSV otomatis', 'Automatic multi-column Excel & CSV structured input'),
                     style: TextStyle(
                       fontSize: 11.5,
                       color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1166,13 +1180,13 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
       footerBuilder: (isFullscreen) {
         String submitLabel;
         if (_isSubmitting) {
-          submitLabel = 'Menyimpan...';
+          submitLabel = tr('Menyimpan...', 'Saving...');
         } else if (parsed.isEmpty) {
-          submitLabel = 'Isi Data Terlebih Dahulu';
+          submitLabel = tr('Isi Data Terlebih Dahulu', 'Enter Data First');
         } else if (invalidRows.isNotEmpty) {
-          submitLabel = 'Perbaiki ${invalidRows.length} Baris Error';
+          submitLabel = tr('Perbaiki ${invalidRows.length} Baris Error', 'Fix ${invalidRows.length} Error Rows');
         } else {
-          submitLabel = 'Simpan (${validRows.length} Data Siap)';
+          submitLabel = tr('Simpan (${validRows.length} Data Siap)', 'Save (${validRows.length} Ready)');
         }
 
         return Row(
@@ -1187,7 +1201,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                   ),
                 ),
                 onPressed: _isSubmitting ? null : () => Navigator.pop(context),
-                child: const Text('Batal', style: TextStyle(fontWeight: FontWeight.bold)),
+                child: Text(tr('Batal', 'Cancel'), style: const TextStyle(fontWeight: FontWeight.bold)),
               ),
             ),
             const SizedBox(width: 12),
@@ -1279,7 +1293,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                       Icon(Icons.view_column_rounded, size: 16, color: categoryColor),
                       const SizedBox(width: 8),
                       Text(
-                        'PANDUAN PEMETAAN KOLOM (BY COLUMN)',
+                        tr('PANDUAN PEMETAAN KOLOM (BY COLUMN)', 'COLUMN MAPPING GUIDE (BY COLUMN)'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -1294,9 +1308,9 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                     spacing: 8,
                     runSpacing: 6,
                     children: [
-                      _buildColumnBadge('Kolom A', 'Nama Lengkap *', categoryColor, isDark),
+                      _buildColumnBadge(tr('Kolom A', 'Col A'), tr('Nama Lengkap *', 'Full Name *'), categoryColor, isDark),
                       _buildColumnBadge(
-                        'Kolom B',
+                        tr('Kolom B', 'Col B'),
                         widget.category == 'students'
                             ? 'NISN'
                             : (widget.category == 'teachers' ? 'NIP / Email' : 'Email/User'),
@@ -1304,19 +1318,19 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                         isDark,
                       ),
                       _buildColumnBadge(
-                        'Kolom C',
+                        tr('Kolom C', 'Col C'),
                         widget.category == 'students'
-                            ? 'Kelas'
-                            : (widget.category == 'teachers' ? 'Penugasan' : 'Peran'),
+                            ? tr('Kelas', 'Class')
+                            : (widget.category == 'teachers' ? tr('Penugasan', 'Role') : tr('Peran', 'Role')),
                         const Color(0xFFF59E0B),
                         isDark,
                       ),
-                      _buildColumnBadge('Kolom D', 'Kata Sandi Default', const Color(0xFF10B981), isDark),
+                      _buildColumnBadge(tr('Kolom D', 'Col D'), tr('Kata Sandi Default', 'Default Password'), const Color(0xFF10B981), isDark),
                     ],
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Dapat langsung disalin dari kolom Microsoft Excel / Google Sheets (otomatis terbaca via Tab atau Koma).',
+                    tr('Dapat langsung disalin dari kolom Microsoft Excel / Google Sheets (otomatis terbaca via Tab atau Koma).', 'Can be pasted directly from Microsoft Excel / Google Sheets (auto-parsed via Tab or Comma).'),
                     style: TextStyle(
                       fontSize: 11,
                       color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1345,7 +1359,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                       Icon(Icons.folder_shared_outlined, size: 16, color: categoryColor),
                       const SizedBox(width: 8),
                       Text(
-                        'IMPORT DOKUMEN & TEMPLATE',
+                        tr('IMPORT DOKUMEN & TEMPLATE', 'IMPORT DOCUMENT & TEMPLATE'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -1388,7 +1402,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Pilih File Excel (.xlsx) / CSV (.csv)',
+                                    tr('Pilih File Excel (.xlsx) / CSV (.csv)', 'Select Excel (.xlsx) / CSV (.csv) File'),
                                     style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.bold,
@@ -1397,7 +1411,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Ekstrak baris tabel otomatis ke formulir',
+                                    tr('Ekstrak baris tabel otomatis ke formulir', 'Automatically extract table rows into form'),
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1433,7 +1447,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                           onPressed: _showDownloadTemplateSheet,
                           icon: Icon(Icons.file_download_outlined, size: 15, color: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7)),
                           label: Text(
-                            'Unduh Template',
+                            tr('Unduh Template', 'Download Template'),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
@@ -1456,7 +1470,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                           onPressed: _copyTemplate,
                           icon: Icon(Icons.copy_rounded, size: 13.5, color: isDark ? Colors.white70 : const Color(0xFF475569)),
                           label: Text(
-                            'Salin Format',
+                            tr('Salin Format', 'Copy Format'),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
@@ -1474,36 +1488,36 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
             // Category Context Selectors
             if (widget.category == 'students') ...[
               ShieiSelectorField<int?>(
-                label: 'Kelas Default Cadangan *',
+                label: tr('Kelas Default Cadangan *', 'Fallback Default Class *'),
                 isDark: isDark,
                 prefixIcon: Icons.meeting_room_outlined,
                 valueText: _selectedClassId == null
-                    ? 'Gunakan Kolom C (Atau Pilih Default)'
+                    ? tr('Gunakan Kolom C (Atau Pilih Default)', 'Use Column C (Or Pick Default)')
                     : widget.controller.classes.firstWhere(
                         (c) => c['id'] == _selectedClassId,
-                        orElse: () => {'name': 'Kelas #$_selectedClassId'},
-                      )['name']?.toString() ?? 'Kelas #$_selectedClassId',
+                        orElse: () => {'name': tr('Kelas #$_selectedClassId', 'Class #$_selectedClassId')},
+                      )['name']?.toString() ?? tr('Kelas #$_selectedClassId', 'Class #$_selectedClassId'),
                 onTap: (!widget.controller.isAdmin && widget.controller.isWaliKelas)
                     ? null
                     : () async {
                   FocusScope.of(context).unfocus();
                   final selected = await ShieiSelectSheet.show<int?>(
                     context: context,
-                    title: 'Pilih Kelas Default',
-                    subtitle: 'Digunakan otomatis jika Kolom C (Kelas) pada data baris tidak diisi',
+                    title: tr('Pilih Kelas Default', 'Select Default Class'),
+                    subtitle: tr('Digunakan otomatis jika Kolom C (Kelas) pada data baris tidak diisi', 'Used automatically if Column C (Class) is empty'),
                     selectedValue: _selectedClassId,
                     items: [
-                      const ShieiSelectItem<int?>(
+                      ShieiSelectItem<int?>(
                         value: null,
-                        label: 'Otomatis dari Kolom C',
-                        subtitle: 'Wajib cantumkan nama kelas di setiap baris',
+                        label: tr('Otomatis dari Kolom C', 'Auto from Column C'),
+                        subtitle: tr('Wajib cantumkan nama kelas di setiap baris', 'Class name must be included on each row'),
                         icon: Icons.auto_awesome_rounded,
                       ),
                       ...widget.controller.classes.map((c) {
                         return ShieiSelectItem<int?>(
                           value: c['id'] as int?,
-                          label: c['name']?.toString() ?? 'Kelas',
-                          subtitle: 'Kelas Terdaftar',
+                          label: c['name']?.toString() ?? tr('Kelas', 'Class'),
+                          subtitle: tr('Kelas Terdaftar', 'Registered Class'),
                           icon: Icons.school_rounded,
                         );
                       }),
@@ -1518,7 +1532,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                 Padding(
                   padding: const EdgeInsets.only(top: 6, left: 4),
                   child: Text(
-                    'Kelas terkunci pada kelas yang Anda ampu sebagai wali kelas.',
+                    tr('Kelas terkunci pada kelas yang Anda ampu sebagai wali kelas.', 'Class is locked to your assigned homeroom class.'),
                     style: TextStyle(
                       fontSize: 11,
                       color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1528,13 +1542,13 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                 ),
               const SizedBox(height: 14),
             ] else if (widget.category == 'teachers') ...[
-              _buildLabel('Penugasan Default (Jika Kolom C Kosong) *', isDark),
+              _buildLabel(tr('Penugasan Default (Jika Kolom C Kosong) *', 'Default Role (If Column C Empty) *'), isDark),
               const SizedBox(height: 6),
               Row(
                 children: [
                   Expanded(
                     child: _buildChoiceChip(
-                      label: 'Guru Pengajar',
+                      label: tr('Guru Pengajar', 'Teacher'),
                       isSelected: _selectedSubRole == 'guru',
                       color: const Color(0xFF10B981),
                       isDark: isDark,
@@ -1544,7 +1558,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _buildChoiceChip(
-                      label: 'Staf / Karyawan',
+                      label: tr('Staf / Karyawan', 'Staff / Employee'),
                       isSelected: _selectedSubRole == 'karyawan',
                       color: const Color(0xFF06B6D4),
                       isDark: isDark,
@@ -1555,13 +1569,13 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
               ),
               const SizedBox(height: 14),
             ] else ...[
-              _buildLabel('Peran Akun Default (Jika Kolom C Kosong) *', isDark),
+              _buildLabel(tr('Peran Akun Default (Jika Kolom C Kosong) *', 'Default Account Role (If Column C Empty) *'), isDark),
               const SizedBox(height: 6),
               Row(
                 children: [
                   Expanded(
                     child: _buildChoiceChip(
-                      label: 'Siswa',
+                      label: tr('Siswa', 'Student'),
                       isSelected: _selectedUserRole == 'student',
                       color: const Color(0xFF8B5CF6),
                       isDark: isDark,
@@ -1571,7 +1585,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: _buildChoiceChip(
-                      label: 'Guru',
+                      label: tr('Guru', 'Teacher'),
                       isSelected: _selectedUserRole == 'teacher',
                       color: const Color(0xFF10B981),
                       isDark: isDark,
@@ -1594,7 +1608,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
             ],
 
             // Default Password Field
-            _buildLabel('Kata Sandi Cadangan (Jika Kolom D Kosong) *', isDark),
+            _buildLabel(tr('Kata Sandi Cadangan (Jika Kolom D Kosong) *', 'Fallback Password (If Column D Empty) *'), isDark),
             const SizedBox(height: 6),
             TextField(
               controller: _defaultPasswordController,
@@ -1602,7 +1616,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
               onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
               style: const TextStyle(fontSize: 13),
               decoration: InputDecoration(
-                hintText: 'Misal: 123456 (min. 3 karakter)',
+                hintText: tr('Misal: 123456 (min. 3 karakter)', 'e.g. 123456 (min. 3 chars)'),
                 prefixIcon: const Icon(Icons.lock_outline_rounded, size: 18),
                 filled: true,
                 fillColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
@@ -1633,7 +1647,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _buildLabel('Daftar Baris Data *', isDark),
+                    _buildLabel(tr('Daftar Baris Data *', 'Data Rows *'), isDark),
                     if (_rawTextController.text.trim().isNotEmpty) ...[
                       const SizedBox(width: 6),
                       Container(
@@ -1647,8 +1661,8 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                         ),
                         child: Text(
                           invalidRows.isNotEmpty
-                              ? '${validRows.length} siap, ${invalidRows.length} error'
-                              : '${validRows.length} baris siap',
+                              ? tr('${validRows.length} siap, ${invalidRows.length} error', '${validRows.length} ready, ${invalidRows.length} error')
+                              : tr('${validRows.length} baris siap', '${validRows.length} rows ready'),
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
@@ -1664,7 +1678,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                   children: [
                     _buildTextActionButton(
                       icon: Icons.content_paste_rounded,
-                      label: 'Tempel',
+                      label: tr('Tempel', 'Paste'),
                       color: categoryColor,
                       isDark: isDark,
                       onTap: _pasteFromClipboard,
@@ -1672,7 +1686,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                     const SizedBox(width: 6),
                     _buildTextActionButton(
                       icon: Icons.data_array_rounded,
-                      label: 'Contoh',
+                      label: tr('Contoh', 'Sample'),
                       color: isDark ? Colors.white70 : const Color(0xFF64748B),
                       isDark: isDark,
                       onTap: _insertSample,
@@ -1681,7 +1695,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                       const SizedBox(width: 6),
                       _buildTextActionButton(
                         icon: Icons.delete_sweep_rounded,
-                        label: 'Bersihkan',
+                        label: tr('Bersihkan', 'Clear'),
                         color: const Color(0xFFEF4444),
                         isDark: isDark,
                         onTap: _clearText,
@@ -1718,7 +1732,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                           size: 16,
                           color: isDark ? Colors.white60 : const Color(0xFF94A3B8),
                         ),
-                        tooltip: 'Bersihkan Teks',
+                        tooltip: tr('Bersihkan Teks', 'Clear Text'),
                         onPressed: _clearText,
                       )
                     : null,
@@ -1806,7 +1820,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Ketik atau tempel data di atas untuk melihat pratinjau pemisahan kolom otomatis.',
+                tr('Ketik atau tempel data di atas untuk melihat pratinjau pemisahan kolom otomatis.', 'Type or paste data above to preview automatic column parsing.'),
                 style: TextStyle(
                   fontSize: 11.5,
                   color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1847,7 +1861,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${parsed.length} Data Terdeteksi Per Kolom',
+                  tr('${parsed.length} Data Terdeteksi Per Kolom', '${parsed.length} Records Detected By Column'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -1864,7 +1878,7 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                   border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
                 ),
                 child: Text(
-                  '${validRows.length} Siap',
+                  tr('${validRows.length} Siap', '${validRows.length} Ready'),
                   style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF10B981)),
                 ),
               ),
@@ -1904,7 +1918,10 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Ditemukan ${invalidRows.length} baris tidak valid (duplikat atau kelas tidak terdaftar). Perbaiki baris bertanda merah untuk menyimpan.',
+                      tr(
+                        'Ditemukan ${invalidRows.length} baris tidak valid (duplikat atau kelas tidak terdaftar). Perbaiki baris bertanda merah untuk menyimpan.',
+                        'Found ${invalidRows.length} invalid rows (duplicates or unregistered classes). Fix rows marked in red to save.',
+                      ),
                       style: TextStyle(
                         fontSize: 11,
                         color: isDark ? const Color(0xFFFCA5A5) : const Color(0xFFDC2626),
@@ -1936,13 +1953,13 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                   final rowErrors = (item['errors'] as List<dynamic>?)?.cast<String>() ?? (error != null ? [error] : <String>[]);
                   final name = item['name']?.toString() ?? '-';
                   final nisnOrNip = widget.category == 'students'
-                      ? (item['nisn']?.toString() ?? 'Tanpa NISN')
+                      ? (item['nisn']?.toString() ?? tr('Tanpa NISN', 'No NISN'))
                       : (item['nip']?.toString() ?? item['email']?.toString() ?? '-');
                   final classOrRole = widget.category == 'students'
-                      ? (item['class_name']?.toString() ?? 'Tanpa Kelas')
+                      ? (item['class_name']?.toString() ?? tr('Tanpa Kelas', 'No Class'))
                       : (widget.category == 'teachers'
-                          ? (item['sub_role'] == 'karyawan' ? 'Staf' : 'Guru')
-                          : (item['role']?.toString() ?? 'Siswa'));
+                          ? (item['sub_role'] == 'karyawan' ? tr('Staf', 'Staff') : tr('Guru', 'Teacher'))
+                          : (item['role']?.toString() ?? tr('Siswa', 'Student')));
                   final password = item['password']?.toString() ?? '123456';
 
                   return Container(
@@ -2012,14 +2029,14 @@ class _BulkAddDialogState extends State<BulkAddDialog> {
                                         color: const Color(0xFF10B981).withValues(alpha: 0.15),
                                         borderRadius: BorderRadius.circular(5),
                                       ),
-                                      child: const Row(
+                                      child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Icon(Icons.check_circle_rounded, size: 10.5, color: Color(0xFF10B981)),
-                                          SizedBox(width: 3),
+                                          const Icon(Icons.check_circle_rounded, size: 10.5, color: Color(0xFF10B981)),
+                                          const SizedBox(width: 3),
                                           Text(
-                                            'Siap',
-                                            style: TextStyle(
+                                            tr('Siap', 'Ready'),
+                                            style: const TextStyle(
                                               fontSize: 9.5,
                                               fontWeight: FontWeight.bold,
                                               color: Color(0xFF10B981),

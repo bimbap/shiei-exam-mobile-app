@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import '../../config/app_config.dart';
 import '../../core/auth/auth_service.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class LoginController extends ChangeNotifier {
   final AuthService _auth = AuthService();
@@ -74,59 +75,104 @@ class LoginController extends ChangeNotifier {
 
       final statusCode = error.response?.statusCode;
       if (statusCode == 401) {
-        return 'Nama pengguna atau kata sandi salah. Silakan periksa kembali.';
+        return tr(
+          'Nama pengguna atau kata sandi salah. Silakan periksa kembali.',
+          'Incorrect username or password. Please check and try again.',
+        );
       }
       if (statusCode == 403) {
-        return 'Akun Anda tidak memiliki izin akses atau dinonaktifkan.';
+        return tr(
+          'Akun Anda tidak memiliki izin akses atau dinonaktifkan.',
+          'Your account does not have access permission or is disabled.',
+        );
       }
       if (statusCode == 422) {
-        return 'Format data tidak valid. Periksa isian nama pengguna dan kata sandi.';
+        return tr(
+          'Format data tidak valid. Periksa isian nama pengguna dan kata sandi.',
+          'Invalid data format. Please check your username and password.',
+        );
       }
       if (statusCode == 429) {
-        return 'Terlalu banyak percobaan login. Silakan tunggu beberapa saat.';
+        return tr(
+          'Terlalu banyak percobaan login. Silakan tunggu beberapa saat.',
+          'Too many login attempts. Please wait a moment.',
+        );
       }
       if (statusCode != null && statusCode >= 500) {
-        return 'Terjadi kendala pada server (Error $statusCode). Hubungi admin sekolah.';
+        return tr(
+          'Terjadi kendala pada server (Error $statusCode). Hubungi admin sekolah.',
+          'Server error occurred (Error $statusCode). Contact your school admin.',
+        );
       }
 
       if (error.type == DioExceptionType.connectionTimeout ||
           error.type == DioExceptionType.connectionError ||
           error.type == DioExceptionType.sendTimeout ||
           error.type == DioExceptionType.receiveTimeout) {
-        return 'Gagal terhubung ke server ujian (${AppConfig.baseUrl}). Periksa Wi-Fi atau IP server.';
+        return tr(
+          'Gagal terhubung ke server ujian (${AppConfig.baseUrl}). Periksa Wi-Fi atau IP server.',
+          'Failed to connect to exam server (${AppConfig.baseUrl}). Check Wi-Fi or server IP.',
+        );
       }
     } else if (error is Exception) {
       return _translateAuthMessage(error.toString());
     }
-    return 'Gagal masuk: Nama pengguna atau kata sandi salah.';
+    return tr(
+      'Gagal masuk: Nama pengguna atau kata sandi salah.',
+      'Sign-in failed: Incorrect username or password.',
+    );
   }
 
   String _translateAuthMessage(String msg) {
     final lower = msg.toLowerCase();
     if (lower.contains('device mismatch') || lower.contains('terkunci ke hp lain') || lower.contains('device bound')) {
-      return 'Perangkat Tidak Cocok: Akun ini sudah terkunci ke HP lain.';
+      return tr(
+        'Perangkat Tidak Cocok: Akun ini sudah terkunci ke HP lain.',
+        'Device Mismatch: This account is already bound to another phone.',
+      );
     }
     if (lower.contains('invalid credentials') || lower.contains('tidak sesuai') || lower.contains('salah') || lower.contains('unauthenticated')) {
-      return 'Nama pengguna atau kata sandi salah. Silakan periksa kembali.';
+      return tr(
+        'Nama pengguna atau kata sandi salah. Silakan periksa kembali.',
+        'Incorrect username or password. Please check and try again.',
+      );
     }
     if (lower.contains('invalid exam access token') || lower.contains('token tidak valid') || lower.contains('token ujian')) {
-      return 'Token ujian tidak valid atau sudah kedaluwarsa.';
+      return tr(
+        'Token ujian tidak valid atau sudah kedaluwarsa.',
+        'Exam token is invalid or has expired.',
+      );
     }
     if (lower.contains('inactive') || lower.contains('nonaktif') || lower.contains('disabled')) {
-      return 'Akun Anda sedang dinonaktifkan. Hubungi admin sekolah.';
+      return tr(
+        'Akun Anda sedang dinonaktifkan. Hubungi admin sekolah.',
+        'Your account is currently disabled. Contact your school admin.',
+      );
     }
     if (lower.contains('throttle') || lower.contains('too many requests') || lower.contains('terlalu banyak')) {
-      return 'Terlalu banyak percobaan login. Silakan tunggu beberapa saat.';
+      return tr(
+        'Terlalu banyak percobaan login. Silakan tunggu beberapa saat.',
+        'Too many login attempts. Please wait a moment.',
+      );
     }
     if (lower.contains('connection') || lower.contains('socket') || lower.contains('host lookup') || lower.contains('unreachable')) {
-      return 'Gagal terhubung ke server ujian. Periksa koneksi Wi-Fi atau IP server.';
+      return tr(
+        'Gagal terhubung ke server ujian. Periksa koneksi Wi-Fi atau IP server.',
+        'Failed to connect to exam server. Check your Wi-Fi or server IP.',
+      );
     }
     if (lower.contains('timeout')) {
-      return 'Batas waktu koneksi ke server habis. Silakan coba lagi.';
+      return tr(
+        'Batas waktu koneksi ke server habis. Silakan coba lagi.',
+        'Connection to server timed out. Please try again.',
+      );
     }
     if (!lower.contains('exception') && !lower.contains('error:') && !lower.contains('dioexception') && !lower.contains('stack trace')) {
       return msg;
     }
-    return 'Gagal masuk: Nama pengguna atau kata sandi salah.';
+    return tr(
+      'Gagal masuk: Nama pengguna atau kata sandi salah.',
+      'Sign-in failed: Incorrect username or password.',
+    );
   }
 }

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/app_notification.dart';
 import '../../../shared/widgets/shiei_select_sheet.dart';
@@ -307,19 +308,22 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     final count = _selectedIds.length;
     String categoryLabel;
     if (category == 'students') {
-      categoryLabel = 'Siswa';
+      categoryLabel = tr('Siswa', 'Students');
     } else if (category == 'teachers') {
-      categoryLabel = 'Guru & Staf';
+      categoryLabel = tr('Guru & Staf', 'Teachers & Staff');
     } else {
-      categoryLabel = 'Pengguna';
+      categoryLabel = tr('Pengguna', 'Users');
     }
 
     final confirmed = await ConfirmDeleteDialog.show(
       context: context,
-      title: 'Hapus $count $categoryLabel Terpilih?',
-      itemName: '$count data $categoryLabel terpilih',
-      message: 'Semua akun dan riwayat terkait $count $categoryLabel yang dipilih akan dihapus secara permanen dari server.',
-      confirmLabel: 'Hapus Massal',
+      title: tr('Hapus $count $categoryLabel Terpilih?', 'Delete $count Selected $categoryLabel?'),
+      itemName: tr('$count data $categoryLabel terpilih', '$count selected $categoryLabel'),
+      message: tr(
+        'Semua akun dan riwayat terkait $count $categoryLabel yang dipilih akan dihapus secara permanen dari server.',
+        'All accounts and history for the $count selected $categoryLabel will be permanently deleted from the server.',
+      ),
+      confirmLabel: tr('Hapus Massal', 'Bulk Delete'),
       onConfirm: () async {
         final idsList = _selectedIds.toList();
         String? err;
@@ -339,7 +343,10 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
       if (context.mounted) {
         AppNotification.showSuccess(
           context,
-          'Berhasil menghapus $count data $categoryLabel sekaligus.',
+          tr(
+            'Berhasil menghapus $count data $categoryLabel sekaligus.',
+            'Successfully deleted $count $categoryLabel records.',
+          ),
         );
       }
     }
@@ -348,8 +355,8 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
   void _confirmResetDevice(BuildContext context, Map<String, dynamic> student) {
     final isDark = AppTheme.isDark(context);
     final studentId = student['id'];
-    final studentName = student['name'] ?? 'Siswa';
-    final deviceModel = student['device_name'] ?? student['serial_number'] ?? 'Perangkat Terdaftar';
+    final studentName = student['name'] ?? tr('Siswa', 'Student');
+    final deviceModel = student['device_name'] ?? student['serial_number'] ?? tr('Perangkat Terdaftar', 'Registered Device');
 
     showDialog(
       context: context,
@@ -370,18 +377,23 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
               child: const Icon(Icons.phonelink_erase_rounded, color: Color(0xFF8B5CF6), size: 22),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Reset Binding HP?',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                tr('Reset Binding HP?', 'Reset Device Binding?'),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ],
         ),
         content: Text(
-          'Lepaskan kunci perangkat untuk "$studentName"?\n\n'
-          'Perangkat saat ini: $deviceModel\n\n'
-          'Setelah di-reset, siswa dapat langsung login menggunakan HP cadangan atau perangkat baru.',
+          tr(
+            'Lepaskan kunci perangkat untuk "$studentName"?\n\n'
+            'Perangkat saat ini: $deviceModel\n\n'
+            'Setelah di-reset, siswa dapat langsung login menggunakan HP cadangan atau perangkat baru.',
+            'Unbind device lock for "$studentName"?\n\n'
+            'Current device: $deviceModel\n\n'
+            'After resetting, the student can immediately sign in on a backup or new device.',
+          ),
           style: TextStyle(
             fontSize: 12.5,
             color: isDark ? AppTheme.textSecondary : const Color(0xFF475569),
@@ -392,7 +404,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'Batal',
+              tr('Batal', 'Cancel'),
               style: TextStyle(color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B)),
             ),
           ),
@@ -411,20 +423,26 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                   if (ok) {
                     AppNotification.showSuccess(
                       context,
-                      'Device Berhasil Direset',
-                      subtitle: '$studentName sekarang bisa login di HP baru.',
+                      tr('Device Berhasil Direset', 'Device Reset Successfully'),
+                      subtitle: tr(
+                        '$studentName sekarang bisa login di HP baru.',
+                        '$studentName can now sign in on a new device.',
+                      ),
                     );
                   } else {
                     AppNotification.showError(
                       context,
-                      'Gagal Mereset Perangkat',
-                      subtitle: 'Tidak dapat melepaskan kunci perangkat dari server.',
+                      tr('Gagal Mereset Perangkat', 'Failed to Reset Device'),
+                      subtitle: tr(
+                        'Tidak dapat melepaskan kunci perangkat dari server.',
+                        'Unable to unbind the device from the server.',
+                      ),
                     );
                   }
                 }
               }
             },
-            child: const Text('Reset Kunci HP'),
+            child: Text(tr('Reset Kunci HP', 'Reset Device Lock')),
           ),
         ],
       ),
@@ -436,13 +454,13 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     if (!context.mounted) return;
 
     final isDark = AppTheme.isDark(context);
-    final name = teacher['name']?.toString() ?? 'Guru';
+    final name = teacher['name']?.toString() ?? tr('Guru', 'Teacher');
     final nip = teacher['nip']?.toString() ?? '-';
     final email = teacher['email']?.toString() ?? '-';
     final rawUsername = teacher['username']?.toString().trim();
     final username = (rawUsername != null && rawUsername.isNotEmpty && rawUsername != '-')
         ? rawUsername
-        : (name.isNotEmpty && name != 'Guru' ? name : '-');
+        : (name.isNotEmpty && name != tr('Guru', 'Teacher') ? name : '-');
     final subRole = teacher['sub_role']?.toString() ?? 'guru';
     final classMajor = teacher['class_major']?['name']?.toString();
 
@@ -450,19 +468,19 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     Color subRoleColor;
     switch (subRole.toLowerCase()) {
       case 'kepala_sekolah':
-        subRoleLabel = 'Kepala Sekolah';
+        subRoleLabel = tr('Kepala Sekolah', 'Principal');
         subRoleColor = const Color(0xFF6366F1);
         break;
       case 'wakil_kepala_sekolah':
-        subRoleLabel = 'Wakil Kepala Sekolah';
+        subRoleLabel = tr('Wakil Kepala Sekolah', 'Vice Principal');
         subRoleColor = const Color(0xFF3B82F6);
         break;
       case 'karyawan':
-        subRoleLabel = 'Karyawan / Staf TU';
+        subRoleLabel = tr('Karyawan / Staf TU', 'Admin Staff');
         subRoleColor = const Color(0xFFF59E0B);
         break;
       default:
-        subRoleLabel = 'Guru Pengajar';
+        subRoleLabel = tr('Guru Pengajar', 'Teacher');
         subRoleColor = const Color(0xFF10B981);
     }
 
@@ -553,12 +571,12 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                 color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
               ),
               const SizedBox(height: 12),
-              _buildInfoRow('NIP Pegawai', nip, Icons.badge_outlined, isDark),
-              _buildInfoRow('Alamat Email', email, Icons.email_outlined, isDark),
+              _buildInfoRow(tr('NIP Pegawai', 'Employee ID (NIP)'), nip, Icons.badge_outlined, isDark),
+              _buildInfoRow(tr('Alamat Email', 'Email Address'), email, Icons.email_outlined, isDark),
               _buildInfoRow('Username', username, Icons.person_outline_rounded, isDark),
               if (classMajor != null && classMajor.isNotEmpty)
-                _buildInfoRow('Wali Kelas', classMajor, Icons.meeting_room_outlined, isDark, isClassBadge: true),
-              _buildInfoRow('Status Akun', 'Aktif', Icons.verified_user_outlined, isDark, valueColor: const Color(0xFF10B981)),
+                _buildInfoRow(tr('Wali Kelas', 'Homeroom Class'), classMajor, Icons.meeting_room_outlined, isDark, isClassBadge: true),
+              _buildInfoRow(tr('Status Akun', 'Account Status'), tr('Aktif', 'Active'), Icons.verified_user_outlined, isDark, valueColor: const Color(0xFF10B981)),
               const SizedBox(height: 16),
               if (widget.controller.isAdmin) ...[
                 Row(
@@ -573,7 +591,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                         ),
                         icon: const Icon(Icons.edit_outlined, size: 16),
                         label: Text(
-                          subRole.toLowerCase() == 'karyawan' ? 'Edit Staf' : 'Edit Guru',
+                          subRole.toLowerCase() == 'karyawan' ? tr('Edit Staf', 'Edit Staff') : tr('Edit Guru', 'Edit Teacher'),
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         onPressed: () {
@@ -597,14 +615,17 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                           padding: const EdgeInsets.all(12),
                         ),
                         icon: const Icon(Icons.delete_outline_rounded, size: 20),
-                        tooltip: 'Hapus Guru',
+                        tooltip: tr('Hapus Guru', 'Delete Teacher'),
                         onPressed: () {
                           Navigator.pop(ctx);
                           ConfirmDeleteDialog.show(
                             context: context,
-                            title: 'Hapus Akun Guru & Staf?',
+                            title: tr('Hapus Akun Guru & Staf?', 'Delete Teacher/Staff Account?'),
                             itemName: name,
-                            message: 'Akun guru ini dan riwayat penugasan akan dihapus secara permanen.',
+                            message: tr(
+                              'Akun guru ini dan riwayat penugasan akan dihapus secara permanen.',
+                              'This teacher account and assignment history will be permanently deleted.',
+                            ),
                             onConfirm: () => widget.controller.deleteUser(teacher['id']),
                           );
                         },
@@ -626,7 +647,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                   ),
                   icon: const Icon(Icons.open_in_new_rounded, size: 16),
                   label: Text(
-                    subRole.toLowerCase() == 'karyawan' ? 'Detail Staf' : 'Detail Guru',
+                    subRole.toLowerCase() == 'karyawan' ? tr('Detail Staf', 'Staff Details') : tr('Detail Guru', 'Teacher Details'),
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   onPressed: () {
@@ -657,7 +678,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Tutup', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: Text(tr('Tutup', 'Close'), style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
@@ -672,13 +693,13 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     if (!context.mounted) return;
 
     final isDark = AppTheme.isDark(context);
-    final name = user['name']?.toString() ?? 'Pengguna';
+    final name = user['name']?.toString() ?? tr('Pengguna', 'User');
     final role = user['role']?.toString().toLowerCase() ?? 'student';
     final email = user['email']?.toString() ?? '-';
     final rawUsername = user['username']?.toString().trim();
     final username = (rawUsername != null && rawUsername.isNotEmpty && rawUsername != '-')
         ? rawUsername
-        : (name.isNotEmpty && name != 'Pengguna' ? name : '-');
+        : (name.isNotEmpty && name != tr('Pengguna', 'User') ? name : '-');
     final nip = user['nip']?.toString();
     final nisn = user['nisn']?.toString();
     final className = user['class_major']?['name']?.toString() ?? user['classes']?['name']?.toString();
@@ -689,17 +710,17 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     IconData roleIcon;
     switch (role) {
       case 'school_admin':
-        roleLabel = 'Admin Sekolah';
+        roleLabel = tr('Admin Sekolah', 'School Admin');
         roleColor = const Color(0xFFF59E0B);
         roleIcon = Icons.admin_panel_settings_rounded;
         break;
       case 'teacher':
-        roleLabel = 'Guru & Staf';
+        roleLabel = tr('Guru & Staf', 'Teachers & Staff');
         roleColor = const Color(0xFF10B981);
         roleIcon = Icons.badge_rounded;
         break;
       default:
-        roleLabel = 'Siswa';
+        roleLabel = tr('Siswa', 'Student');
         roleColor = const Color(0xFF8B5CF6);
         roleIcon = Icons.school_rounded;
     }
@@ -784,23 +805,23 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                 color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
               ),
               const SizedBox(height: 12),
-              _buildInfoRow('Peran Akun', roleLabel, Icons.shield_outlined, isDark),
+              _buildInfoRow(tr('Peran Akun', 'Account Role'), roleLabel, Icons.shield_outlined, isDark),
               _buildInfoRow('Username', username, Icons.account_circle_outlined, isDark),
               if (!isStudent)
-                _buildInfoRow('Email', (email != '-' && email.isNotEmpty) ? email : 'Tidak ada', Icons.email_outlined, isDark),
+                _buildInfoRow('Email', (email != '-' && email.isNotEmpty) ? email : tr('Tidak ada', 'None'), Icons.email_outlined, isDark),
               if (isStudent) ...[
-                _buildInfoRow('NISN Siswa', (nisn != null && nisn.isNotEmpty && nisn != '-') ? nisn : '-', Icons.tag_rounded, isDark),
+                _buildInfoRow(tr('NISN Siswa', 'Student NISN'), (nisn != null && nisn.isNotEmpty && nisn != '-') ? nisn : '-', Icons.tag_rounded, isDark),
                 _buildInfoRow(
-                  'Kelas',
-                  (className != null && className.isNotEmpty && className != '-') ? className : 'Belum Ditentukan',
+                  tr('Kelas', 'Class'),
+                  (className != null && className.isNotEmpty && className != '-') ? className : tr('Belum Ditentukan', 'Unassigned'),
                   Icons.meeting_room_outlined,
                   isDark,
                   isClassBadge: (className != null && className.isNotEmpty && className != '-'),
                 ),
               ] else ...[
-                _buildInfoRow('NIP Pegawai', (nip != null && nip.isNotEmpty && nip != '-') ? nip : '-', Icons.badge_outlined, isDark),
+                _buildInfoRow(tr('NIP Pegawai', 'Employee ID (NIP)'), (nip != null && nip.isNotEmpty && nip != '-') ? nip : '-', Icons.badge_outlined, isDark),
                 if (className != null && className.isNotEmpty && className != '-')
-                  _buildInfoRow('Wali Kelas', className, Icons.meeting_room_outlined, isDark, isClassBadge: true),
+                  _buildInfoRow(tr('Wali Kelas', 'Homeroom Class'), className, Icons.meeting_room_outlined, isDark, isClassBadge: true),
               ],
               const SizedBox(height: 16),
               if (widget.controller.isAdmin) ...[
@@ -816,7 +837,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                         icon: const Icon(Icons.edit_outlined, size: 16),
-                        label: const Text('Edit Akun', style: TextStyle(fontWeight: FontWeight.bold)),
+                        label: Text(tr('Edit Akun', 'Edit Account'), style: const TextStyle(fontWeight: FontWeight.bold)),
                         onPressed: () {
                           Navigator.pop(ctx);
                           UserFormDialog.show(
@@ -837,14 +858,17 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                           padding: const EdgeInsets.all(12),
                         ),
                         icon: const Icon(Icons.delete_outline_rounded, size: 20),
-                        tooltip: 'Hapus Akun',
+                        tooltip: tr('Hapus Akun', 'Delete Account'),
                         onPressed: () {
                           Navigator.pop(ctx);
                           ConfirmDeleteDialog.show(
                             context: context,
-                            title: 'Hapus Akun Pengguna?',
+                            title: tr('Hapus Akun Pengguna?', 'Delete User Account?'),
                             itemName: name,
-                            message: 'Akun ini akan dihapus secara permanen dari sekolah.',
+                            message: tr(
+                              'Akun ini akan dihapus secara permanen dari sekolah.',
+                              'This account will be permanently deleted from the school.',
+                            ),
                             onConfirm: () => widget.controller.deleteUser(user['id']),
                           );
                         },
@@ -868,7 +892,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                           foregroundColor: const Color(0xFFF59E0B),
                         ),
                         icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-                        label: const Text('Mutasi Kelas', style: TextStyle(fontWeight: FontWeight.bold)),
+                        label: Text(tr('Mutasi Kelas', 'Transfer Class'), style: const TextStyle(fontWeight: FontWeight.bold)),
                         onPressed: () {
                           Navigator.pop(ctx);
                           _showMutasiKelasDialog(context, user, isDark);
@@ -886,7 +910,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                         icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                        label: const Text('Detail Siswa', style: TextStyle(fontWeight: FontWeight.bold)),
+                        label: Text(tr('Detail Siswa', 'Student Details'), style: const TextStyle(fontWeight: FontWeight.bold)),
                         onPressed: () {
                           Navigator.pop(ctx);
                           Navigator.of(context).push(
@@ -916,7 +940,9 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                     ),
                     icon: const Icon(Icons.open_in_new_rounded, size: 16),
                     label: Text(
-                      role == 'school_admin' ? 'Detail Administrator' : 'Detail Guru & Staf',
+                      role == 'school_admin'
+                          ? tr('Detail Administrator', 'Administrator Details')
+                          : tr('Detail Guru & Staf', 'Teacher & Staff Details'),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     onPressed: () {
@@ -948,7 +974,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Tutup', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: Text(tr('Tutup', 'Close'), style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
@@ -971,8 +997,8 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     final currentClassName = student['class_major']?['name']?.toString() ??
         student['classes']?['name']?.toString() ??
         student['class_name']?.toString() ??
-        'Tanpa Kelas';
-    final studentName = student['name']?.toString() ?? 'Siswa';
+        tr('Tanpa Kelas', 'No Class');
+    final studentName = student['name']?.toString() ?? tr('Siswa', 'Student');
 
     int? targetClassId;
     bool isSubmitting = false;
@@ -1033,12 +1059,12 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Mutasi / Pindah Kelas',
-                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                              Text(
+                                tr('Mutasi / Pindah Kelas', 'Transfer Class'),
+                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                               ),
                               Text(
-                                'Pindahkan "$studentName" ke kelas baru',
+                                tr('Pindahkan "$studentName" ke kelas baru', 'Move "$studentName" to a new class'),
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1092,7 +1118,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Kelas Saat Ini',
+                                  tr('Kelas Saat Ini', 'Current Class'),
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1112,14 +1138,14 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
 
                     // Destination Class Selector
                     ShieiSelectorField<int>(
-                      label: 'Pilih Kelas Tujuan Baru *',
+                      label: tr('Pilih Kelas Tujuan Baru *', 'Select Destination Class *'),
                       isDark: isDark,
                       prefixIcon: Icons.login_rounded,
                       valueText: targetClassId == null
-                          ? 'Pilih Kelas Tujuan Mutasi'
+                          ? tr('Pilih Kelas Tujuan Mutasi', 'Select Destination Class')
                           : availableClasses.firstWhere(
                               (c) => c['id'] == targetClassId,
-                              orElse: () => {'name': 'Kelas #$targetClassId'},
+                              orElse: () => {'name': tr('Kelas #$targetClassId', 'Class #$targetClassId')},
                             )['name'],
                       onTap: () async {
                         final otherClasses = availableClasses.where((c) {
@@ -1129,14 +1155,14 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
 
                         final selected = await ShieiSelectSheet.show<int>(
                           context: context,
-                          title: 'Pilih Kelas Tujuan Mutasi',
-                          subtitle: 'Pilih kelas baru untuk siswa ini',
+                          title: tr('Pilih Kelas Tujuan Mutasi', 'Select Destination Class'),
+                          subtitle: tr('Pilih kelas baru untuk siswa ini', 'Choose a new class for this student'),
                           selectedValue: targetClassId,
                           items: otherClasses.map((c) {
                             return ShieiSelectItem<int>(
                               value: c['id'] as int,
-                              label: c['name']?.toString() ?? 'Kelas',
-                              subtitle: 'Kelas Sekolah',
+                              label: c['name']?.toString() ?? tr('Kelas', 'Class'),
+                              subtitle: tr('Kelas Sekolah', 'School Class'),
                               icon: Icons.school_rounded,
                             );
                           }).toList(),
@@ -1163,7 +1189,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                             ),
                             onPressed: isSubmitting ? null : () => Navigator.pop(ctx),
                             child: Text(
-                              'Batal',
+                              tr('Batal', 'Cancel'),
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1187,7 +1213,10 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                 : () async {
                                     if (targetClassId == null) {
                                       setModalState(() {
-                                        localError = 'Pilih kelas tujuan mutasi terlebih dahulu.';
+                                        localError = tr(
+                                          'Pilih kelas tujuan mutasi terlebih dahulu.',
+                                          'Please select a destination class first.',
+                                        );
                                       });
                                       return;
                                     }
@@ -1209,13 +1238,16 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                       }
                                       final targetClass = availableClasses.firstWhere(
                                         (c) => c['id'] == targetClassId,
-                                        orElse: () => {'name': 'Kelas #$targetClassId'},
+                                        orElse: () => {'name': tr('Kelas #$targetClassId', 'Class #$targetClassId')},
                                       );
                                       if (context.mounted) {
                                         AppNotification.showSuccess(
                                           context,
-                                          'Mutasi Siswa Berhasil',
-                                          subtitle: '$studentName berhasil dipindahkan ke ${targetClass['name']}.',
+                                          tr('Mutasi Siswa Berhasil', 'Student Transferred'),
+                                          subtitle: tr(
+                                            '$studentName berhasil dipindahkan ke ${targetClass['name']}.',
+                                            '$studentName has been moved to ${targetClass['name']}.',
+                                          ),
                                         );
                                       }
                                     } else {
@@ -1233,9 +1265,9 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                     height: 18,
                                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                   )
-                                : const Text(
-                                    'Proses Mutasi Kelas',
-                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                                : Text(
+                                    tr('Proses Mutasi Kelas', 'Confirm Class Transfer'),
+                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
                                   ),
                           ),
                         ),
@@ -1390,8 +1422,8 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
         : (category == 'teachers' ? const Color(0xFF10B981) : const Color(0xFF3B82F6));
 
     final categoryLabel = category == 'students'
-        ? 'Siswa'
-        : (category == 'teachers' ? 'Guru/Staf' : 'Pengguna');
+        ? tr('Siswa', 'Student')
+        : (category == 'teachers' ? tr('Guru/Staf', 'Teacher/Staff') : tr('Pengguna', 'User'));
 
     // === CONDITION 1: EXACTLY 1 ITEM SELECTED (Contextual Single Actions) ===
     if (count == 1) {
@@ -1451,7 +1483,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                   ),
                   icon: const Icon(Icons.close_rounded, size: 16),
                   onPressed: _exitSelectionMode,
-                  tooltip: 'Batal',
+                  tooltip: tr('Batal', 'Cancel'),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1471,7 +1503,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                       ),
                       ShieiAnimatedCounter(
                         count: 1,
-                        suffix: ' $categoryLabel Terpilih',
+                        suffix: tr(' $categoryLabel Terpilih', ' $categoryLabel Selected'),
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w500,
@@ -1496,7 +1528,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                         Icon(Icons.checklist_rounded, size: 14, color: primaryColor),
                         const SizedBox(width: 4),
                         Text(
-                          'Pilih Semua',
+                          tr('Pilih Semua', 'Select All'),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -1551,14 +1583,14 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.edit_rounded, size: 15, color: Color(0xFF3B82F6)),
-                            SizedBox(width: 5),
+                            const Icon(Icons.edit_rounded, size: 15, color: Color(0xFF3B82F6)),
+                            const SizedBox(width: 5),
                             Text(
-                              'Edit Data',
-                              style: TextStyle(
+                              tr('Edit Data', 'Edit Data'),
+                              style: const TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFF3B82F6),
@@ -1590,14 +1622,14 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.3)),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.phonelink_erase_rounded, size: 15, color: Color(0xFF8B5CF6)),
-                              SizedBox(width: 5),
+                              const Icon(Icons.phonelink_erase_rounded, size: 15, color: Color(0xFF8B5CF6)),
+                              const SizedBox(width: 5),
                               Text(
-                                'Reset HP',
-                                style: TextStyle(
+                                tr('Reset HP', 'Reset Device'),
+                                style: const TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.bold,
                                   color: Color(0xFF8B5CF6),
@@ -1624,25 +1656,34 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                               if (category == 'students') {
                                 ConfirmDeleteDialog.show(
                                   context: context,
-                                  title: 'Hapus Akun Siswa?',
+                                  title: tr('Hapus Akun Siswa?', 'Delete Student Account?'),
                                   itemName: itemName,
-                                  message: 'Data siswa ini dan riwayat ujiannya akan dihapus secara permanen.',
+                                  message: tr(
+                                    'Data siswa ini dan riwayat ujiannya akan dihapus secara permanen.',
+                                    'This student record and exam history will be permanently deleted.',
+                                  ),
                                   onConfirm: () => widget.controller.deleteUser(singleId),
                                 );
                               } else if (category == 'teachers') {
                                 ConfirmDeleteDialog.show(
                                   context: context,
-                                  title: 'Hapus Akun Guru?',
+                                  title: tr('Hapus Akun Guru?', 'Delete Teacher Account?'),
                                   itemName: itemName,
-                                  message: 'Akun guru ini dan riwayat penugasan akan dihapus secara permanen.',
+                                  message: tr(
+                                    'Akun guru ini dan riwayat penugasan akan dihapus secara permanen.',
+                                    'This teacher account and assignment history will be permanently deleted.',
+                                  ),
                                   onConfirm: () => widget.controller.deleteUser(singleId),
                                 );
                               } else if (category == 'users') {
                                 ConfirmDeleteDialog.show(
                                   context: context,
-                                  title: 'Hapus Pengguna?',
+                                  title: tr('Hapus Pengguna?', 'Delete User?'),
                                   itemName: itemName,
-                                  message: 'Akun ini akan dihapus secara permanen dari server.',
+                                  message: tr(
+                                    'Akun ini akan dihapus secara permanen dari server.',
+                                    'This account will be permanently deleted from the server.',
+                                  ),
                                   onConfirm: () => widget.controller.deleteUser(singleId),
                                 );
                               }
@@ -1661,7 +1702,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                             const Icon(Icons.delete_outline_rounded, size: 15, color: Color(0xFFEF4444)),
                             const SizedBox(width: 5),
                             Text(
-                              isSelf ? 'Anda' : 'Hapus',
+                              isSelf ? tr('Anda', 'You') : tr('Hapus', 'Delete'),
                               style: const TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
@@ -1709,7 +1750,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
             ),
             icon: const Icon(Icons.close_rounded, size: 18),
             onPressed: _exitSelectionMode,
-            tooltip: 'Batal Pilih',
+            tooltip: tr('Batal Pilih', 'Cancel Selection'),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -1719,7 +1760,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
               children: [
                 ShieiAnimatedCounter(
                   count: count,
-                  suffix: ' $categoryLabel Terpilih',
+                  suffix: tr(' $categoryLabel Terpilih', ' $categoryLabel Selected'),
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.bold,
@@ -1729,7 +1770,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                 GestureDetector(
                   onTap: () => _selectAll(category),
                   child: Text(
-                    'Pilih Semua / Batal',
+                    tr('Pilih Semua / Batal', 'Select All / Clear'),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -1749,9 +1790,9 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             icon: const Icon(Icons.delete_sweep_rounded, size: 18),
-            label: const Text(
-              'Hapus',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
+            label: Text(
+              tr('Hapus', 'Delete'),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
             ),
             onPressed: count > 0 ? () => _confirmBulkDelete(context, category) : null,
           ),
@@ -1811,7 +1852,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     if (category == 'students') {
       if (widget.controller.isAdmin || widget.controller.canAddStudent) {
         items.add(_SpeedDialItem(
-          label: 'Import Massal (Excel)',
+          label: tr('Import Massal (Excel)', 'Bulk Import (Excel)'),
           icon: Icons.table_chart_rounded,
           color: const Color(0xFF8B5CF6),
           onTap: () async {
@@ -1821,7 +1862,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
           },
         ));
         items.add(_SpeedDialItem(
-          label: 'Tambah Siswa Manual',
+          label: tr('Tambah Siswa Manual', 'Add Student Manually'),
           icon: Icons.person_add_alt_1_rounded,
           color: const Color(0xFF8B5CF6),
           onTap: () async {
@@ -1839,7 +1880,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     } else if (category == 'teachers') {
       if (widget.controller.isAdmin) {
         items.add(_SpeedDialItem(
-          label: 'Import Massal (Excel)',
+          label: tr('Import Massal (Excel)', 'Bulk Import (Excel)'),
           icon: Icons.table_chart_rounded,
           color: const Color(0xFF10B981),
           onTap: () async {
@@ -1849,7 +1890,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
           },
         ));
         items.add(_SpeedDialItem(
-          label: 'Tambah Guru / Staf',
+          label: tr('Tambah Guru / Staf', 'Add Teacher / Staff'),
           icon: Icons.badge_rounded,
           color: const Color(0xFF10B981),
           onTap: () async {
@@ -1867,7 +1908,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     } else if (category == 'classes') {
       if (widget.controller.isAdmin) {
         items.add(_SpeedDialItem(
-          label: 'Tambah Kelas Baru',
+          label: tr('Tambah Kelas Baru', 'Add New Class'),
           icon: Icons.add_home_work_rounded,
           color: const Color(0xFFF59E0B),
           onTap: () async {
@@ -1880,7 +1921,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     } else if (category == 'users') {
       if (widget.controller.isAdmin) {
         items.add(_SpeedDialItem(
-          label: 'Import Massal (Excel)',
+          label: tr('Import Massal (Excel)', 'Bulk Import (Excel)'),
           icon: Icons.table_chart_rounded,
           color: const Color(0xFF3B82F6),
           onTap: () async {
@@ -1890,7 +1931,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
           },
         ));
         items.add(_SpeedDialItem(
-          label: 'Tambah Pengguna Baru',
+          label: tr('Tambah Pengguna Baru', 'Add New User'),
           icon: Icons.person_add_rounded,
           color: const Color(0xFF3B82F6),
           onTap: () async {
@@ -1935,7 +1976,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
           children: [
             _buildCategoryPill(
               keyName: 'students',
-              title: 'Siswa',
+              title: tr('Siswa', 'Students'),
               count: studentsCount,
               icon: Icons.school_rounded,
               color: const Color(0xFF8B5CF6),
@@ -1945,7 +1986,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
             const SizedBox(width: 8),
             _buildCategoryPill(
               keyName: 'teachers',
-              title: 'Guru & Staf',
+              title: tr('Guru & Staf', 'Teachers & Staff'),
               count: teachersCount,
               icon: Icons.badge_rounded,
               color: const Color(0xFF10B981),
@@ -1955,7 +1996,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
             const SizedBox(width: 8),
             _buildCategoryPill(
               keyName: 'classes',
-              title: 'Kelas',
+              title: tr('Kelas', 'Classes'),
               count: classesCount,
               icon: Icons.meeting_room_rounded,
               color: const Color(0xFFF59E0B),
@@ -1966,7 +2007,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
               const SizedBox(width: 8),
               _buildCategoryPill(
                 keyName: 'users',
-                title: 'Semua User',
+                title: tr('Semua User', 'All Users'),
                 count: usersCount,
                 icon: Icons.people_alt_rounded,
                 color: const Color(0xFF3B82F6),
@@ -2066,16 +2107,16 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     String hintText;
     switch (category) {
       case 'teachers':
-        hintText = 'Cari guru, NIP, atau jabatan...';
+        hintText = tr('Cari guru, NIP, atau jabatan...', 'Search teacher, NIP, or role...');
         break;
       case 'users':
-        hintText = 'Cari nama, email, NIP, atau NISN...';
+        hintText = tr('Cari nama, email, NIP, atau NISN...', 'Search name, email, NIP, or NISN...');
         break;
       case 'classes':
-        hintText = 'Cari nama kelas...';
+        hintText = tr('Cari nama kelas...', 'Search class name...');
         break;
       default:
-        hintText = 'Cari siswa atau NISN...';
+        hintText = tr('Cari siswa atau NISN...', 'Search student or NISN...');
     }
 
     final searchField = SizedBox(
@@ -2101,7 +2142,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
               return IconButton(
                 icon: const Icon(Icons.cancel_rounded, size: 18, color: Color(0xFF94A3B8)),
                 splashRadius: 18,
-                tooltip: 'Hapus Teks Pencarian',
+                tooltip: tr('Hapus Teks Pencarian', 'Clear Search'),
                 onPressed: () {
                   _searchController.clear();
                   widget.controller.setDataSearchQuery('');
@@ -2148,15 +2189,15 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     final items = <ShieiSelectItem<int>>[
       ShieiSelectItem<int>(
         value: -1,
-        label: 'Semua Kelas',
-        subtitle: '$totalStudents siswa terdaftar',
+        label: tr('Semua Kelas', 'All Classes'),
+        subtitle: tr('$totalStudents siswa terdaftar', '$totalStudents registered students'),
         icon: Icons.apps_rounded,
-        badge: '$totalStudents Siswa',
+        badge: tr('$totalStudents Siswa', '$totalStudents Students'),
         badgeColor: const Color(0xFF8B5CF6),
       ),
       ...classes.map((c) {
         final id = c['id'] is int ? c['id'] as int : (int.tryParse(c['id'].toString()) ?? 0);
-        final name = c['name']?.toString() ?? 'Kelas';
+        final name = c['name']?.toString() ?? tr('Kelas', 'Class');
         final count = students.where((s) {
           final sClassId = s['class_major_id'] ?? s['class_id'] ?? s['class_major']?['id'] ?? s['classes']?['id'];
           return sClassId?.toString() == id.toString();
@@ -2165,9 +2206,9 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
         return ShieiSelectItem<int>(
           value: id,
           label: name,
-          subtitle: '$count siswa terdaftar',
+          subtitle: tr('$count siswa terdaftar', '$count registered students'),
           icon: Icons.school_outlined,
-          badge: count > 0 ? '$count Siswa' : 'Kosong',
+          badge: count > 0 ? tr('$count Siswa', '$count Students') : tr('Kosong', 'Empty'),
           badgeColor: count > 0 ? const Color(0xFF8B5CF6) : const Color(0xFF64748B),
         );
       }),
@@ -2175,14 +2216,14 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
 
     final selected = await ShieiSelectSheet.show<int>(
       context: context,
-      title: 'Pilih Filter Kelas',
-      subtitle: 'Saring daftar siswa berdasarkan kelas',
+      title: tr('Pilih Filter Kelas', 'Filter by Class'),
+      subtitle: tr('Saring daftar siswa berdasarkan kelas', 'Filter student list by class'),
       icon: Icons.meeting_room_rounded,
       accentColor: const Color(0xFF8B5CF6),
       items: items,
       selectedValue: selectedId ?? -1,
       showSearch: true,
-      searchHint: 'Cari nama kelas...',
+      searchHint: tr('Cari nama kelas...', 'Search class name...'),
     );
 
     if (selected != null && mounted) {
@@ -2206,7 +2247,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
       orElse: () => <String, dynamic>{},
     );
     final isClassSelected = selectedId != null;
-    final selectedName = isClassSelected ? (selectedClass['name']?.toString() ?? 'Kelas') : 'Semua Kelas';
+    final selectedName = isClassSelected ? (selectedClass['name']?.toString() ?? tr('Kelas', 'Class')) : tr('Semua Kelas', 'All Classes');
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -2290,7 +2331,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
           child: Row(
             children: [
               _buildFilterChip(
-                label: 'Semua Status',
+                label: tr('Semua Status', 'All Statuses'),
                 isSelected: currentDeviceFilter == 'all',
                 color: const Color(0xFF8B5CF6),
                 isDark: isDark,
@@ -2298,7 +2339,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
               ),
               const SizedBox(width: 6),
               _buildFilterChip(
-                label: '🔒 Terikat HP ($boundCount)',
+                label: tr('🔒 Terikat HP ($boundCount)', '🔒 Device Bound ($boundCount)'),
                 isSelected: currentDeviceFilter == 'bound',
                 color: const Color(0xFF10B981),
                 isDark: isDark,
@@ -2306,7 +2347,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
               ),
               const SizedBox(width: 6),
               _buildFilterChip(
-                label: '🔓 Belum Terikat ($unboundCount)',
+                label: tr('🔓 Belum Terikat ($unboundCount)', '🔓 Unbound ($unboundCount)'),
                 isSelected: currentDeviceFilter == 'unbound',
                 color: const Color(0xFFF59E0B),
                 isDark: isDark,
@@ -2319,11 +2360,11 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     } else if (category == 'teachers') {
       final currentSubRole = widget.controller.teacherSubRoleFilter;
       final options = [
-        {'id': 'all', 'label': 'Semua Staf'},
-        {'id': 'kepala_sekolah', 'label': 'Kepala Sekolah'},
-        {'id': 'wakil_kepala_sekolah', 'label': 'Wakil Kepala'},
-        {'id': 'guru', 'label': 'Guru Pengajar'},
-        {'id': 'karyawan', 'label': 'Karyawan / TU'},
+        {'id': 'all', 'label': tr('Semua Staf', 'All Staff')},
+        {'id': 'kepala_sekolah', 'label': tr('Kepala Sekolah', 'Principal')},
+        {'id': 'wakil_kepala_sekolah', 'label': tr('Wakil Kepala', 'Vice Principal')},
+        {'id': 'guru', 'label': tr('Guru Pengajar', 'Teacher')},
+        {'id': 'karyawan', 'label': tr('Karyawan / TU', 'Admin Staff')},
       ];
 
       return SingleChildScrollView(
@@ -2353,10 +2394,10 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     } else if (category == 'users') {
       final currentRole = widget.controller.userRoleFilter;
       final options = [
-        {'id': 'all', 'label': 'Semua Peran'},
-        {'id': 'school_admin', 'label': 'Admin Sekolah'},
-        {'id': 'teacher', 'label': 'Guru & Staf'},
-        {'id': 'student', 'label': 'Siswa'},
+        {'id': 'all', 'label': tr('Semua Peran', 'All Roles')},
+        {'id': 'school_admin', 'label': tr('Admin Sekolah', 'School Admin')},
+        {'id': 'teacher', 'label': tr('Guru & Staf', 'Teachers & Staff')},
+        {'id': 'student', 'label': tr('Siswa', 'Students')},
       ];
 
       return SingleChildScrollView(
@@ -2463,7 +2504,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                   ? ShieiEmptyState.searchNotFound(
                       context: context,
                       searchQuery: widget.controller.dataSearchQuery,
-                      categoryLabel: 'Siswa',
+                      categoryLabel: tr('Siswa', 'Students'),
                       accentColor: const Color(0xFF8B5CF6),
                       isDark: isDark,
                       onClearSearch: () {
@@ -2473,19 +2514,22 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                       },
                     )
                   : ShieiEmptyState(
-                      title: 'Belum Ada Siswa Terdaftar',
-                      message: 'Database siswa masih kosong. Mulai tambahkan siswa secara manual atau import massal via template Excel.',
+                      title: tr('Belum Ada Siswa Terdaftar', 'No Registered Students Yet'),
+                      message: tr(
+                        'Database siswa masih kosong. Mulai tambahkan siswa secara manual atau import massal via template Excel.',
+                        'The student database is empty. Add students manually or bulk import via the Excel template.',
+                      ),
                       icon: Icons.school_outlined,
                       accentColor: const Color(0xFF8B5CF6),
                       isDark: isDark,
-                      primaryActionLabel: '+ Tambah Siswa Manual',
+                      primaryActionLabel: tr('+ Tambah Siswa Manual', '+ Add Student Manually'),
                       onPrimaryAction: () => UserFormDialog.show(
                         context: context,
                         initialRole: 'student',
                         allowRoleChange: false,
                         controller: widget.controller,
                       ),
-                      secondaryActionLabel: 'Import Massal via Excel',
+                      secondaryActionLabel: tr('Import Massal via Excel', 'Bulk Import via Excel'),
                       onSecondaryAction: () => BulkAddDialog.show(context: context, category: 'students', controller: widget.controller),
                     ))
               : ListView.builder(
@@ -2505,7 +2549,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     final bool canSelectStudent = widget.controller.canManageStudent(student);
     final isSelected = canSelectStudent && _selectedIds.contains(studentId);
 
-    final name = student['name']?.toString() ?? 'Siswa';
+    final name = student['name']?.toString() ?? tr('Siswa', 'Student');
     final rawNisn = student['nisn']?.toString().trim();
     final rawUsername = student['username']?.toString().trim();
     final nisn = (rawNisn != null && rawNisn.isNotEmpty && rawNisn != '-')
@@ -2516,7 +2560,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     final className = student['class_major']?['name']?.toString() ??
         student['classes']?['name']?.toString() ??
         student['class_name']?.toString() ??
-        'Umum';
+        tr('Umum', 'General');
     final deviceName = student['device_name']?.toString();
     final serial = student['serial_number']?.toString();
     final bool hasBoundDevice = (deviceName != null && deviceName.isNotEmpty) || (serial != null && serial.isNotEmpty);
@@ -2633,7 +2677,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                             const Icon(Icons.school_outlined, size: 11.5, color: Color(0xFF8B5CF6)),
                             const SizedBox(width: 4),
                             Text(
-                              'Kelas $className',
+                              tr('Kelas $className', 'Class $className'),
                               style: const TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w600,
@@ -2664,7 +2708,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              hasBoundDevice ? '${deviceName ?? serial}' : 'Belum terikat ke perangkat',
+                              hasBoundDevice ? '${deviceName ?? serial}' : tr('Belum terikat ke perangkat', 'Not bound to a device'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -2685,7 +2729,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                 if (hasBoundDevice)
                   IconButton(
                     icon: const Icon(Icons.phonelink_erase_rounded, color: Color(0xFF8B5CF6), size: 20),
-                    tooltip: 'Reset Binding HP',
+                    tooltip: tr('Reset Binding HP', 'Reset Device Binding'),
                     onPressed: () => _confirmResetDevice(context, student),
                   )
                 else
@@ -2718,7 +2762,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                   ? ShieiEmptyState.searchNotFound(
                       context: context,
                       searchQuery: widget.controller.dataSearchQuery,
-                      categoryLabel: 'Guru & Staf',
+                      categoryLabel: tr('Guru & Staf', 'Teachers & Staff'),
                       accentColor: const Color(0xFF10B981),
                       isDark: isDark,
                       onClearSearch: () {
@@ -2728,19 +2772,22 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                       },
                     )
                   : ShieiEmptyState(
-                      title: 'Belum Ada Guru & Staf',
-                      message: 'Belum ada data pengajar yang terdaftar. Tambahkan guru pengajar atau import massal via template Excel.',
+                      title: tr('Belum Ada Guru & Staf', 'No Teachers & Staff Yet'),
+                      message: tr(
+                        'Belum ada data pengajar yang terdaftar. Tambahkan guru pengajar atau import massal via template Excel.',
+                        'No teachers registered yet. Add a teacher or bulk import via the Excel template.',
+                      ),
                       icon: Icons.badge_outlined,
                       accentColor: const Color(0xFF10B981),
                       isDark: isDark,
-                      primaryActionLabel: '+ Tambah Guru / Staf',
+                      primaryActionLabel: tr('+ Tambah Guru / Staf', '+ Add Teacher / Staff'),
                       onPrimaryAction: () => UserFormDialog.show(
                         context: context,
                         initialRole: 'teacher',
                         allowRoleChange: false,
                         controller: widget.controller,
                       ),
-                      secondaryActionLabel: 'Import Massal via Excel',
+                      secondaryActionLabel: tr('Import Massal via Excel', 'Bulk Import via Excel'),
                       onSecondaryAction: () => BulkAddDialog.show(context: context, category: 'teachers', controller: widget.controller),
                     ))
               : ListView.builder(
@@ -2761,7 +2808,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     final canSelectTeacher = widget.controller.isAdmin && !isSelf;
     final isSelected = canSelectTeacher && _selectedIds.contains(teacherId);
 
-    final name = teacher['name']?.toString() ?? 'Guru';
+    final name = teacher['name']?.toString() ?? tr('Guru', 'Teacher');
     final rawNip = teacher['nip']?.toString().trim();
     final nip = (rawNip != null && rawNip.isNotEmpty && rawNip != '-') ? rawNip : '-';
     final rawEmail = teacher['email']?.toString().trim();
@@ -2774,19 +2821,19 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     Color subRoleColor;
     switch (subRole.toLowerCase()) {
       case 'kepala_sekolah':
-        subRoleLabel = 'Kepala Sekolah';
+        subRoleLabel = tr('Kepala Sekolah', 'Principal');
         subRoleColor = const Color(0xFF6366F1);
         break;
       case 'wakil_kepala_sekolah':
-        subRoleLabel = 'Wakil Kepala';
+        subRoleLabel = tr('Wakil Kepala', 'Vice Principal');
         subRoleColor = const Color(0xFF3B82F6);
         break;
       case 'karyawan':
-        subRoleLabel = 'Karyawan / TU';
+        subRoleLabel = tr('Karyawan / TU', 'Admin Staff');
         subRoleColor = const Color(0xFFF59E0B);
         break;
       default:
-        subRoleLabel = 'Guru Pengajar';
+        subRoleLabel = tr('Guru Pengajar', 'Teacher');
         subRoleColor = const Color(0xFF10B981);
     }
 
@@ -2836,7 +2883,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                           padding: const EdgeInsets.only(right: 10),
                           child: isSelf
                               ? Tooltip(
-                                  message: 'Akun Anda sendiri',
+                                  message: tr('Akun Anda sendiri', 'Your own account'),
                                   child: Container(
                                     padding: const EdgeInsets.all(2),
                                     child: const Icon(Icons.shield_outlined, color: Color(0xFF94A3B8), size: 20),
@@ -2936,7 +2983,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                   const Icon(Icons.meeting_room_outlined, size: 11.5, color: Color(0xFF10B981)),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'Wali Kelas $classMajor',
+                                    tr('Wali Kelas $classMajor', 'Homeroom $classMajor'),
                                     style: const TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w600,
@@ -2985,7 +3032,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                       size: 20,
                       color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
                     ),
-                    tooltip: 'Aksi Guru',
+                    tooltip: tr('Aksi Guru', 'Teacher Actions'),
                     padding: EdgeInsets.zero,
                     borderRadius: BorderRadius.circular(8),
                     clipBehavior: Clip.antiAlias,
@@ -3008,42 +3055,45 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                       } else if (val == 'delete') {
                         ConfirmDeleteDialog.show(
                           context: context,
-                          title: 'Hapus Akun Guru?',
+                          title: tr('Hapus Akun Guru?', 'Delete Teacher Account?'),
                           itemName: name,
-                          message: 'Akun guru ini dan riwayat penugasan akan dihapus secara permanen.',
+                          message: tr(
+                            'Akun guru ini dan riwayat penugasan akan dihapus secara permanen.',
+                            'This teacher account and assignment history will be permanently deleted.',
+                          ),
                           onConfirm: () => widget.controller.deleteUser(teacher['id']),
                         );
                       }
                     },
                     itemBuilder: (ctx) => [
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'detail',
                         child: Row(
                           children: [
-                            Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF10B981)),
-                            SizedBox(width: 10),
-                            Text('Detail Lengkap', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                            const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF10B981)),
+                            const SizedBox(width: 10),
+                            Text(tr('Detail Lengkap', 'Full Details'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                           ],
                         ),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'edit',
                         child: Row(
                           children: [
-                            Icon(Icons.edit_outlined, size: 18, color: Color(0xFF3B82F6)),
-                            SizedBox(width: 10),
-                            Text('Edit Guru', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                            const Icon(Icons.edit_outlined, size: 18, color: Color(0xFF3B82F6)),
+                            const SizedBox(width: 10),
+                            Text(tr('Edit Guru', 'Edit Teacher'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                           ],
                         ),
                       ),
                       if (widget.controller.currentUser?['id'] != teacher['id'])
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'delete',
                           child: Row(
                             children: [
-                              Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFEF4444)),
-                              SizedBox(width: 10),
-                              Text('Hapus Guru', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFFEF4444))),
+                              const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFEF4444)),
+                              const SizedBox(width: 10),
+                              Text(tr('Hapus Guru', 'Delete Teacher'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFFEF4444))),
                             ],
                           ),
                         ),
@@ -3078,7 +3128,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                   ? ShieiEmptyState.searchNotFound(
                       context: context,
                       searchQuery: widget.controller.dataSearchQuery,
-                      categoryLabel: 'Pengguna',
+                      categoryLabel: tr('Pengguna', 'Users'),
                       accentColor: const Color(0xFF3B82F6),
                       isDark: isDark,
                       onClearSearch: () {
@@ -3088,12 +3138,15 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                       },
                     )
                   : ShieiEmptyState(
-                      title: 'Belum Ada Pengguna Lain',
-                      message: 'Database seluruh pengguna masih kosong di luar akun Anda.',
+                      title: tr('Belum Ada Pengguna Lain', 'No Other Users Yet'),
+                      message: tr(
+                        'Database seluruh pengguna masih kosong di luar akun Anda.',
+                        'No other user accounts exist besides your own.',
+                      ),
                       icon: Icons.group_outlined,
                       accentColor: const Color(0xFF3B82F6),
                       isDark: isDark,
-                      primaryActionLabel: '+ Tambah Pengguna Baru',
+                      primaryActionLabel: tr('+ Tambah Pengguna Baru', '+ Add New User'),
                       onPrimaryAction: () => UserFormDialog.show(
                         context: context,
                         allowRoleChange: true,
@@ -3117,7 +3170,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     final isSelected = _selectedIds.contains(userId);
     final isSelf = widget.controller.currentUser?['id'] == userId;
 
-    final name = user['name']?.toString() ?? 'Pengguna';
+    final name = user['name']?.toString() ?? tr('Pengguna', 'User');
     final role = user['role']?.toString().toLowerCase() ?? 'student';
     final rawEmail = user['email']?.toString().trim();
     final hasEmail = rawEmail != null && rawEmail.isNotEmpty && rawEmail != '-';
@@ -3140,17 +3193,17 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
     IconData roleIcon;
     switch (role) {
       case 'school_admin':
-        roleLabel = 'Admin';
+        roleLabel = tr('Admin', 'Admin');
         roleColor = const Color(0xFFF59E0B);
         roleIcon = Icons.admin_panel_settings_rounded;
         break;
       case 'teacher':
-        roleLabel = 'Guru';
+        roleLabel = tr('Guru', 'Teacher');
         roleColor = const Color(0xFF10B981);
         roleIcon = Icons.badge_rounded;
         break;
       default:
-        roleLabel = 'Siswa';
+        roleLabel = tr('Siswa', 'Student');
         roleColor = const Color(0xFF8B5CF6);
         roleIcon = Icons.school_rounded;
     }
@@ -3201,7 +3254,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                           padding: const EdgeInsets.only(right: 10),
                           child: isSelf
                               ? Tooltip(
-                                  message: 'Akun Anda sendiri',
+                                  message: tr('Akun Anda sendiri', 'Your own account'),
                                   child: Container(
                                     padding: const EdgeInsets.all(2),
                                     child: const Icon(Icons.shield_outlined, color: Color(0xFF94A3B8), size: 20),
@@ -3282,7 +3335,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                               const Icon(Icons.school_outlined, size: 11.5, color: Color(0xFF8B5CF6)),
                               const SizedBox(width: 4),
                               Text(
-                                hasClass ? 'Kelas $className' : 'Belum Ada Kelas',
+                                hasClass ? tr('Kelas $className', 'Class $className') : tr('Belum Ada Kelas', 'No Class Assigned'),
                                 style: const TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w600,
@@ -3333,7 +3386,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                     const Icon(Icons.meeting_room_outlined, size: 11.5, color: Color(0xFF10B981)),
                                     const SizedBox(width: 4),
                                     Text(
-                                      'Wali Kelas $className',
+                                      tr('Wali Kelas $className', 'Homeroom $className'),
                                       style: const TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w600,
@@ -3417,7 +3470,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                       size: 20,
                       color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
                     ),
-                    tooltip: 'Aksi Pengguna',
+                    tooltip: tr('Aksi Pengguna', 'User Actions'),
                     padding: EdgeInsets.zero,
                     borderRadius: BorderRadius.circular(8),
                     clipBehavior: Clip.antiAlias,
@@ -3442,53 +3495,56 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                       } else if (val == 'delete') {
                         ConfirmDeleteDialog.show(
                           context: context,
-                          title: 'Hapus Pengguna?',
+                          title: tr('Hapus Pengguna?', 'Delete User?'),
                           itemName: name,
-                          message: 'Akun "$name" ($roleLabel) akan dihapus secara permanen dari basis data sekolah.',
+                          message: tr(
+                            'Akun "$name" ($roleLabel) akan dihapus secara permanen dari basis data sekolah.',
+                            'Account "$name" ($roleLabel) will be permanently deleted from the school database.',
+                          ),
                           onConfirm: () => widget.controller.deleteUser(user['id']),
                         );
                       }
                     },
                     itemBuilder: (ctx) => [
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'detail',
                         child: Row(
                           children: [
-                            Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF3B82F6)),
-                            SizedBox(width: 10),
-                            Text('Detail Pengguna', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                            const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF3B82F6)),
+                            const SizedBox(width: 10),
+                            Text(tr('Detail Pengguna', 'User Details'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                           ],
                         ),
                       ),
                       if (role == 'student')
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'mutasi',
                           child: Row(
                             children: [
-                              Icon(Icons.swap_horiz_rounded, size: 18, color: Color(0xFFF59E0B)),
-                              SizedBox(width: 10),
-                              Text('Mutasi Kelas', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                              const Icon(Icons.swap_horiz_rounded, size: 18, color: Color(0xFFF59E0B)),
+                              const SizedBox(width: 10),
+                              Text(tr('Mutasi Kelas', 'Transfer Class'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                             ],
                           ),
                         ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'edit',
                         child: Row(
                           children: [
-                            Icon(Icons.edit_outlined, size: 18, color: Color(0xFF10B981)),
-                            SizedBox(width: 10),
-                            Text('Edit Pengguna', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                            const Icon(Icons.edit_outlined, size: 18, color: Color(0xFF10B981)),
+                            const SizedBox(width: 10),
+                            Text(tr('Edit Pengguna', 'Edit User'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                           ],
                         ),
                       ),
                       if (widget.controller.currentUser?['id'] != user['id'])
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'delete',
                           child: Row(
                             children: [
-                              Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFEF4444)),
-                              SizedBox(width: 10),
-                              Text('Hapus Pengguna', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFFEF4444))),
+                              const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFEF4444)),
+                              const SizedBox(width: 10),
+                              Text(tr('Hapus Pengguna', 'Delete User'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFFEF4444))),
                             ],
                           ),
                         ),
@@ -3531,7 +3587,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                   ? ShieiEmptyState.searchNotFound(
                       context: context,
                       searchQuery: widget.controller.dataSearchQuery,
-                      categoryLabel: 'Kelas',
+                      categoryLabel: tr('Kelas', 'Classes'),
                       accentColor: const Color(0xFFF59E0B),
                       isDark: isDark,
                       onClearSearch: () {
@@ -3541,12 +3597,15 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                       },
                     )
                   : ShieiEmptyState(
-                      title: 'Belum Ada Kelas Terdaftar',
-                      message: 'Daftar kelas sekolah masih kosong. Buat kelas baru untuk menampung data siswa.',
+                      title: tr('Belum Ada Kelas Terdaftar', 'No Registered Classes Yet'),
+                      message: tr(
+                        'Daftar kelas sekolah masih kosong. Buat kelas baru untuk menampung data siswa.',
+                        'The school class list is empty. Create a new class to organize students.',
+                      ),
                       icon: Icons.meeting_room_outlined,
                       accentColor: const Color(0xFFF59E0B),
                       isDark: isDark,
-                      primaryActionLabel: '+ Tambah Kelas Baru',
+                      primaryActionLabel: tr('+ Tambah Kelas Baru', '+ Add New Class'),
                       onPrimaryAction: () => ClassFormDialog.show(context: context, controller: widget.controller),
                     ))
               : ListView.builder(
@@ -3556,7 +3615,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                   itemBuilder: (ctx, index) {
                 final c = classes[index];
                 final classId = c['id'];
-                final name = c['name']?.toString() ?? 'Kelas';
+                final name = c['name']?.toString() ?? tr('Kelas', 'Class');
                 final classStudents = widget.controller.students.where((s) {
                   final sClassId = s['class_major_id'] ?? s['class_id'] ?? s['class_major']?['id'] ?? s['classes']?['id'];
                   return sClassId?.toString() == classId?.toString();
@@ -3684,9 +3743,9 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                                   width: 0.8,
                                                 ),
                                               ),
-                                              child: const Text(
-                                                'Kelas Anda',
-                                                style: TextStyle(
+                                              child: Text(
+                                                tr('Kelas Anda', 'Your Class'),
+                                                style: const TextStyle(
                                                   fontSize: 10,
                                                   fontWeight: FontWeight.bold,
                                                   color: Color(0xFF10B981),
@@ -3708,7 +3767,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                               borderRadius: BorderRadius.circular(5),
                                             ),
                                             child: Text(
-                                              level != 'OTHER' ? 'Tingkat $level' : 'Umum',
+                                              level != 'OTHER' ? tr('Tingkat $level', 'Grade $level') : tr('Umum', 'General'),
                                               style: TextStyle(
                                                 fontSize: 10,
                                                 fontWeight: FontWeight.w600,
@@ -3759,7 +3818,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                       size: 20,
                                       color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
                                     ),
-                                    tooltip: 'Aksi Kelas',
+                                    tooltip: tr('Aksi Kelas', 'Class Actions'),
                                     padding: EdgeInsets.zero,
                                     borderRadius: BorderRadius.circular(8),
                                     clipBehavior: Clip.antiAlias,
@@ -3780,38 +3839,51 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                         final hasStudents = studentsInClass > 0;
                                         ConfirmDeleteDialog.show(
                                           context: context,
-                                          title: hasStudents ? 'Hapus Kelas & Seluruh Siswa?' : 'Hapus Kelas?',
-                                          itemType: 'Nama Kelas',
+                                          title: hasStudents
+                                              ? tr('Hapus Kelas & Seluruh Siswa?', 'Delete Class & All Students?')
+                                              : tr('Hapus Kelas?', 'Delete Class?'),
+                                          itemType: tr('Nama Kelas', 'Class Name'),
                                           itemName: name,
                                           message: hasStudents
-                                              ? 'Kelas "$name" saat ini memiliki $studentsInClass siswa aktif terdaftar.'
-                                              : 'Apakah Anda yakin ingin menghapus kelas "$name"? Tidak ada siswa yang terdaftar di kelas ini.',
+                                              ? tr(
+                                                  'Kelas "$name" saat ini memiliki $studentsInClass siswa aktif terdaftar.',
+                                                  'Class "$name" currently has $studentsInClass active students enrolled.',
+                                                )
+                                              : tr(
+                                                  'Apakah Anda yakin ingin menghapus kelas "$name"? Tidak ada siswa yang terdaftar di kelas ini.',
+                                                  'Are you sure you want to delete class "$name"? There are no students enrolled in this class.',
+                                                ),
                                           warningNote: hasStudents
-                                              ? 'PERINGATAN PENTING: Menghapus kelas ini akan secara otomatis MENGHAPUS SEMUA $studentsInClass SISWA di dalamnya beserta seluruh akun login, ikatan perangkat HP, dan riwayat ujian mereka. Tindakan ini bersifat permanen!'
+                                              ? tr(
+                                                  'PERINGATAN PENTING: Menghapus kelas ini akan secara otomatis MENGHAPUS SEMUA $studentsInClass SISWA di dalamnya beserta seluruh akun login, ikatan perangkat HP, dan riwayat ujian mereka. Tindakan ini bersifat permanen!',
+                                                  'IMPORTANT WARNING: Deleting this class will automatically DELETE ALL $studentsInClass STUDENTS inside it along with their login accounts, device bindings, and exam history. This action is permanent!',
+                                                )
                                               : null,
-                                          confirmLabel: hasStudents ? 'Hapus Kelas & $studentsInClass Siswa' : 'Hapus Kelas',
+                                          confirmLabel: hasStudents
+                                              ? tr('Hapus Kelas & $studentsInClass Siswa', 'Delete Class & $studentsInClass Students')
+                                              : tr('Hapus Kelas', 'Delete Class'),
                                           onConfirm: () => widget.controller.deleteClass(classId),
                                         );
                                       }
                                     },
                                     itemBuilder: (ctx) => [
-                                      const PopupMenuItem(
+                                      PopupMenuItem(
                                         value: 'edit',
                                         child: Row(
                                           children: [
-                                            Icon(Icons.edit_outlined, size: 18, color: Color(0xFF3B82F6)),
-                                            SizedBox(width: 10),
-                                            Text('Edit Kelas', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                                            const Icon(Icons.edit_outlined, size: 18, color: Color(0xFF3B82F6)),
+                                            const SizedBox(width: 10),
+                                            Text(tr('Edit Kelas', 'Edit Class'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                                           ],
                                         ),
                                       ),
-                                      const PopupMenuItem(
+                                      PopupMenuItem(
                                         value: 'delete',
                                         child: Row(
                                           children: [
-                                            Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFEF4444)),
-                                            SizedBox(width: 10),
-                                            Text('Hapus Kelas', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFFEF4444))),
+                                            const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFEF4444)),
+                                            const SizedBox(width: 10),
+                                            Text(tr('Hapus Kelas', 'Delete Class'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFFEF4444))),
                                           ],
                                         ),
                                       ),
@@ -3856,7 +3928,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
                                               Text(
-                                                'SISWA',
+                                                tr('SISWA', 'STUDENTS'),
                                                 style: TextStyle(
                                                   fontSize: 9.5,
                                                   fontWeight: FontWeight.w700,
@@ -3867,7 +3939,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                               const SizedBox(height: 1),
                                               ShieiAnimatedCounter(
                                                 count: studentsInClass,
-                                                suffix: ' Siswa',
+                                                suffix: tr(' Siswa', ' Students'),
                                                 style: TextStyle(
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.bold,
@@ -3912,7 +3984,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
                                               Text(
-                                                'HP TERIKAT',
+                                                tr('HP TERIKAT', 'BOUND DEVICES'),
                                                 style: TextStyle(
                                                   fontSize: 9.5,
                                                   fontWeight: FontWeight.w700,
@@ -3924,7 +3996,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                               boundCount > 0
                                                   ? ShieiAnimatedCounter(
                                                       count: boundCount,
-                                                      suffix: ' Terikat',
+                                                      suffix: tr(' Terikat', ' Bound'),
                                                       style: const TextStyle(
                                                         fontSize: 12,
                                                         fontWeight: FontWeight.bold,
@@ -3932,7 +4004,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                                       ),
                                                     )
                                                   : Text(
-                                                      'Belum Ada',
+                                                      tr('Belum Ada', 'None Yet'),
                                                       style: TextStyle(
                                                         fontSize: 12,
                                                         fontWeight: FontWeight.w600,
@@ -3998,7 +4070,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          isMyClass ? 'Wali Kelas (Anda):' : 'Wali Kelas:',
+                                          isMyClass ? tr('Wali Kelas (Anda):', 'Homeroom (You):') : tr('Wali Kelas:', 'Homeroom:'),
                                           style: TextStyle(
                                             fontSize: 9.5,
                                             fontWeight: FontWeight.w600,
@@ -4006,7 +4078,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                           ),
                                         ),
                                         Text(
-                                          waliTeacher?['name']?.toString() ?? 'Belum Ditugaskan',
+                                          waliTeacher?['name']?.toString() ?? tr('Belum Ditugaskan', 'Not Assigned'),
                                           style: TextStyle(
                                             fontSize: 11.5,
                                             fontWeight: FontWeight.w600,
@@ -4026,7 +4098,9 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
-                                        assignedTeachers.length > 1 ? '${assignedTeachers.length} Pengajar' : 'Wali Kelas',
+                                        assignedTeachers.length > 1
+                                            ? tr('${assignedTeachers.length} Pengajar', '${assignedTeachers.length} Teachers')
+                                            : tr('Wali Kelas', 'Homeroom'),
                                         style: TextStyle(
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.bold,
@@ -4046,7 +4120,7 @@ class SchoolDataTabState extends State<SchoolDataTab> with SingleTickerProviderS
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    'Detail Kelas',
+                                    tr('Detail Kelas', 'Class Details'),
                                     style: TextStyle(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.bold,

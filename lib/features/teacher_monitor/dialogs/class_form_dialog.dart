@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/app_notification.dart';
 import '../../../shared/widgets/shiei_bottom_sheet.dart';
@@ -406,8 +407,8 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
       Navigator.of(context).pop(true);
       AppNotification.showSuccess(
         context,
-        isEditing ? 'Nama Kelas Diperbarui' : 'Kelas Baru Ditambahkan',
-        subtitle: 'Kelas "$finalName" berhasil disimpan ke sistem.',
+        isEditing ? tr('Nama Kelas Diperbarui', 'Class Name Updated') : tr('Kelas Baru Ditambahkan', 'New Class Added'),
+        subtitle: tr('Kelas "$finalName" berhasil disimpan ke sistem.', 'Class "$finalName" saved to the system.'),
       );
     } else {
       setState(() {
@@ -450,7 +451,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isEditing ? 'Edit Data Kelas' : 'Tambah Kelas Baru',
+                    isEditing ? tr('Edit Data Kelas', 'Edit Class') : tr('Tambah Kelas Baru', 'Add New Class'),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -460,8 +461,8 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                   const SizedBox(height: 2),
                   Text(
                     isEditing
-                        ? 'Perbarui format struktur atau nama kelas (ID #${widget.classData!['id']}).'
-                        : 'Pilih tingkat dan konfigurasi kelas terstandardisasi',
+                        ? tr('Perbarui format struktur atau nama kelas (ID #${widget.classData!['id']}).', 'Update class structure or name (ID #${widget.classData!['id']}).')
+                        : tr('Pilih tingkat dan konfigurasi kelas terstandardisasi', 'Select grade level and standardized class format'),
                     style: TextStyle(
                       fontSize: 11.5,
                       color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -485,7 +486,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                 ),
               ),
               onPressed: _isSubmitting ? null : () => Navigator.pop(context),
-              child: const Text('Batal', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(tr('Batal', 'Cancel'), style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
           ),
           const SizedBox(width: 12),
@@ -514,10 +515,10 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                     : Icon(isEditing ? Icons.check_rounded : Icons.add_rounded, size: 18),
                 label: Text(
                   _isSubmitting
-                      ? 'Menyimpan...'
+                      ? tr('Menyimpan...', 'Saving...')
                       : (isEditing
-                          ? (_getEditDuplicateClass() != null ? 'Nama Kelas Duplikat' : 'Simpan Perubahan')
-                          : (_getCreateDuplicateClass() != null ? 'Kelas Sudah Terdaftar' : 'Buat Kelas')),
+                          ? (_getEditDuplicateClass() != null ? tr('Nama Kelas Duplikat', 'Duplicate Class Name') : tr('Simpan Perubahan', 'Save Changes'))
+                          : (_getCreateDuplicateClass() != null ? tr('Kelas Sudah Terdaftar', 'Class Already Exists') : tr('Buat Kelas', 'Create Class'))),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
@@ -603,7 +604,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildLabel('Tingkat Kelas *', isDark),
+            _buildLabel(tr('Tingkat Kelas *', 'Grade Level *'), isDark),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
@@ -615,8 +616,10 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                 _levelCategory == 'CUSTOM'
                     ? (_customLevelController.text.trim().isNotEmpty
                         ? _customLevelController.text.trim().toUpperCase()
-                        : 'Kustom')
-                    : (_levelCategory == 'SD' ? 'Kelas $_selectedLevel' : 'Tingkat $_selectedLevel'),
+                        : tr('Kustom', 'Custom'))
+                    : (_levelCategory == 'SD'
+                        ? tr('Kelas $_selectedLevel', 'Grade $_selectedLevel')
+                        : tr('Tingkat $_selectedLevel', 'Grade $_selectedLevel')),
                 style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: accentColor),
               ),
             ),
@@ -636,7 +639,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
               _buildCategoryTab('SMA / SMK', 'SMK_SMA', isDark, accentColor),
               _buildCategoryTab('SMP / MTs', 'SMP', isDark, accentColor),
               _buildCategoryTab('SD / MI', 'SD', isDark, accentColor),
-              _buildCategoryTab('Kustom', 'CUSTOM', isDark, accentColor),
+              _buildCategoryTab(tr('Kustom', 'Custom'), 'CUSTOM', isDark, accentColor),
             ],
           ),
         ),
@@ -648,7 +651,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
         if (_levelCategory == 'SMP')
           _buildPresetGrid(const ['VII', 'VIII', 'IX', '7', '8', '9'], isDark, accentColor),
         if (_levelCategory == 'SD')
-          _buildPresetGrid(const ['1', '2', '3', '4', '5', '6'], isDark, accentColor, prefix: 'Kelas '),
+          _buildPresetGrid(const ['1', '2', '3', '4', '5', '6'], isDark, accentColor, prefix: tr('Kelas ', 'Grade ')),
         if (_levelCategory == 'CUSTOM')
           TextField(
             controller: _customLevelController,
@@ -664,7 +667,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
               color: isDark ? Colors.white : const Color(0xFF0F172A),
             ),
             decoration: InputDecoration(
-              hintText: 'Contoh: Matrikulasi, Tingkat 1, D3, dll.',
+              hintText: tr('Contoh: Matrikulasi, Tingkat 1, D3, dll.', 'e.g. Foundation, Year 1, Diploma, etc.'),
               prefixIcon: const Icon(Icons.school_outlined, size: 18),
               filled: true,
               fillColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
@@ -709,7 +712,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Sertakan Jurusan',
+                          tr('Sertakan Jurusan', 'Include Major / Track'),
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
@@ -719,8 +722,8 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                         const SizedBox(height: 2),
                         Text(
                           _hasMajor
-                              ? 'Nama jurusan akan dimasukkan ke format kelas'
-                              : 'Nonaktifkan jika kelas tidak memiliki jurusan (e.g. SMP, SD)',
+                              ? tr('Nama jurusan akan dimasukkan ke format kelas', 'Major name will be included in the class format')
+                              : tr('Nonaktifkan jika kelas tidak memiliki jurusan (e.g. SMP, SD)', 'Turn off if the class has no major (e.g. Junior/Elementary)'),
                           style: TextStyle(
                             fontSize: 11,
                             color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -748,7 +751,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                 const SizedBox(height: 10),
                 const Divider(height: 1),
                 const SizedBox(height: 10),
-                _buildLabel('Singkatan Jurusan *', isDark),
+                _buildLabel(tr('Singkatan Jurusan *', 'Major Abbreviation *'), isDark),
                 const SizedBox(height: 6),
                 TextField(
                   controller: _majorController,
@@ -764,7 +767,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                     color: isDark ? Colors.white : const Color(0xFF0F172A),
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Ketik singkatan jurusan (e.g. RPL, AKL, TKJ)...',
+                    hintText: tr('Ketik singkatan jurusan (e.g. RPL, AKL, TKJ)...', 'Type major abbreviation (e.g. RPL, AKL, TKJ)...'),
                     prefixIcon: const Icon(Icons.workspace_premium_outlined, size: 18),
                     filled: true,
                     fillColor: isDark ? const Color(0xFF1E293B) : Colors.white,
@@ -799,7 +802,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                           Icon(Icons.auto_awesome_rounded, size: 12, color: accentColor),
                           const SizedBox(width: 4),
                           Text(
-                            'PILIHAN CEPAT JURUSAN:',
+                            tr('PILIHAN CEPAT JURUSAN:', 'QUICK MAJOR PRESETS:'),
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
@@ -810,7 +813,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                         ],
                       ),
                       Text(
-                        '${existingMajors.length} Terdaftar',
+                        tr('${existingMajors.length} Terdaftar', '${existingMajors.length} Registered'),
                         style: TextStyle(
                           fontSize: 10,
                           color: isDark ? AppTheme.textSecondary : const Color(0xFF94A3B8),
@@ -892,7 +895,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
         const SizedBox(height: 14),
 
         // Nomor / Pararel Kelas
-        _buildLabel('Nomor / Pararel Kelas (Opsional)', isDark),
+        _buildLabel(tr('Nomor / Pararel Kelas (Opsional)', 'Class Section / Number (Optional)'), isDark),
         const SizedBox(height: 6),
         TextField(
           controller: _sectionController,
@@ -909,7 +912,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
             color: isDark ? Colors.white : const Color(0xFF0F172A),
           ),
           decoration: InputDecoration(
-            hintText: 'Contoh: 1, 2, A, B (kosongkan jika tanpa kelas paralel)',
+            hintText: tr('Contoh: 1, 2, A, B (kosongkan jika tanpa kelas paralel)', 'e.g. 1, 2, A, B (leave blank if no parallel section)'),
             prefixIcon: const Icon(Icons.tag_rounded, size: 18),
             filled: true,
             fillColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
@@ -956,9 +959,9 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
               children: [
                 Row(
                   children: [
-                    const Text(
-                      'Format Kelas Sudah Pernah Dibuat!',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
+                    Text(
+                      tr('Format Kelas Sudah Pernah Dibuat!', 'Class Format Already Exists!'),
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
                     ),
                     const SizedBox(width: 6),
                     Container(
@@ -976,7 +979,10 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'Kelas "$computedName" sudah terdaftar di sistem. Silakan isi Nomor / Pararel (misal: 1, 2, A) atau ubah jurusan agar tidak duplikat.',
+                  tr(
+                    'Kelas "$computedName" sudah terdaftar di sistem. Silakan isi Nomor / Pararel (misal: 1, 2, A) atau ubah jurusan agar tidak duplikat.',
+                    'Class "$computedName" is already registered. Add a Section (e.g. 1, 2, A) or change the major to avoid duplicates.',
+                  ),
                   style: const TextStyle(fontSize: 11.5, color: Color(0xFF92400E)),
                 ),
               ],
@@ -1008,7 +1014,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                 Row(
                   children: [
                     Text(
-                      'Format Nama Kelas:',
+                      tr('Format Nama Kelas:', 'Class Name Preview:'),
                       style: TextStyle(
                         fontSize: 11,
                         color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1024,7 +1030,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          'Semula: ${widget.classData?['name']}',
+                          tr('Semula: ${widget.classData?['name']}', 'Was: ${widget.classData?['name']}'),
                           style: TextStyle(
                             fontSize: 9,
                             fontFamily: 'monospace',
@@ -1046,8 +1052,8 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                     const SizedBox(width: 4),
                     Text(
                       isDuplicate
-                          ? 'Sudah ada di database (Duplikat)'
-                          : (isEditing ? 'Format siap diperbarui' : 'Format baru & siap disimpan'),
+                          ? tr('Sudah ada di database (Duplikat)', 'Already in database (Duplicate)')
+                          : (isEditing ? tr('Format siap diperbarui', 'Format ready to update') : tr('Format baru & siap disimpan', 'New format ready to save')),
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
@@ -1264,7 +1270,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Wali Kelas / Guru Kelas',
+                    tr('Wali Kelas / Guru Kelas', 'Homeroom Teacher'),
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
@@ -1280,7 +1286,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  'OPSIONAL',
+                  tr('OPSIONAL', 'OPTIONAL'),
                   style: TextStyle(
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
@@ -1293,7 +1299,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Tugaskan guru sebagai wali kelas ini (maksimal 1 guru per kelas).',
+            tr('Tugaskan guru sebagai wali kelas ini (maksimal 1 guru per kelas).', 'Assign a teacher as homeroom advisor for this class (max 1 per class).'),
             style: TextStyle(
               fontSize: 11,
               color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1326,7 +1332,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Pilih Guru Wali Kelas...',
+                        tr('Pilih Guru Wali Kelas...', 'Select Homeroom Teacher...'),
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
@@ -1381,7 +1387,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          selectedTeacher['name']?.toString() ?? 'Guru',
+                          selectedTeacher['name']?.toString() ?? tr('Guru', 'Teacher'),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
@@ -1407,11 +1413,11 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       visualDensity: VisualDensity.compact,
                     ),
-                    child: const Text('Ganti', style: TextStyle(fontSize: 11.5, color: Color(0xFF6366F1))),
+                    child: Text(tr('Ganti', 'Change'), style: const TextStyle(fontSize: 11.5, color: Color(0xFF6366F1))),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close_rounded, size: 18),
-                    tooltip: 'Lepas Pilihan',
+                    tooltip: tr('Lepas Pilihan', 'Clear Selection'),
                     visualDensity: VisualDensity.compact,
                     onPressed: () {
                       setState(() {
@@ -1496,7 +1502,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Pilih Wali Kelas',
+                                tr('Pilih Wali Kelas', 'Select Homeroom Teacher'),
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
@@ -1505,7 +1511,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Pilih 1 guru pembina untuk kelas ini',
+                                tr('Pilih 1 guru pembina untuk kelas ini', 'Select 1 homeroom teacher for this class'),
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1524,7 +1530,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                             ),
                           ),
                           child: Text(
-                            '${allTeachers.length} Guru',
+                            tr('${allTeachers.length} Guru', '${allTeachers.length} Teachers'),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -1549,7 +1555,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                         color: isDark ? Colors.white : const Color(0xFF0F172A),
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Cari nama guru atau NIP...',
+                        hintText: tr('Cari nama guru atau NIP...', 'Search teacher name or NIP...'),
                         hintStyle: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
@@ -1657,7 +1663,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Tidak Ada / Kosongkan Wali Kelas',
+                                      tr('Tidak Ada / Kosongkan Wali Kelas', 'None / Clear Homeroom Teacher'),
                                       style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: _selectedTeacherId == null ? FontWeight.bold : FontWeight.w600,
@@ -1666,7 +1672,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      'Kelas ini tidak memiliki wali kelas binaan',
+                                      tr('Kelas ini tidak memiliki wali kelas binaan', 'This class has no assigned homeroom teacher'),
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1720,7 +1726,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                                   ),
                                   const SizedBox(height: 10),
                                   Text(
-                                    'Guru Tidak Ditemukan',
+                                    tr('Guru Tidak Ditemukan', 'No Teachers Found'),
                                     style: TextStyle(
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.bold,
@@ -1730,8 +1736,8 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                                   const SizedBox(height: 4),
                                   Text(
                                     query.isEmpty
-                                        ? 'Belum ada guru terdaftar di sekolah ini.'
-                                        : 'Tidak ada guru yang cocok dengan "$query".',
+                                        ? tr('Belum ada guru terdaftar di sekolah ini.', 'No teachers registered in this school yet.')
+                                        : tr('Tidak ada guru yang cocok dengan "$query".', 'No teachers match "$query".'),
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontSize: 11.5,
@@ -1748,7 +1754,7 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                             itemBuilder: (ctx, i) {
                               final teacher = filtered[i];
                               final id = teacher['id'] as int?;
-                              final name = teacher['name']?.toString() ?? 'Guru';
+                              final name = teacher['name']?.toString() ?? tr('Guru', 'Teacher');
                               final nip = teacher['nip']?.toString();
                               final isSelected = _selectedTeacherId == id;
 
@@ -1866,8 +1872,8 @@ class _ClassFormDialogState extends State<ClassFormDialog> {
                                                         Flexible(
                                                           child: Text(
                                                             isCurrentClass
-                                                                ? 'Wali kelas saat ini'
-                                                                : 'Wali kelas $assignedClassName (Akan dipindahkan)',
+                                                                ? tr('Wali kelas saat ini', 'Current homeroom teacher')
+                                                                : tr('Wali kelas $assignedClassName (Akan dipindahkan)', 'Homeroom for $assignedClassName (Will be reassigned)'),
                                                             style: TextStyle(
                                                               fontSize: 10,
                                                               fontWeight: FontWeight.w700,

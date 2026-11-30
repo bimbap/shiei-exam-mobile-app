@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/update/app_update_service.dart';
 import '../../shared/theme/app_theme.dart';
 
@@ -52,7 +53,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
   double _downloadProgress = 0.0;
   int _totalBytes = 0;
   String? _errorMessage;
-  String _statusText = 'Siap mengunduh pembaruan';
+  String? _statusText;
   String? _cachedApkPath;
   bool _doNotShowAgain = false;
 
@@ -72,7 +73,10 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
         setState(() {
           _cachedApkPath = path;
           _downloadProgress = 1.0;
-          _statusText = 'Berkas pembaruan v${widget.updateInfo.latestVersion} terverifikasi & siap dipasang.';
+          _statusText = tr(
+            'Berkas pembaruan v${widget.updateInfo.latestVersion} terverifikasi & siap dipasang.',
+            'Update file v${widget.updateInfo.latestVersion} verified & ready to install.',
+          );
         });
       }
     });
@@ -100,7 +104,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
         setState(() {
           _isDownloading = false;
           _errorMessage = storageErr;
-          _statusText = 'Penyimpanan HP tidak mencukupi.';
+          _statusText = tr('Penyimpanan HP tidak mencukupi.', 'Insufficient device storage.');
         });
         return;
       }
@@ -109,23 +113,32 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
         await AppUpdateService.instance.openInstallPermissionSettings();
         setState(() {
           _isDownloading = false;
-          _errorMessage = 'Silakan aktifkan toggle "Izinkan dari sumber ini" di setelan Android yang terbuka, lalu tekan tombol Pasang kembali.';
+          _errorMessage = tr(
+            'Silakan aktifkan toggle "Izinkan dari sumber ini" di setelan Android yang terbuka, lalu tekan tombol Pasang kembali.',
+            'Please enable "Allow from this source" in the Android settings screen, then tap Install again.',
+          );
         });
         return;
       }
       setState(() {
         _isDownloading = false;
         _errorMessage = null;
-        _statusText = 'Membuka installer Android...';
+        _statusText = tr('Membuka installer Android...', 'Opening Android installer...');
       });
       final success = await AppUpdateService.instance.installApk(_cachedApkPath!);
       if (!success && mounted) {
         final stillCanInstall = await AppUpdateService.instance.canRequestPackageInstalls();
         setState(() {
           if (!stillCanInstall) {
-            _errorMessage = 'Izin pemasangan belum aktif. Aktifkan "Izinkan dari sumber ini" di setelan Android.';
+            _errorMessage = tr(
+              'Izin pemasangan belum aktif. Aktifkan "Izinkan dari sumber ini" di setelan Android.',
+              'Install permission is not enabled. Enable "Allow from this source" in Android settings.',
+            );
           } else {
-            _errorMessage = 'Gagal membuka installer. Pastikan berkas APK valid atau coba unduh ulang.';
+            _errorMessage = tr(
+              'Gagal membuka installer. Pastikan berkas APK valid atau coba unduh ulang.',
+              'Failed to open installer. Ensure the APK file is valid or try downloading again.',
+            );
           }
         });
       }
@@ -137,7 +150,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       _downloadProgress = 0.0;
       _totalBytes = 0;
       _errorMessage = null;
-      _statusText = 'Menghubungi server sekolah...';
+      _statusText = tr('Menghubungi server sekolah...', 'Connecting to school server...');
     });
 
     // Check permission to install unknown apps on Android 8+
@@ -164,7 +177,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Izin Pemasangan APK',
+                  tr('Izin Pemasangan APK', 'APK Install Permission'),
                   style: TextStyle(
                     color: isDark ? Colors.white : const Color(0xFF0F172A),
                     fontSize: 16,
@@ -175,7 +188,10 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
             ],
           ),
           content: Text(
-            'Untuk memasang pembaruan secara langsung, sistem Android memerlukan izin "Install aplikasi dari sumber tidak dikenal" untuk aplikasi Shiei Kiosk.\n\nBuka setelan sekarang untuk mengaktifkannya?',
+            tr(
+              'Untuk memasang pembaruan secara langsung, sistem Android memerlukan izin "Install aplikasi dari sumber tidak dikenal" untuk aplikasi Shiei Kiosk.\n\nBuka setelan sekarang untuk mengaktifkannya?',
+              'To install updates directly, Android requires "Install unknown apps" permission for Shiei Kiosk.\n\nOpen settings now to enable it?',
+            ),
             style: TextStyle(
               color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569),
               fontSize: 13,
@@ -186,7 +202,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
               child: Text(
-                'Batal',
+                tr('Batal', 'Cancel'),
                 style: TextStyle(color: isDark ? AppTheme.textMuted : const Color(0xFF64748B)),
               ),
             ),
@@ -200,7 +216,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 Navigator.of(ctx).pop(true);
                 await AppUpdateService.instance.openInstallPermissionSettings();
               },
-              child: const Text('Buka Pengaturan', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(tr('Buka Pengaturan', 'Open Settings'), style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -209,14 +225,17 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       if (proceed != true) {
         setState(() {
           _isDownloading = false;
-          _statusText = 'Pemasangan dibatalkan (izin belum diberikan).';
+          _statusText = tr('Pemasangan dibatalkan (izin belum diberikan).', 'Installation cancelled (permission not granted).');
         });
         return;
       }
     }
 
     setState(() {
-      _statusText = 'Mengunduh berkas APK v${widget.updateInfo.latestVersion}...';
+      _statusText = tr(
+        'Mengunduh berkas APK v${widget.updateInfo.latestVersion}...',
+        'Downloading APK v${widget.updateInfo.latestVersion}...',
+      );
     });
 
     final apkPath = await AppUpdateService.instance.downloadApk(
@@ -234,10 +253,13 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
             final percent = (_downloadProgress * 100).toInt();
             final recMB = (received / (1024 * 1024)).toStringAsFixed(1);
             final totMB = (total / (1024 * 1024)).toStringAsFixed(1);
-            _statusText = 'Mengunduh... $percent% ($recMB MB / $totMB MB)';
+            _statusText = tr(
+              'Mengunduh... $percent% ($recMB MB / $totMB MB)',
+              'Downloading... $percent% ($recMB MB / $totMB MB)',
+            );
           } else {
             final recMB = (received / (1024 * 1024)).toStringAsFixed(1);
-            _statusText = 'Mengunduh... $recMB MB';
+            _statusText = tr('Mengunduh... $recMB MB', 'Downloading... $recMB MB');
           }
         });
       },
@@ -253,32 +275,45 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           _isDownloading = false;
           _downloadProgress = 1.0;
           _errorMessage = storageErr;
-          _statusText = 'Penyimpanan HP tidak mencukupi.';
+          _statusText = tr('Penyimpanan HP tidak mencukupi.', 'Insufficient device storage.');
         });
         return;
       }
       setState(() {
         _isDownloading = false;
         _downloadProgress = 1.0;
-        _statusText = 'Unduhan & verifikasi SHA-256 selesai! Membuka installer Android...';
+        _statusText = tr(
+          'Unduhan & verifikasi SHA-256 selesai! Membuka installer Android...',
+          'Download & SHA-256 verification complete! Opening Android installer...',
+        );
       });
 
       // Trigger native package installer
       final installTriggered = await AppUpdateService.instance.installApk(apkPath);
       if (!installTriggered && mounted) {
         setState(() {
-          _errorMessage = 'Gagal membuka installer. Silakan aktifkan izin "Izinkan dari sumber ini" di setelan Android, lalu tekan tombol Pasang Pembaruan.';
+          _errorMessage = tr(
+            'Gagal membuka installer. Silakan aktifkan izin "Izinkan dari sumber ini" di setelan Android, lalu tekan tombol Pasang Pembaruan.',
+            'Failed to open installer. Please enable "Allow from this source" in Android settings, then tap Install Update.',
+          );
         });
       }
     } else {
       await AppUpdateService.instance.cleanupCachedApks();
       final errMsg = AppUpdateService.instance.lastDownloadError ??
-          'Gagal mengunduh atau memverifikasi berkas APK. Periksa tautan rilis atau koneksi internet.';
-      final isStorageIssue = errMsg.toLowerCase().contains('memori hp');
+          tr(
+            'Gagal mengunduh atau memverifikasi berkas APK. Periksa tautan rilis atau koneksi internet.',
+            'Failed to download or verify APK file. Check the release link or internet connection.',
+          );
+      final isStorageIssue = errMsg.toLowerCase().contains('memori hp') ||
+          errMsg.toLowerCase().contains('storage') ||
+          errMsg.toLowerCase().contains('space');
       setState(() {
         _isDownloading = false;
         _errorMessage = errMsg;
-        _statusText = isStorageIssue ? 'Penyimpanan HP tidak mencukupi.' : 'Unduhan atau verifikasi gagal.';
+        _statusText = isStorageIssue
+            ? tr('Penyimpanan HP tidak mencukupi.', 'Insufficient device storage.')
+            : tr('Unduhan atau verifikasi gagal.', 'Download or verification failed.');
       });
     }
   }
@@ -288,7 +323,10 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
     setState(() {
       _isRechecking = true;
       _errorMessage = null;
-      _statusText = 'Memeriksa ulang kebijakan versi dari server...';
+      _statusText = tr(
+        'Memeriksa ulang kebijakan versi dari server...',
+        'Rechecking version policy from server...',
+      );
     });
 
     final latest = await AppUpdateService.instance.checkForUpdate();
@@ -299,11 +337,17 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       Navigator.of(context).pop();
     } else if (latest == null) {
       setState(() {
-        _errorMessage = 'Server belum merespons. Periksa koneksi Wi-Fi sekolah lalu coba lagi.';
+        _errorMessage = tr(
+          'Server belum merespons. Periksa koneksi Wi-Fi sekolah lalu coba lagi.',
+          'Server did not respond. Check your school Wi-Fi connection and try again.',
+        );
       });
     } else {
       setState(() {
-        _statusText = 'Pembaruan v${latest.latestVersion} masih diwajibkan oleh server.';
+        _statusText = tr(
+          'Pembaruan v${latest.latestVersion} masih diwajibkan oleh server.',
+          'Update v${latest.latestVersion} is still required by the server.',
+        );
       });
     }
   }
@@ -393,7 +437,9 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _isForceUpdate ? 'Pembaruan Keamanan Wajib' : 'Pembaruan Tersedia',
+                            _isForceUpdate
+                                ? tr('Pembaruan Keamanan Wajib', 'Mandatory Security Update')
+                                : tr('Pembaruan Tersedia', 'Update Available'),
                             style: TextStyle(
                               fontSize: 16.5,
                               fontWeight: FontWeight.bold,
@@ -417,7 +463,9 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                                   ),
                                 ),
                                 child: Text(
-                                  _isForceUpdate ? 'WAJIB v${updateInfo.latestVersion}' : 'v${updateInfo.latestVersion}',
+                                  _isForceUpdate
+                                      ? '${tr('WAJIB', 'REQUIRED')} v${updateInfo.latestVersion}'
+                                      : 'v${updateInfo.latestVersion}',
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w800,
@@ -471,7 +519,10 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Dirilis pada ${updateInfo.releaseDate}',
+                      tr(
+                        'Dirilis pada ${updateInfo.releaseDate}',
+                        'Released on ${updateInfo.releaseDate}',
+                      ),
                       style: TextStyle(
                         fontSize: 11,
                         color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -497,7 +548,10 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Pembaruan ini diwajibkan oleh server sekolah untuk menjaga integritas anti-contek. Anda tidak dapat memasuki ruang ujian sebelum memasang pembaruan ini.',
+                                tr(
+                                  'Pembaruan ini diwajibkan oleh server sekolah untuk menjaga integritas anti-contek. Anda tidak dapat memasuki ruang ujian sebelum memasang pembaruan ini.',
+                                  'This update is required by the school server to maintain anti-cheat integrity. You cannot enter an exam room before installing this update.',
+                                ),
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: isDark ? const Color(0xFFFCA5A5) : const Color(0xFF991B1B),
@@ -514,7 +568,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
 
                     // Highlights List
                     Text(
-                      'Sorotan Pembaruan:',
+                      tr('Sorotan Pembaruan:', 'Update Highlights:'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -586,7 +640,9 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  _isDownloading ? 'Mengunduh APK...' : 'Unduhan Siap',
+                                  _isDownloading
+                                      ? tr('Mengunduh APK...', 'Downloading APK...')
+                                      : tr('Unduhan Siap', 'Download Ready'),
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.bold,
@@ -619,7 +675,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              _statusText,
+                              _statusText ?? tr('Siap mengunduh pembaruan', 'Ready to download update'),
                               style: TextStyle(
                                 fontSize: 10.5,
                                 color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -665,7 +721,11 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                                 ),
                               ],
                             ),
-                            if (_errorMessage!.contains('Izin') || _errorMessage!.contains('setelan') || _errorMessage!.contains('toggle')) ...[
+                            if (_errorMessage!.contains('Izin') ||
+                                _errorMessage!.contains('setelan') ||
+                                _errorMessage!.contains('toggle') ||
+                                _errorMessage!.toLowerCase().contains('permission') ||
+                                _errorMessage!.toLowerCase().contains('settings')) ...[
                               const SizedBox(height: 8),
                               Align(
                                 alignment: Alignment.centerRight,
@@ -694,7 +754,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                                         ),
                                         const SizedBox(width: 4),
                                         Text(
-                                          'Buka Setelan Sekarang',
+                                          tr('Buka Setelan Sekarang', 'Open Settings Now'),
                                           style: TextStyle(
                                             fontSize: 10.5,
                                             fontWeight: FontWeight.bold,
@@ -735,7 +795,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                                             ),
                                             const SizedBox(width: 5),
                                             Text(
-                                              'Buka di Browser',
+                                              tr('Buka di Browser', 'Open in Browser'),
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.bold,
@@ -768,7 +828,9 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                                             ),
                                             const SizedBox(width: 5),
                                             Text(
-                                              _isRechecking ? 'Memeriksa...' : 'Cek Ulang Status',
+                                              _isRechecking
+                                                  ? tr('Memeriksa...', 'Checking...')
+                                                  : tr('Cek Ulang Status', 'Recheck Status'),
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.bold,
@@ -810,8 +872,14 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                           Expanded(
                             child: Text(
                               Platform.isIOS
-                                  ? 'Pembaruan aplikasi iOS telah tersedia. Tekan tombol di bawah untuk membuka halaman rilis dan pembaruan resmi.'
-                                  : 'Pemasangan dilakukan langsung di aplikasi. Jika Android meminta konfirmasi izin, aktifkan "Izinkan dari sumber ini".',
+                                  ? tr(
+                                      'Pembaruan aplikasi iOS telah tersedia. Tekan tombol di bawah untuk membuka halaman rilis dan pembaruan resmi.',
+                                      'An iOS app update is available. Tap the button below to open the official release and update page.',
+                                    )
+                                  : tr(
+                                      'Pemasangan dilakukan langsung di aplikasi. Jika Android meminta konfirmasi izin, aktifkan "Izinkan dari sumber ini".',
+                                      'Installation is performed directly in-app. If Android prompts for permission, enable "Allow from this source".',
+                                    ),
                               style: TextStyle(
                                 fontSize: 10.5,
                                 color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -849,10 +917,12 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                           : Icon(Platform.isIOS ? Icons.open_in_new_rounded : Icons.download_rounded, size: 18),
                       label: Text(
                         _isDownloading
-                            ? 'Sedang Mengunduh...'
+                            ? tr('Sedang Mengunduh...', 'Downloading...')
                             : (Platform.isIOS
-                                ? 'Buka Halaman Pembaruan'
-                                : (_downloadProgress == 1.0 ? 'Pasang Pembaruan Ulang' : 'Unduh & Pasang Sekarang')),
+                                ? tr('Buka Halaman Pembaruan', 'Open Update Page')
+                                : (_downloadProgress == 1.0
+                                    ? tr('Pasang Pembaruan Ulang', 'Install Update Again')
+                                    : tr('Unduh & Pasang Sekarang', 'Download & Install Now'))),
                         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -882,7 +952,10 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                'Jangan ingatkan lagi untuk versi ini',
+                                tr(
+                                  'Jangan ingatkan lagi untuk versi ini',
+                                  'Do not remind me again for this version',
+                                ),
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -904,7 +977,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                           if (context.mounted) Navigator.of(context).pop();
                         },
                         child: Text(
-                          'Nanti Saja',
+                          tr('Nanti Saja', 'Later'),
                           style: TextStyle(
                             color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
                             fontSize: 12.5,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 
 class ConfirmDeleteDialog extends StatefulWidget {
@@ -7,8 +8,8 @@ class ConfirmDeleteDialog extends StatefulWidget {
   final String? itemType;
   final String message;
   final String? warningNote;
-  final String confirmLabel;
-  final String cancelLabel;
+  final String? confirmLabel;
+  final String? cancelLabel;
   final Future<String?> Function() onConfirm;
 
   const ConfirmDeleteDialog({
@@ -18,8 +19,8 @@ class ConfirmDeleteDialog extends StatefulWidget {
     this.itemType,
     required this.message,
     this.warningNote,
-    this.confirmLabel = 'Hapus Permanen',
-    this.cancelLabel = 'Batal',
+    this.confirmLabel,
+    this.cancelLabel,
     required this.onConfirm,
   });
 
@@ -30,8 +31,8 @@ class ConfirmDeleteDialog extends StatefulWidget {
     String? itemType,
     required String message,
     String? warningNote,
-    String confirmLabel = 'Hapus Permanen',
-    String cancelLabel = 'Batal',
+    String? confirmLabel,
+    String? cancelLabel,
     required Future<String?> Function() onConfirm,
   }) {
     return showDialog<bool>(
@@ -121,7 +122,7 @@ class _ConfirmDeleteDialogState extends State<ConfirmDeleteDialog> {
             child: Row(
               children: [
                 Text(
-                  widget.itemType != null ? '${widget.itemType}:' : 'Target Penghapusan:',
+                  widget.itemType != null ? '${widget.itemType}:' : tr('Target Penghapusan:', 'Deletion Target:'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -207,7 +208,7 @@ class _ConfirmDeleteDialogState extends State<ConfirmDeleteDialog> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Perhatian: Tindakan ini bersifat permanen dan tidak dapat dibatalkan.',
+                      tr('Perhatian: Tindakan ini bersifat permanen dan tidak dapat dibatalkan.', 'Warning: This action is permanent and cannot be undone.'),
                       style: TextStyle(
                         fontSize: 11.5,
                         height: 1.35,
@@ -271,7 +272,7 @@ class _ConfirmDeleteDialogState extends State<ConfirmDeleteDialog> {
                     ),
                     onPressed: _isDeleting ? null : () => Navigator.of(context).pop(false),
                     child: Text(
-                      widget.cancelLabel,
+                      widget.cancelLabel ?? tr('Batal', 'Cancel'),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -338,7 +339,7 @@ class _ConfirmDeleteDialogState extends State<ConfirmDeleteDialog> {
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  widget.confirmLabel,
+                                  widget.confirmLabel ?? tr('Hapus Permanen', 'Delete Permanently'),
                                   textAlign: TextAlign.center,
                                   maxLines: 2,
                                   style: const TextStyle(

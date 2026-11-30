@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../shared/widgets/app_notification.dart';
 
@@ -31,46 +32,64 @@ class ExamTimerWidget extends StatefulWidget {
   final DateTime? startTime;
   final Duration serverClockOffset;
 
-  static const List<ExamMilestone> defaultMilestones = [
+  static List<ExamMilestone> get defaultMilestones => [
     ExamMilestone(
       seconds: 3600, // 60 minutes / 1 hour
-      title: 'Waktu Tersisa: 1 Jam',
-      subtitle: 'Masih ada 60 menit tersisa. Periksa ritme dan pembagian waktu pengerjaan soal Anda.',
+      title: tr('Waktu Tersisa: 1 Jam', 'Time Remaining: 1 Hour'),
+      subtitle: tr(
+        'Masih ada 60 menit tersisa. Periksa ritme dan pembagian waktu pengerjaan soal Anda.',
+        '60 minutes remaining. Check your pace and time allocation across questions.',
+      ),
       type: NotificationType.info,
       icon: Icons.access_time_rounded,
     ),
     ExamMilestone(
       seconds: 1800, // 30 minutes
-      title: 'Waktu Tersisa: 30 Menit',
-      subtitle: 'Sisa waktu pengerjaan 30 menit lagi. Pastikan seluruh soal utama telah terisi.',
+      title: tr('Waktu Tersisa: 30 Menit', 'Time Remaining: 30 Minutes'),
+      subtitle: tr(
+        'Sisa waktu pengerjaan 30 menit lagi. Pastikan seluruh soal utama telah terisi.',
+        '30 minutes left. Make sure all main questions have been answered.',
+      ),
       type: NotificationType.info,
       icon: Icons.timer_outlined,
     ),
     ExamMilestone(
       seconds: 900, // 15 minutes
-      title: 'Pengingat: 15 Menit Lagi',
-      subtitle: 'Waktu ujian segera berakhir dalam 15 menit. Mulai periksa dan selesaikan soal yang belum terjawab.',
+      title: tr('Pengingat: 15 Menit Lagi', 'Reminder: 15 Minutes Left'),
+      subtitle: tr(
+        'Waktu ujian segera berakhir dalam 15 menit. Mulai periksa dan selesaikan soal yang belum terjawab.',
+        'Exam ends in 15 minutes. Start reviewing and finishing any unanswered questions.',
+      ),
       type: NotificationType.warning,
       icon: Icons.hourglass_bottom_rounded,
     ),
     ExamMilestone(
       seconds: 600, // 10 minutes
-      title: 'Pengingat: 10 Menit Lagi',
-      subtitle: 'Waktu pengerjaan tinggal 10 menit. Pastikan tidak ada nomor soal yang terlewat.',
+      title: tr('Pengingat: 10 Menit Lagi', 'Reminder: 10 Minutes Left'),
+      subtitle: tr(
+        'Waktu pengerjaan tinggal 10 menit. Pastikan tidak ada nomor soal yang terlewat.',
+        'Only 10 minutes remaining. Make sure no questions are left unanswered.',
+      ),
       type: NotificationType.warning,
       icon: Icons.timelapse_rounded,
     ),
     ExamMilestone(
       seconds: 300, // 5 minutes
-      title: 'Perhatian: 5 Menit Terakhir!',
-      subtitle: 'Waktu tinggal 5 menit! Segera tuntaskan jawaban dan bersiap untuk mengirim ujian.',
+      title: tr('Perhatian: 5 Menit Terakhir!', 'Attention: Final 5 Minutes!'),
+      subtitle: tr(
+        'Waktu tinggal 5 menit! Segera tuntaskan jawaban dan bersiap untuk mengirim ujian.',
+        '5 minutes left! Wrap up your answers and prepare to submit the exam.',
+      ),
       type: NotificationType.warning,
       icon: Icons.alarm_on_rounded,
     ),
     ExamMilestone(
       seconds: 60, // 1 minute
-      title: 'Peringatan: 1 Menit Terakhir!',
-      subtitle: 'Sisa waktu 1 menit! Sistem akan otomatis mengunci dan mengirim jawaban ujian.',
+      title: tr('Peringatan: 1 Menit Terakhir!', 'Warning: Final 1 Minute!'),
+      subtitle: tr(
+        'Sisa waktu 1 menit! Sistem akan otomatis mengunci dan mengirim jawaban ujian.',
+        '1 minute remaining! The system will automatically lock and submit your exam.',
+      ),
       type: NotificationType.error,
       icon: Icons.warning_amber_rounded,
     ),

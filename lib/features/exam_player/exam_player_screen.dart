@@ -10,6 +10,7 @@ import '../../core/api/api_client.dart';
 import '../../core/api/endpoints.dart';
 import '../../core/auth/token_storage.dart';
 import '../../core/auth/auth_service.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/lockdown/cheat_reporter.dart';
 import '../../core/lockdown/lockdown_service.dart';
 import '../../core/lockdown/volume_lock_service.dart';
@@ -221,7 +222,10 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
         setState(() {
           _isHandshakeInProgress = false;
           _networkType = 'none';
-          _handshakeErrorMessage = 'Perangkat tidak terhubung ke jaringan internet atau Wi-Fi sekolah.\nSesi ujian wajib terhubung aktif ke server pengawas demi integritas.';
+          _handshakeErrorMessage = tr(
+            'Perangkat tidak terhubung ke jaringan internet atau Wi-Fi sekolah.\nSesi ujian wajib terhubung aktif ke server pengawas demi integritas.',
+            'Device is not connected to the internet or school Wi-Fi.\nThe exam session must remain connected to the proctor server for integrity.',
+          );
         });
       }
       return;
@@ -238,8 +242,14 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
           setState(() {
             _isHandshakeInProgress = false;
             _handshakeErrorMessage = isMismatch
-                ? 'Perangkat tidak sesuai dengan HP yang terdaftar untuk akun ini.\nSilakan hubungi pengawas untuk mereset kunci perangkat.'
-                : 'Gagal memverifikasi otorisasi perangkat ke server monitoring sekolah.\nSilakan periksa koneksi dan tekan Coba Lagi.${rawMsg.isNotEmpty ? '\n\nDetail: $rawMsg' : ''}';
+                ? tr(
+                    'Perangkat tidak sesuai dengan HP yang terdaftar untuk akun ini.\nSilakan hubungi pengawas untuk mereset kunci perangkat.',
+                    'This device does not match the phone registered for this account.\nPlease contact a proctor to reset the device lock.',
+                  )
+                : tr(
+                    'Gagal memverifikasi otorisasi perangkat ke server monitoring sekolah.\nSilakan periksa koneksi dan tekan Coba Lagi.${rawMsg.isNotEmpty ? '\n\nDetail: $rawMsg' : ''}',
+                    'Failed to verify device authorization with the school monitoring server.\nPlease check your connection and tap Retry.${rawMsg.isNotEmpty ? '\n\nDetails: $rawMsg' : ''}',
+                  );
           });
         }
         return;
@@ -248,7 +258,10 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
       if (mounted) {
         setState(() {
           _isHandshakeInProgress = false;
-          _handshakeErrorMessage = 'Gagal menghubungi server verifikasi perangkat.\nSesi ujian tidak dapat dimulai tanpa verifikasi perangkat.';
+          _handshakeErrorMessage = tr(
+            'Gagal menghubungi server verifikasi perangkat.\nSesi ujian tidak dapat dimulai tanpa verifikasi perangkat.',
+            'Failed to reach the device verification server.\nThe exam session cannot start without device verification.',
+          );
         });
       }
       return;
@@ -275,7 +288,10 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
     } else {
       setState(() {
         _isHandshakeInProgress = false;
-        _handshakeErrorMessage = 'Gagal melakukan otorisasi sesi dengan server pengawas.\nPastikan server sekolah aktif dan koneksi internet stabil.${(_lastProgressError != null && _lastProgressError!.isNotEmpty) ? '\n\nDetail: $_lastProgressError' : ''}';
+        _handshakeErrorMessage = tr(
+          'Gagal melakukan otorisasi sesi dengan server pengawas.\nPastikan server sekolah aktif dan koneksi internet stabil.${(_lastProgressError != null && _lastProgressError!.isNotEmpty) ? '\n\nDetail: $_lastProgressError' : ''}',
+          'Failed to authorize session with the proctor server.\nMake sure the school server is active and your internet connection is stable.${(_lastProgressError != null && _lastProgressError!.isNotEmpty) ? '\n\nDetails: $_lastProgressError' : ''}',
+        );
       });
     }
   }
@@ -378,8 +394,11 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
         CheatReporter.flushPendingViolations();
         AppNotification.show(
           context,
-          title: 'Koneksi Pengawas Pulih',
-          subtitle: 'Perangkat telah terhubung kembali ke server monitoring ujian.',
+          title: tr('Koneksi Pengawas Pulih', 'Proctor Connection Restored'),
+          subtitle: tr(
+            'Perangkat telah terhubung kembali ke server monitoring ujian.',
+            'Your device has reconnected to the exam monitoring server.',
+          ),
           type: NotificationType.success,
         );
       }
@@ -401,8 +420,11 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
               if (mounted) {
                 AppNotification.show(
                   context,
-                  title: 'Waktu Tambahan Personal Diberikan',
-                  subtitle: 'Pengawas telah memberikan kompensasi waktu tambahan +$added menit khusus untuk Anda.',
+                  title: tr('Waktu Tambahan Personal Diberikan', 'Personal Extra Time Granted'),
+                  subtitle: tr(
+                    'Pengawas telah memberikan kompensasi waktu tambahan +$added menit khusus untuk Anda.',
+                    'The proctor has granted +$added minutes of extra time specifically for you.',
+                  ),
                   type: NotificationType.info,
                   duration: const Duration(seconds: 6),
                 );
@@ -413,8 +435,11 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
               if (mounted) {
                 AppNotification.show(
                   context,
-                  title: 'Waktu Ujian Dikurangi',
-                  subtitle: 'Pengawas telah memotong waktu ujian Anda sebesar -$reduced menit.',
+                  title: tr('Waktu Ujian Dikurangi', 'Exam Time Reduced'),
+                  subtitle: tr(
+                    'Pengawas telah memotong waktu ujian Anda sebesar -$reduced menit.',
+                    'The proctor has reduced your exam time by -$reduced minutes.',
+                  ),
                   type: NotificationType.warning,
                   duration: const Duration(seconds: 6),
                 );
@@ -439,8 +464,11 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
             try { HapticFeedback.mediumImpact(); } catch (_) {}
             AppNotification.show(
               context,
-              title: 'Jadwal Ujian Diperbarui',
-              subtitle: 'Admin atau pengawas telah memperbarui jam waktu ujian Anda.',
+              title: tr('Jadwal Ujian Diperbarui', 'Exam Schedule Updated'),
+              subtitle: tr(
+                'Admin atau pengawas telah memperbarui jam waktu ujian Anda.',
+                'An admin or proctor has updated your exam schedule.',
+              ),
               type: NotificationType.info,
               duration: const Duration(seconds: 6),
             );
@@ -539,8 +567,11 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
             try { HapticFeedback.mediumImpact(); } catch (_) {}
             AppNotification.show(
               context,
-              title: 'Waktu Tambahan Personal Diberikan',
-              subtitle: 'Pengawas telah memberikan kompensasi waktu tambahan +$added menit khusus untuk Anda.',
+              title: tr('Waktu Tambahan Personal Diberikan', 'Personal Extra Time Granted'),
+              subtitle: tr(
+                'Pengawas telah memberikan kompensasi waktu tambahan +$added menit khusus untuk Anda.',
+                'The proctor has granted +$added minutes of extra time specifically for you.',
+              ),
               type: NotificationType.info,
               duration: const Duration(seconds: 6),
             );
@@ -549,8 +580,11 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
             try { HapticFeedback.heavyImpact(); } catch (_) {}
             AppNotification.show(
               context,
-              title: 'Waktu Ujian Dikurangi',
-              subtitle: 'Pengawas telah memotong waktu ujian Anda sebesar -$reduced menit.',
+              title: tr('Waktu Ujian Dikurangi', 'Exam Time Reduced'),
+              subtitle: tr(
+                'Pengawas telah memotong waktu ujian Anda sebesar -$reduced menit.',
+                'The proctor has reduced your exam time by -$reduced minutes.',
+              ),
               type: NotificationType.warning,
               duration: const Duration(seconds: 6),
             );
@@ -578,8 +612,11 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
 
     AppNotification.show(
       context,
-      title: 'Menyinkronkan Ujian',
-      subtitle: 'Memuat ulang halaman soal & jadwal waktu dari server...',
+      title: tr('Menyinkronkan Ujian', 'Syncing Exam'),
+      subtitle: tr(
+        'Memuat ulang halaman soal & jadwal waktu dari server...',
+        'Reloading exam page & schedule from server...',
+      ),
       type: NotificationType.info,
       duration: const Duration(seconds: 2),
     );
@@ -599,8 +636,11 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
       setState(() => _isRefreshing = false);
       AppNotification.show(
         context,
-        title: 'Sinkronisasi Berhasil',
-        subtitle: 'Halaman soal, jadwal waktu, dan pengumuman diperbarui.',
+        title: tr('Sinkronisasi Berhasil', 'Sync Successful'),
+        subtitle: tr(
+          'Halaman soal, jadwal waktu, dan pengumuman diperbarui.',
+          'Exam page, schedule, and announcements updated.',
+        ),
         type: NotificationType.success,
         duration: const Duration(seconds: 3),
       );
@@ -678,7 +718,12 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
     final args = {
       'exam_id': widget.exam['id'],
       'event_type': 'proctor_kick',
-      'details': reason.isNotEmpty ? reason : 'Sesi ujian Anda telah dihentikan secara langsung oleh Pengawas Ujian di ruang monitoring.',
+      'details': reason.isNotEmpty
+          ? reason
+          : tr(
+              'Sesi ujian Anda telah dihentikan secara langsung oleh Pengawas Ujian di ruang monitoring.',
+              'Your exam session has been terminated directly by the Exam Proctor in the monitoring room.',
+            ),
     };
 
     if (nav != null) {
@@ -701,7 +746,7 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
       showGeneralDialog(
         context: context,
         barrierDismissible: false,
-        barrierLabel: 'Ujian Habis',
+        barrierLabel: tr('Ujian Habis', 'Time Up'),
         barrierColor: Colors.black.withValues(alpha: 0.65),
         transitionDuration: const Duration(milliseconds: 320),
         pageBuilder: (ctx, anim1, anim2) => AlertDialog(
@@ -714,14 +759,17 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
             ),
           ),
           title: Text(
-            'Waktu Ujian Habis',
+            tr('Waktu Ujian Habis', 'Exam Time Is Up'),
             style: TextStyle(
               color: isDark ? Colors.white : const Color(0xFF0F172A),
               fontWeight: FontWeight.bold,
             ),
           ),
           content: Text(
-            'Waktu pengerjaan telah selesai. Jawaban Anda telah tersimpan otomatis.',
+            tr(
+              'Waktu pengerjaan telah selesai. Jawaban Anda telah tersimpan otomatis.',
+              'Exam time has ended. Your answers have been saved automatically.',
+            ),
             style: TextStyle(color: isDark ? AppTheme.textSecondary : const Color(0xFF475569)),
           ),
           actions: [
@@ -735,7 +783,7 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                 Navigator.pop(ctx);
                 Navigator.pop(context);
               },
-              child: const Text('Kembali ke Menu'),
+              child: Text(tr('Kembali ke Menu', 'Back to Menu')),
             ),
           ],
         ),
@@ -762,7 +810,7 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
-      barrierLabel: 'Batal',
+      barrierLabel: tr('Batal', 'Cancel'),
       barrierColor: Colors.black.withValues(alpha: 0.6),
       transitionDuration: const Duration(milliseconds: 280),
       pageBuilder: (ctx, anim1, anim2) => AlertDialog(
@@ -779,7 +827,7 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
             const Icon(Icons.check_circle_rounded, color: AppTheme.accentGreen, size: 22),
             const SizedBox(width: 8),
             Text(
-              'Selesaikan Ujian?',
+              tr('Selesaikan Ujian?', 'Finish Exam?'),
               style: TextStyle(
                 color: isDark ? Colors.white : const Color(0xFF0F172A),
                 fontSize: 16,
@@ -789,7 +837,10 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
           ],
         ),
         content: Text(
-          'Pastikan Anda telah mengisi seluruh jawaban sebelum menyelesaikan ujian.\nAnda tidak dapat membuka kembali lembar ujian ini setelah dikirim.',
+          tr(
+            'Pastikan Anda telah mengisi seluruh jawaban sebelum menyelesaikan ujian.\nAnda tidak dapat membuka kembali lembar ujian ini setelah dikirim.',
+            'Make sure you have completed all answers before finishing the exam.\nYou cannot reopen this exam sheet after submitting.',
+          ),
           style: TextStyle(
             color: isDark ? AppTheme.textSecondary : const Color(0xFF475569),
             fontSize: 13,
@@ -800,7 +851,7 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'Lanjutkan Mengerjakan',
+              tr('Lanjutkan Mengerjakan', 'Continue Exam'),
               style: TextStyle(color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B)),
             ),
           ),
@@ -824,7 +875,7 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                 Navigator.pop(context);
               }
             },
-            child: const Text('Ya, Selesai', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(tr('Ya, Selesai', 'Yes, Finish'), style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -864,8 +915,11 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
         if (context.mounted) {
           AppNotification.show(
             context,
-            title: 'Sesi Ujian Terkunci',
-            subtitle: 'Anda tidak dapat keluar dari aplikasi. Selesaikan ujian dengan menekan tombol "Selesai".',
+            title: tr('Sesi Ujian Terkunci', 'Exam Session Locked'),
+            subtitle: tr(
+              'Anda tidak dapat keluar dari aplikasi. Selesaikan ujian dengan menekan tombol "Selesai".',
+              'You cannot leave the app. Finish the exam by tapping the "Finish" button.',
+            ),
             type: NotificationType.warning,
           );
         }
@@ -1044,7 +1098,7 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                                 ),
                             ],
                           ),
-                          tooltip: 'Papan Pengumuman Pengawas',
+                          tooltip: tr('Papan Pengumuman Pengawas', 'Proctor Announcement Board'),
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
                           style: IconButton.styleFrom(
@@ -1080,7 +1134,7 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                               color: isDark ? AppTheme.textSecondary : const Color(0xFF475569),
                               size: 20,
                             ),
-                      tooltip: 'Muat Ulang Halaman & Sinkronkan Waktu',
+                      tooltip: tr('Muat Ulang Halaman & Sinkronkan Waktu', 'Reload Page & Sync Time'),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
                       style: IconButton.styleFrom(
@@ -1108,9 +1162,9 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                       ),
                       onPressed: _confirmFinishExam,
                       icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
-                      label: const Text(
-                        'Selesai',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                      label: Text(
+                        tr('Selesai', 'Finish'),
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
@@ -1132,11 +1186,11 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                             },
                             onControllerCreated: (ctrl) => _webViewController = ctrl,
                           )
-                        : const Center(
+                        : Center(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                SizedBox(
+                                const SizedBox(
                                   width: 32,
                                   height: 32,
                                   child: CircularProgressIndicator(
@@ -1144,10 +1198,10 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                                     color: AppTheme.primaryGlow,
                                   ),
                                 ),
-                                SizedBox(height: 14),
+                                const SizedBox(height: 14),
                                 Text(
-                                  'Menyiapkan lembar ujian...',
-                                  style: TextStyle(
+                                  tr('Menyiapkan lembar ujian...', 'Preparing exam sheet...'),
+                                  style: const TextStyle(
                                     color: AppTheme.textSecondary,
                                     fontSize: 13,
                                   ),
@@ -1219,7 +1273,7 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
               ),
               const SizedBox(height: 20),
               Text(
-                'Menghubungkan Sesi Ujian...',
+                tr('Menghubungkan Sesi Ujian...', 'Connecting Exam Session...'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -1228,7 +1282,10 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Memverifikasi otorisasi perangkat ke server monitoring sekolah',
+                tr(
+                  'Memverifikasi otorisasi perangkat ke server monitoring sekolah',
+                  'Verifying device authorization with the school monitoring server',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12.5,
@@ -1250,7 +1307,7 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
               ),
               const SizedBox(height: 18),
               Text(
-                'Gagal Menghubungkan Sesi',
+                tr('Gagal Menghubungkan Sesi', 'Failed to Connect Session'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -1260,7 +1317,10 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
               const SizedBox(height: 10),
               Text(
                 _handshakeErrorMessage ??
-                    'Perangkat tidak dapat terhubung ke server pengawas. Sesi ujian wajib terpantau secara real-time demi integritas ujian.',
+                    tr(
+                      'Perangkat tidak dapat terhubung ke server pengawas. Sesi ujian wajib terpantau secara real-time demi integritas ujian.',
+                      'Device cannot connect to the proctor server. The exam session must be monitored in real-time for exam integrity.',
+                    ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12.5,
@@ -1285,7 +1345,7 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                       Navigator.pop(context);
                     },
                     child: Text(
-                      'Kembali ke Beranda',
+                      tr('Kembali ke Beranda', 'Back to Home'),
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
@@ -1304,9 +1364,9 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                     ),
                     onPressed: _performInitialHandshake,
                     icon: const Icon(Icons.refresh_rounded, size: 16),
-                    label: const Text(
-                      'Coba Hubungkan',
-                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                    label: Text(
+                      tr('Coba Hubungkan', 'Try Connecting'),
+                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -1381,9 +1441,9 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                const Text(
-                  'Panggilan Telepon Aktif',
-                  style: TextStyle(
+                Text(
+                  tr('Panggilan Telepon Aktif', 'Active Phone Call'),
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                     color: Colors.white,
@@ -1393,8 +1453,14 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                 const SizedBox(height: 10),
                 Text(
                   Platform.isIOS
-                      ? 'Pengerjaan soal dijeda otomatis selama panggilan suara/WhatsApp berlangsung dan status dilaporkan ke pengawas.\n\nJawab atau akhiri panggilan melalui banner panggilan iOS di bagian atas layar.'
-                      : 'Pengerjaan soal dijeda otomatis selama panggilan suara/WhatsApp berlangsung dan status dilaporkan ke pengawas.\n\nJawab atau akhiri panggilan melalui panel notifikasi atas. Dilarang keluar dari aplikasi Shiei atau berpindah tab selama panggilan berlangsung.',
+                      ? tr(
+                          'Pengerjaan soal dijeda otomatis selama panggilan suara/WhatsApp berlangsung dan status dilaporkan ke pengawas.\n\nJawab atau akhiri panggilan melalui banner panggilan iOS di bagian atas layar.',
+                          'Exam work is automatically paused during a voice/WhatsApp call and your status is reported to the proctor.\n\nAnswer or end the call using the iOS call banner at the top of the screen.',
+                        )
+                      : tr(
+                          'Pengerjaan soal dijeda otomatis selama panggilan suara/WhatsApp berlangsung dan status dilaporkan ke pengawas.\n\nJawab atau akhiri panggilan melalui panel notifikasi atas. Dilarang keluar dari aplikasi Shiei atau berpindah tab selama panggilan berlangsung.',
+                          'Exam work is automatically paused during a voice/WhatsApp call and your status is reported to the proctor.\n\nAnswer or end the call from the top notification panel. Do not leave the Shiei app or switch tabs during the call.',
+                        ),
                   style: const TextStyle(
                     fontSize: 13,
                     color: Color(0xFFCBD5E1),
@@ -1449,9 +1515,12 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                               key: ValueKey('countdown_$_callWindowSecondsLeft'),
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Text(
-                                  'Panel Panggilan Terbuka • Mengunci dalam ',
-                                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                                Text(
+                                  tr(
+                                    'Panel Panggilan Terbuka • Mengunci dalam ',
+                                    'Call Panel Open • Locking in ',
+                                  ),
+                                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
                                 ),
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
@@ -1460,7 +1529,7 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
-                                    '${_callWindowSecondsLeft}d',
+                                    '$_callWindowSecondsLeft${tr('d', 's')}',
                                     style: const TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w900,
@@ -1471,13 +1540,19 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                               ],
                             )
                           : (_callWindowUsesInCurrentCall >= _maxCallWindowUsesPerCall
-                              ? const Text(
-                                  'Batas Buka Panel Tercapai (Maks 2x)',
-                                  key: ValueKey('limit_reached'),
-                                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                              ? Text(
+                                  tr(
+                                    'Batas Buka Panel Tercapai (Maks 2x)',
+                                    'Panel Open Limit Reached (Max 2x)',
+                                  ),
+                                  key: const ValueKey('limit_reached'),
+                                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
                                 )
                               : Text(
-                                  'Buka Panel Panggilan (10 Detik • Sisa ${_maxCallWindowUsesPerCall - _callWindowUsesInCurrentCall}x)',
+                                  tr(
+                                    'Buka Panel Panggilan (10 Detik • Sisa ${_maxCallWindowUsesPerCall - _callWindowUsesInCurrentCall}x)',
+                                    'Open Call Panel (10 Sec • ${_maxCallWindowUsesPerCall - _callWindowUsesInCurrentCall}x left)',
+                                  ),
                                   key: ValueKey('open_call_panel_$_callWindowUsesInCurrentCall'),
                                   style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
                                 )),
@@ -1520,10 +1595,10 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  'Koneksi Pengawas Terputus',
+                Text(
+                  tr('Koneksi Pengawas Terputus', 'Proctor Connection Lost'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -1531,10 +1606,13 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'Sistem mendeteksi koneksi pelacakan ke server pengawas terhenti. Demi integritas ujian dan mencegah kecurangan, tampilan lembar soal ditangguhkan sementara.',
+                Text(
+                  tr(
+                    'Sistem mendeteksi koneksi pelacakan ke server pengawas terhenti. Demi integritas ujian dan mencegah kecurangan, tampilan lembar soal ditangguhkan sementara.',
+                    'The system detected that tracking to the proctor server stopped. For exam integrity and anti-cheating, the exam sheet is temporarily suspended.',
+                  ),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 12.5,
                     height: 1.5,
                     color: Color(0xFFCBD5E1),
@@ -1548,14 +1626,17 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: const Color(0xFF334155)),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.timer_outlined, color: Color(0xFFF59E0B), size: 16),
-                      SizedBox(width: 8),
+                      const Icon(Icons.timer_outlined, color: Color(0xFFF59E0B), size: 16),
+                      const SizedBox(width: 8),
                       Text(
-                        'Waktu ujian di server tetap berjalan',
-                        style: TextStyle(
+                        tr(
+                          'Waktu ujian di server tetap berjalan',
+                          'Exam timer on the server continues running',
+                        ),
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: Color(0xFFFDE68A),
@@ -1578,15 +1659,18 @@ class _ExamPlayerScreenState extends State<ExamPlayerScreen> {
                     if (!ok && mounted) {
                       AppNotification.showWarning(
                         context,
-                        'Masih Belum Terhubung',
-                        subtitle: 'Pastikan sinyal Wi-Fi atau data seluler Anda sudah aktif.',
+                        tr('Masih Belum Terhubung', 'Still Not Connected'),
+                        subtitle: tr(
+                          'Pastikan sinyal Wi-Fi atau data seluler Anda sudah aktif.',
+                          'Make sure your Wi-Fi or mobile data is turned on.',
+                        ),
                       );
                     }
                   },
                   icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: const Text(
-                    'Periksa Sambungan Sekarang',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                  label: Text(
+                    tr('Periksa Sambungan Sekarang', 'Check Connection Now'),
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],

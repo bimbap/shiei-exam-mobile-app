@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import '../../core/auth/token_storage.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../shared/theme/app_theme.dart';
 import '../teacher_monitor/teacher_portal_controller.dart';
 
@@ -134,144 +135,216 @@ class _ProctorTourDialogState extends State<ProctorTourDialog> with TickerProvid
   late AnimationController _welcomeAnimController;
   late Animation<Offset> _welcomeSlideAnimation;
   late Animation<double> _welcomeFadeAnimation;
-  late final List<Map<String, dynamic>> _steps;
 
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
   Rect? _previousRect;
   bool _isTransitioning = false;
 
-  @override
-  void initState() {
-    super.initState();
+  List<Map<String, dynamic>> get _steps {
     final keys = widget.targetKeys;
     if (widget.isAdmin) {
-      _steps = [
+      return [
         {
-          'title': 'Pusat Komando & Metrik Institusi',
-          'desc':
-              'Pantau kesehatan sistem ujian seluruh sekolah: total ujian berjalan, agregat siswa aktif, deteksi pelanggaran sistem, serta total basis data siswa & kelas.',
-          'tip': 'Tips Admin: Angka metrik terhubung langsung ke Shiei Core backend dan disinkronkan real-time setiap 5 detik.',
+          'title': tr('Pusat Komando & Metrik Institusi', 'Command Center & School Metrics'),
+          'desc': tr(
+            'Pantau kesehatan sistem ujian seluruh sekolah: total ujian berjalan, agregat siswa aktif, deteksi pelanggaran sistem, serta total basis data siswa & kelas.',
+            'Monitor school-wide exam health: active exams, total active students, violation alerts, and complete student & class databases.',
+          ),
+          'tip': tr(
+            'Tips Admin: Angka metrik terhubung langsung ke Shiei Core backend dan disinkronkan real-time setiap 5 detik.',
+            'Admin Tip: Metrics connect directly to the Shiei Core backend and sync in real time every 5 seconds.',
+          ),
           'tabIndex': 0,
           'key': keys?.overviewMetricsKey ?? ProctorTourKeys.overviewMetricsKey,
         },
         {
-          'title': 'Alat Taktis & Kendali Darurat',
-          'desc':
-              'Aksi cepat administrator: Scan QR untuk unblock darurat, siarkan pengumuman massal ke seluruh tablet/HP siswa, dan tinjau seluruh PIN token ujian aktif.',
-          'tip': 'Tips Admin: Gunakan "Siarkan Ralat" bila terdapat revisi soal atau instruksi darurat dari panitia ujian pusat.',
+          'title': tr('Alat Taktis & Kendali Darurat', 'Tactical Tools & Emergency Controls'),
+          'desc': tr(
+            'Aksi cepat administrator: Scan QR untuk unblock darurat, siarkan pengumuman massal ke seluruh tablet/HP siswa, dan tinjau seluruh PIN token ujian aktif.',
+            'Administrator quick actions: Scan QR for instant unblock, broadcast announcements to all student devices, and review active exam token PINs.',
+          ),
+          'tip': tr(
+            'Tips Admin: Gunakan "Siarkan Ralat" bila terdapat revisi soal atau instruksi darurat dari panitia ujian pusat.',
+            'Admin Tip: Use "Broadcast Announcement" for question corrections or urgent instructions from the exam committee.',
+          ),
           'tabIndex': 0,
           'key': keys?.quickActionsKey ?? ProctorTourKeys.quickActionsKey,
         },
         {
-          'title': 'Pusat Monitoring & Manajemen Ujian Global',
-          'desc':
-              'Kendali pelaksanaan ujian serentak: Live Monitor seluruh peserta lintas kelas, arsip Jadwal Ujian sekolah (buat jadwal baru & hapus massal), dan filter khusus Siswa Terkunci.',
-          'tip': 'Tips Admin: Pada subtab Jadwal Ujian, tekan tombol "+" (FAB) untuk membuat jadwal ujian baru atau tekan lama kartu untuk multi-select hapus massal.',
+          'title': tr('Pusat Monitoring & Manajemen Ujian Global', 'Global Exam Monitoring & Management'),
+          'desc': tr(
+            'Kendali pelaksanaan ujian serentak: Live Monitor seluruh peserta lintas kelas, arsip Jadwal Ujian sekolah (buat jadwal baru & hapus massal), dan filter khusus Siswa Terkunci.',
+            'Manage simultaneous exams: Live Monitor participants across classes, school Exam Schedules (create & bulk delete), and a dedicated Locked Students filter.',
+          ),
+          'tip': tr(
+            'Tips Admin: Pada subtab Jadwal Ujian, tekan tombol "+" (FAB) untuk membuat jadwal ujian baru atau tekan lama kartu untuk multi-select hapus massal.',
+            'Admin Tip: In Exam Schedules, tap "+" (FAB) to create a new exam or long-press a card to multi-select and bulk delete.',
+          ),
           'tabIndex': 1,
           'statusFilter': 'all',
           'key': keys?.monitorSegmentKey ?? ProctorTourKeys.monitorSegmentKey,
         },
         {
-          'title': 'Supervisi Otoritas & Tindakan Sesi',
-          'desc':
-              'Kendali otoritas sesi: pantau persentase baterai, IP perangkat, sisa waktu, serta riwayat pelanggaran. Lakukan Buka Kunci, Reset Sesi mengulang, atau Kick siswa.',
-          'tip': 'Tips Admin: Opsi "Reset Sesi" digunakan jika siswa mengalami kendala fatal pada HP dan harus mengulang sesi dari awal di perangkat pengganti.',
+          'title': tr('Supervisi Otoritas & Tindakan Sesi', 'Session Supervision & Authority Actions'),
+          'desc': tr(
+            'Kendali otoritas sesi: pantau persentase baterai, IP perangkat, sisa waktu, serta riwayat pelanggaran. Lakukan Buka Kunci, Reset Sesi mengulang, atau Kick siswa.',
+            'Session control: monitor battery level, device IP, remaining time, and violation history. Unlock sessions, adjust time, or remove students.',
+          ),
+          'tip': tr(
+            'Tips Admin: Opsi "Reset Sesi" digunakan jika siswa mengalami kendala fatal pada HP dan harus mengulang sesi dari awal di perangkat pengganti.',
+            'Admin Tip: Use session reset if a student encounters a fatal device issue and needs to restart on a backup device.',
+          ),
           'tabIndex': 1,
           'statusFilter': 'all',
           'key': keys?.studentSessionKey ?? ProctorTourKeys.studentSessionKey,
         },
         {
-          'title': 'Tata Kelola Data Induk & Pengguna Sekolah',
-          'desc':
-              'Kelola 4 pilar data institusi: Siswa, Guru & Staf, Kelas, dan Semua Pengguna. Tambah data massal dengan Import CSV/Excel atau gunakan Speed Dial "+" untuk input perorangan.',
-          'tip': 'Tips Admin: Manfaatkan template CSV/Excel resmi sistem untuk mengimpor ratusan akun siswa & guru dalam sekali klik.',
+          'title': tr('Tata Kelola Data Induk & Pengguna Sekolah', 'School Master Data & User Management'),
+          'desc': tr(
+            'Kelola 4 pilar data institusi: Siswa, Guru & Staf, Kelas, dan Semua Pengguna. Tambah data massal dengan Import CSV/Excel atau gunakan Speed Dial "+" untuk input perorangan.',
+            'Manage 4 school data pillars: Students, Teachers & Staff, Classes, and All Users. Bulk import via CSV/Excel or use the "+" Speed Dial for single entries.',
+          ),
+          'tip': tr(
+            'Tips Admin: Manfaatkan template CSV/Excel resmi sistem untuk mengimpor ratusan akun siswa & guru dalam sekali klik.',
+            'Admin Tip: Use the official CSV/Excel template to import hundreds of student and teacher accounts in one go.',
+          ),
           'tabIndex': 2,
           'dataCategory': 'students',
           'key': keys?.schoolCategoryKey ?? ProctorTourKeys.schoolCategoryKey,
         },
         {
-          'title': 'Validasi Perangkat',
-          'desc':
-              'Kebijakan keamanan Shiei mengikat 1 akun siswa pada 1 HP resmi. Pantau status ikatan HP seluruh sekolah dan reset ikatan bila ada pergantian ponsel resmi.',
-          'tip': 'Tips Admin: Filter "Belum Terikat" memudahkan panitia mengidentifikasi siswa yang belum melakukan uji coba perangkat sebelum hari H.',
+          'title': tr('Validasi Perangkat', 'Device Validation'),
+          'desc': tr(
+            'Kebijakan keamanan Shiei mengikat 1 akun siswa pada 1 HP resmi. Pantau status ikatan HP seluruh sekolah dan reset ikatan bila ada pergantian ponsel resmi.',
+            'Shiei security binds 1 student account to 1 authorized phone. Monitor device bindings school-wide and reset bindings when a device is replaced.',
+          ),
+          'tip': tr(
+            'Tips Admin: Filter "Belum Terikat" memudahkan panitia mengidentifikasi siswa yang belum melakukan uji coba perangkat sebelum hari H.',
+            'Admin Tip: The "Unbound" filter helps identify students who haven\'t tested their devices before exam day.',
+          ),
           'tabIndex': 2,
           'dataCategory': 'students',
           'key': keys?.deviceBindingKey ?? ProctorTourKeys.deviceBindingKey,
         },
         {
-          'title': 'Infrastruktur Server & Lisensi Sekolah',
-          'desc':
-              'Pantau status live koneksi URL backend Shiei Core serta sisa batas kuota siswa aktif pada tier lisensi institusi sekolah Anda.',
-          'tip': 'Tips Admin: Pastikan status backend bertanda "TERHUBUNG" dan kuota lisensi mencukupi sebelum ujian serentak diselenggarakan.',
+          'title': tr('Infrastruktur Server & Lisensi Sekolah', 'Server Infrastructure & School License'),
+          'desc': tr(
+            'Pantau status live koneksi URL backend Shiei Core serta sisa batas kuota siswa aktif pada tier lisensi institusi sekolah Anda.',
+            'Monitor live connection status to the Shiei Core backend URL and remaining active student quota on your school license tier.',
+          ),
+          'tip': tr(
+            'Tips Admin: Pastikan status backend bertanda "TERHUBUNG" dan kuota lisensi mencukupi sebelum ujian serentak diselenggarakan.',
+            'Admin Tip: Ensure backend status shows "CONNECTED" and license quota is sufficient before running school-wide exams.',
+          ),
           'tabIndex': 3,
           'key': keys?.adminLicenseKey ?? ProctorTourKeys.adminLicenseKey,
         },
       ];
     } else {
-      _steps = [
+      return [
         {
-          'title': 'Ringkasan & Metrik Pengawasan',
-          'desc':
-              'Pantau kesiapan ruangan ujian Anda: jumlah sesi ujian aktif hari ini, siswa yang sedang mengerjakan, dan peringatan jika ada peserta yang terkunci.',
-          'tip': 'Tips Guru: Perhatikan kotak "TERKUNCI / ALERT". Angka merah menandakan ada peserta di ruangan yang mencoba curang.',
+          'title': tr('Ringkasan & Metrik Pengawasan', 'Proctoring Summary & Metrics'),
+          'desc': tr(
+            'Pantau kesiapan ruangan ujian Anda: jumlah sesi ujian aktif hari ini, siswa yang sedang mengerjakan, dan peringatan jika ada peserta yang terkunci.',
+            'Monitor your exam room readiness: active exam sessions today, students currently taking exams, and alerts for locked participants.',
+          ),
+          'tip': tr(
+            'Tips Guru: Perhatikan kotak "TERKUNCI / ALERT". Angka merah menandakan ada peserta di ruangan yang mencoba curang.',
+            'Teacher Tip: Watch the "LOCKED / ALERT" card. Red numbers indicate participants who triggered security alerts.',
+          ),
           'tabIndex': 0,
           'key': keys?.overviewMetricsKey ?? ProctorTourKeys.overviewMetricsKey,
         },
         {
-          'title': 'Aksi Taktis Pengawas Ruangan',
-          'desc':
-              'Alat taktis pengawas di meja ujian: Scan QR code siswa via kamera untuk buka kunci instan tanpa repot mencari nama siswa di daftar.',
-          'tip': 'Tips Guru: Scan QR siswa sangat ampuh saat keliling ruangan — arahkan kamera ke layar siswa dan ketuk buka kunci dalam 2 detik.',
+          'title': tr('Aksi Taktis Pengawas Ruangan', 'Room Proctor Quick Actions'),
+          'desc': tr(
+            'Alat taktis pengawas di meja ujian: Scan QR code siswa via kamera untuk buka kunci instan tanpa repot mencari nama siswa di daftar.',
+            'Quick proctor tools at your desk: Scan a student\'s QR code via camera to unlock instantly without searching the participant list.',
+          ),
+          'tip': tr(
+            'Tips Guru: Scan QR siswa sangat ampuh saat keliling ruangan — arahkan kamera ke layar siswa dan ketuk buka kunci dalam 2 detik.',
+            'Teacher Tip: QR scanning is super fast while patrolling the room — point the camera at the student\'s screen and unlock in 2 seconds.',
+          ),
           'tabIndex': 0,
           'key': keys?.quickActionsKey ?? ProctorTourKeys.quickActionsKey,
         },
         {
-          'title': 'Ruang Pantau & Pembuatan Jadwal Ujian',
-          'desc':
-              'Beralih antara Live Monitor peserta yang sedang aktif, subtab Jadwal Ujian (tekan tombol "+" FAB untuk membuat ujian baru mapel Anda), dan daftar Pelanggaran.',
-          'tip': 'Tips Guru: Guru dapat membuat jadwal ujian kapan saja untuk mata pelajaran yang diampu lewat tombol "+" di subtab Jadwal Ujian.',
+          'title': tr('Ruang Pantau & Pembuatan Jadwal Ujian', 'Live Monitor & Exam Scheduling'),
+          'desc': tr(
+            'Beralih antara Live Monitor peserta yang sedang aktif, subtab Jadwal Ujian (tekan tombol "+" FAB untuk membuat ujian baru mapel Anda), dan daftar Pelanggaran.',
+            'Switch between Live Monitor for active participants, Exam Schedules (tap "+" FAB to create a new exam for your subject), and Violations.',
+          ),
+          'tip': tr(
+            'Tips Guru: Guru dapat membuat jadwal ujian kapan saja untuk mata pelajaran yang diampu lewat tombol "+" di subtab Jadwal Ujian.',
+            'Teacher Tip: You can create exam schedules anytime for your subjects using the "+" button in Exam Schedules.',
+          ),
           'tabIndex': 1,
           'statusFilter': 'all',
           'key': keys?.monitorSegmentKey ?? ProctorTourKeys.monitorSegmentKey,
         },
         {
-          'title': 'Penanganan & Buka Kunci Siswa',
-          'desc':
-              'Setiap kartu peserta menampilkan status baterai, countdown, dan alasan kunci. Ketuk kartu siswa untuk Buka Kunci (Unlock) agar siswa dapat lanjut ujian.',
-          'tip': 'Tips Guru: Buka Kunci mengizinkan siswa melanjutkan ujian dengan aman — seluruh jawaban yang telah diisi tetap tersimpan utuh.',
+          'title': tr('Penanganan & Buka Kunci Siswa', 'Handling & Unlocking Students'),
+          'desc': tr(
+            'Setiap kartu peserta menampilkan status baterai, countdown, dan alasan kunci. Ketuk kartu siswa untuk Buka Kunci (Unlock) agar siswa dapat lanjut ujian.',
+            'Each participant card shows battery level, timer, and lock reason. Tap a student card to Unlock so they can resume their exam.',
+          ),
+          'tip': tr(
+            'Tips Guru: Buka Kunci mengizinkan siswa melanjutkan ujian dengan aman — seluruh jawaban yang telah diisi tetap tersimpan utuh.',
+            'Teacher Tip: Unlocking lets students safely resume — all previously entered answers remain intact.',
+          ),
           'tabIndex': 1,
           'statusFilter': 'all',
           'key': keys?.studentSessionKey ?? ProctorTourKeys.studentSessionKey,
         },
         {
-          'title': 'Direktori Siswa & Ruang Kelas Binaan',
-          'desc':
-              'Akses direktori peserta ujian: cari profil siswa, periksa status kesiapan akun, serta kelola dan pantau data siswa khusus kelas binaan bagi Wali Kelas.',
-          'tip': 'Tips Guru: Wali Kelas dapat memeriksa kelengkapan data siswa dan memastikan seluruh peserta binaan siap menghadapi ujian.',
+          'title': tr('Direktori Siswa & Ruang Kelas Binaan', 'Student Directory & Homeroom Class'),
+          'desc': tr(
+            'Akses direktori peserta ujian: cari profil siswa, periksa status kesiapan akun, serta kelola dan pantau data siswa khusus kelas binaan bagi Wali Kelas.',
+            'Access the student directory: search student profiles, check account readiness, and manage your assigned homeroom class.',
+          ),
+          'tip': tr(
+            'Tips Guru: Wali Kelas dapat memeriksa kelengkapan data siswa dan memastikan seluruh peserta binaan siap menghadapi ujian.',
+            'Teacher Tip: Homeroom teachers can verify student data completeness and ensure all students are ready for exams.',
+          ),
           'tabIndex': 2,
           'dataCategory': 'students',
           'key': keys?.schoolCategoryKey ?? ProctorTourKeys.schoolCategoryKey,
         },
         {
-          'title': 'Ikatan HP Siswa (Validasi Sesi Tunggal)',
-          'desc':
-              'Akun siswa terkunci pada HP resmi yang didaftarkan. Jika ada siswa di ruangan yang HP-nya drop/rusak dan harus pakai HP cadangan, reset ikatan HP di sini.',
-          'tip': 'Tips Guru: Setelah ikatan di-reset, siswa dapat login di HP cadangan pengawas dan perangkat tersebut otomatis terikat secara aman.',
+          'title': tr('Ikatan HP Siswa (Validasi Sesi Tunggal)', 'Student Device Binding (Single-Session)'),
+          'desc': tr(
+            'Akun siswa terkunci pada HP resmi yang didaftarkan. Jika ada siswa di ruangan yang HP-nya drop/rusak dan harus pakai HP cadangan, reset ikatan HP di sini.',
+            'Student accounts are locked to their registered phone. If a student\'s phone dies or breaks and needs a backup device, reset the binding here.',
+          ),
+          'tip': tr(
+            'Tips Guru: Setelah ikatan di-reset, siswa dapat login di HP cadangan pengawas dan perangkat tersebut otomatis terikat secara aman.',
+            'Teacher Tip: Once reset, the student can log in on a backup phone and it will automatically bind securely.',
+          ),
           'tabIndex': 2,
           'dataCategory': 'students',
           'key': keys?.deviceBindingKey ?? ProctorTourKeys.deviceBindingKey,
         },
         {
-          'title': 'Kartu Pengawas Ujian Resmi',
-          'desc':
-              'Identitas digital resmi pengawas ujian yang sah dan terverifikasi untuk bertugas mengawal integritas dan ketertiban di ruangan ujian sekolah.',
-          'tip': 'Tips Guru: Selamat bertugas! Shiei Exam siap mengawal kejujuran dan ketertiban pelaksanaan ujian di sekolah Anda.',
+          'title': tr('Kartu Pengawas Ujian Resmi', 'Official Exam Proctor Badge'),
+          'desc': tr(
+            'Identitas digital resmi pengawas ujian yang sah dan terverifikasi untuk bertugas mengawal integritas dan ketertiban di ruangan ujian sekolah.',
+            'Verified official digital identity for exam proctors safeguarding integrity and discipline in school exam rooms.',
+          ),
+          'tip': tr(
+            'Tips Guru: Selamat bertugas! Shiei Exam siap mengawal kejujuran dan ketertiban pelaksanaan ujian di sekolah Anda.',
+            'Teacher Tip: Have a great session! Shiei Exam is ready to guard exam integrity and order at your school.',
+          ),
           'tabIndex': 3,
           'key': keys?.proctorBadgeKey ?? ProctorTourKeys.proctorBadgeKey,
         },
       ];
     }
+  }
+
+  @override
+  void initState() {
+    super.initState();
 
     _isWelcomePhase = !widget.startInCoachmark;
     _welcomeAnimController = AnimationController(
@@ -642,7 +715,9 @@ class _ProctorTourDialogState extends State<ProctorTourDialog> with TickerProvid
                                 ),
                                 const SizedBox(width: 5),
                                 Text(
-                                  widget.isAdmin ? 'PANDUAN ADMINISTRATOR' : 'PANDUAN GURU & STAFF',
+                                  widget.isAdmin
+                                      ? tr('PANDUAN ADMINISTRATOR', 'ADMINISTRATOR GUIDE')
+                                      : tr('PANDUAN GURU & STAFF', 'TEACHER & STAFF GUIDE'),
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w800,
@@ -655,8 +730,8 @@ class _ProctorTourDialogState extends State<ProctorTourDialog> with TickerProvid
                           ),
                           Text(
                             widget.isAdmin
-                                ? 'Selamat Datang di Portal Administrator'
-                                : 'Selamat Datang di Portal Pengawas Ujian',
+                                ? tr('Selamat Datang di Portal Administrator', 'Welcome to Administrator Portal')
+                                : tr('Selamat Datang di Portal Pengawas Ujian', 'Welcome to Exam Proctor Portal'),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 18,
@@ -668,8 +743,14 @@ class _ProctorTourDialogState extends State<ProctorTourDialog> with TickerProvid
                           const SizedBox(height: 8),
                           Text(
                             widget.isAdmin
-                                ? 'Panduan komprehensif tata kelola pusat komando ujian, struktur data induk sekolah, dan kuota lisensi institusi.'
-                                : 'Panduan taktis pengawasan live ujian ruangan, aksi cepat scan QR buka kunci, dan penanganan ketertiban peserta.',
+                                ? tr(
+                                    'Panduan komprehensif tata kelola pusat komando ujian, struktur data induk sekolah, dan kuota lisensi institusi.',
+                                    'Comprehensive guide to managing the exam command center, school master data, and institutional license quota.',
+                                  )
+                                : tr(
+                                    'Panduan taktis pengawasan live ujian ruangan, aksi cepat scan QR buka kunci, dan penanganan ketertiban peserta.',
+                                    'Tactical guide to live exam room proctoring, instant QR code unlocking, and managing participant discipline.',
+                                  ),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 13,
@@ -693,9 +774,9 @@ class _ProctorTourDialogState extends State<ProctorTourDialog> with TickerProvid
                                     minimumSize: const Size(0, 46),
                                   ),
                                   onPressed: _handleSkip,
-                                  child: const Text(
-                                    'Lewatkan',
-                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                                  child: Text(
+                                    tr('Lewatkan', 'Skip'),
+                                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                                   ),
                                 ),
                               ),
@@ -711,7 +792,7 @@ class _ProctorTourDialogState extends State<ProctorTourDialog> with TickerProvid
                                   ),
                                   onPressed: _startCoachmarkTour,
                                   child: Text(
-                                    widget.isAdmin ? 'Mulai Tur' : 'Mulai Tur',
+                                    tr('Mulai Tur', 'Start Tour'),
                                     style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold),
                                   ),
                                 ),
@@ -874,7 +955,7 @@ class _ProctorTourDialogState extends State<ProctorTourDialog> with TickerProvid
                                   ),
                                 ),
                                 child: Text(
-                                  'Langkah ${_currentStep + 1} dari ${_steps.length}',
+                                  tr('Langkah ${_currentStep + 1} dari ${_steps.length}', 'Step ${_currentStep + 1} of ${_steps.length}'),
                                   style: const TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w800,
@@ -899,7 +980,7 @@ class _ProctorTourDialogState extends State<ProctorTourDialog> with TickerProvid
                                   ),
                                 ),
                                 child: Text(
-                                  widget.isAdmin ? 'ADMIN' : 'GURU & STAFF',
+                                  widget.isAdmin ? 'ADMIN' : tr('GURU & STAFF', 'TEACHER & STAFF'),
                                   style: TextStyle(
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.w800,
@@ -919,7 +1000,7 @@ class _ProctorTourDialogState extends State<ProctorTourDialog> with TickerProvid
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                'Lewati',
+                                tr('Lewati', 'Skip'),
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
@@ -1054,7 +1135,7 @@ class _ProctorTourDialogState extends State<ProctorTourDialog> with TickerProvid
                                   ),
                                   onPressed: _handlePrevious,
                                   child: Text(
-                                    'Kembali',
+                                    tr('Kembali', 'Back'),
                                     style: TextStyle(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w600,
@@ -1079,7 +1160,7 @@ class _ProctorTourDialogState extends State<ProctorTourDialog> with TickerProvid
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      isLast ? 'Selesai' : 'Lanjut',
+                                      isLast ? tr('Selesai', 'Finish') : tr('Lanjut', 'Next'),
                                       style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                                     ),
                                     const SizedBox(width: 4),

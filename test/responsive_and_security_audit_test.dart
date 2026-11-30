@@ -69,7 +69,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
-          home: const LegalDocumentScreen(
+          home: LegalDocumentScreen(
             title: 'Kebijakan Privasi',
             subtitle: 'Test',
             effectiveLabel: '17 Nov 2026',

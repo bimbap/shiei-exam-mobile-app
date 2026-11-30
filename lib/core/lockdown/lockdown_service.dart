@@ -8,6 +8,7 @@ import '../../shared/widgets/app_notification.dart';
 import '../api/api_client.dart';
 import '../api/endpoints.dart';
 import '../auth/token_storage.dart';
+import '../i18n/locale_controller.dart';
 import 'alarm_player_service.dart';
 import 'cheat_reporter.dart';
 import 'volume_lock_service.dart';
@@ -103,7 +104,10 @@ class LockdownService with WidgetsBindingObserver {
         }
         handleViolation(
           eventType: 'screenshot_attempt',
-          details: 'Tangkapan layar berhasil diambil saat ujian berlangsung.',
+          details: tr(
+            'Tangkapan layar berhasil diambil saat ujian berlangsung.',
+            'A screenshot was captured during the exam.',
+          ),
         );
       }
     }, onError: (_) {});
@@ -209,7 +213,10 @@ class LockdownService with WidgetsBindingObserver {
           if (!isExitBypass) {
             handleViolation(
               eventType: 'app_minimize',
-              details: 'Siswa tidak kembali ke aplikasi ujian setelah panggilan telepon berakhir.',
+              details: tr(
+                'Siswa tidak kembali ke aplikasi ujian setelah panggilan telepon berakhir.',
+                'Student did not return to the exam app after the phone call ended.',
+              ),
             );
           }
         }
@@ -310,7 +317,10 @@ class LockdownService with WidgetsBindingObserver {
         if (!isExitBypass) {
           handleViolation(
             eventType: 'app_minimize',
-            details: 'Siswa keluar dari aplikasi ujian di luar jendela kontrol panggilan.',
+            details: tr(
+              'Siswa keluar dari aplikasi ujian di luar jendela kontrol panggilan.',
+              'Student exited the exam app outside the call control window.',
+            ),
           );
         }
         return;
@@ -340,7 +350,10 @@ class LockdownService with WidgetsBindingObserver {
       // User minimized the app or switched tasks
       handleViolation(
         eventType: 'app_minimize',
-        details: 'Aplikasi diminimalkan atau siswa mencoba keluar ke menu utama.',
+        details: tr(
+          'Aplikasi diminimalkan atau siswa mencoba keluar ke menu utama.',
+          'App was minimized or student attempted to exit to the home screen.',
+        ),
       );
     } else if (state == AppLifecycleState.inactive) {
       // Debounce: plugging in a charger, transient system battery HUD, or screenshot preview
@@ -368,7 +381,10 @@ class LockdownService with WidgetsBindingObserver {
         }
         handleViolation(
           eventType: 'screenshot_attempt',
-          details: 'Percobaan tangkapan layar (kombinasi tombol hardware screenshot) terdeteksi.',
+          details: tr(
+            'Percobaan tangkapan layar (kombinasi tombol hardware screenshot) terdeteksi.',
+            'Screenshot attempt (hardware key combination) detected.',
+          ),
         );
         return;
       }
@@ -382,7 +398,10 @@ class LockdownService with WidgetsBindingObserver {
       // Non-system overlay, floating chat heads, or status bar pulled down
       handleViolation(
         eventType: 'overlay_detected',
-        details: 'Tirai notifikasi, jendela mengambang, atau aplikasi overlay terdeteksi di atas layar ujian.',
+        details: tr(
+          'Tirai notifikasi, jendela mengambang, atau aplikasi overlay terdeteksi di atas layar ujian.',
+          'Notification shade, floating window, or overlay app detected over the exam screen.',
+        ),
       );
     }
   }
@@ -400,7 +419,10 @@ class LockdownService with WidgetsBindingObserver {
     if (inMulti) {
       await handleViolation(
         eventType: 'split_screen',
-        details: 'Mode layar terbagi (Split Screen / Multi-Window) terdeteksi aktif saat ujian berlangsung.',
+        details: tr(
+          'Mode layar terbagi (Split Screen / Multi-Window) terdeteksi aktif saat ujian berlangsung.',
+          'Split Screen / Multi-Window mode detected active during the exam.',
+        ),
       );
     }
   }
@@ -428,10 +450,17 @@ class LockdownService with WidgetsBindingObserver {
     }
 
     if (overlayResult['has_overlay'] == true) {
-      final reason = overlayResult['reason']?.toString() ?? 'Jendela mengambang atau overlay terdeteksi aktif.';
+      final reason = overlayResult['reason']?.toString() ??
+          tr(
+            'Jendela mengambang atau overlay terdeteksi aktif.',
+            'Floating window or overlay detected active.',
+          );
       await handleViolation(
         eventType: 'overlay_detected',
-        details: 'Aplikasi mengambang terdeteksi aktif: $reason',
+        details: tr(
+          'Aplikasi mengambang terdeteksi aktif: $reason',
+          'Floating app detected active: $reason',
+        ),
       );
     }
   }
@@ -447,7 +476,10 @@ class LockdownService with WidgetsBindingObserver {
     if (isBtOn) {
       await handleViolation(
         eventType: 'bluetooth_enabled',
-        details: 'Bluetooth terdeteksi aktif saat sesi ujian berlangsung.',
+        details: tr(
+          'Bluetooth terdeteksi aktif saat sesi ujian berlangsung.',
+          'Bluetooth detected active during the exam session.',
+        ),
       );
     }
   }
@@ -462,7 +494,10 @@ class LockdownService with WidgetsBindingObserver {
     if (hasExternal) {
       await handleViolation(
         eventType: 'external_display',
-        details: 'Layar eksternal, kabel HDMI, atau screen mirror nirkabel terdeteksi tersambung.',
+        details: tr(
+          'Layar eksternal, kabel HDMI, atau screen mirror nirkabel terdeteksi tersambung.',
+          'External display, HDMI cable, or wireless screen mirroring detected connected.',
+        ),
       );
     }
   }

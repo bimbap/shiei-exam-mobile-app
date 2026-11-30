@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 
 class AdjustTimeDialog extends StatefulWidget {
@@ -141,7 +142,7 @@ class _AdjustTimeDialogState extends State<AdjustTimeDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Sesuaikan Waktu Ujian',
+                          tr('Sesuaikan Waktu Ujian', 'Adjust Exam Time'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
@@ -216,7 +217,7 @@ class _AdjustTimeDialogState extends State<AdjustTimeDialog> {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                'Tambah Waktu (+)',
+                                tr('Tambah Waktu (+)', 'Add Time (+)'),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: isAdd ? FontWeight.w800 : FontWeight.w600,
@@ -266,7 +267,7 @@ class _AdjustTimeDialogState extends State<AdjustTimeDialog> {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                'Potong Waktu (-)',
+                                tr('Potong Waktu (-)', 'Reduce Time (-)'),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: !isAdd ? FontWeight.w800 : FontWeight.w600,
@@ -308,7 +309,9 @@ class _AdjustTimeDialogState extends State<AdjustTimeDialog> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            isAdd ? 'Perpanjangan Timer Mandiri' : 'Pengurangan Waktu / Penalti',
+                            isAdd
+                                ? tr('Perpanjangan Timer Mandiri', 'Individual Timer Extension')
+                                : tr('Pengurangan Waktu / Penalti', 'Time Reduction / Penalty'),
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w800,
@@ -318,8 +321,14 @@ class _AdjustTimeDialogState extends State<AdjustTimeDialog> {
                           const SizedBox(height: 3),
                           Text(
                             isAdd
-                                ? 'Waktu tambahan langsung tersinkronisasi ke aplikasi siswa secara live tanpa mengubah durasi peserta lainnya.'
-                                : 'Waktu pengerjaan siswa akan dipotong secara live. Jika sisa waktu habis (0 menit), sesi ujian akan otomatis timeout.',
+                                ? tr(
+                                    'Waktu tambahan langsung tersinkronisasi ke aplikasi siswa secara live tanpa mengubah durasi peserta lainnya.',
+                                    'Extra time syncs live to the student\'s app without changing other participants\' duration.',
+                                  )
+                                : tr(
+                                    'Waktu pengerjaan siswa akan dipotong secara live. Jika sisa waktu habis (0 menit), sesi ujian akan otomatis timeout.',
+                                    'The student\'s exam time will be reduced live. If remaining time reaches 0 minutes, the exam will automatically time out.',
+                                  ),
                             style: TextStyle(
                               fontSize: 11,
                               height: 1.35,
@@ -329,7 +338,10 @@ class _AdjustTimeDialogState extends State<AdjustTimeDialog> {
                           if (widget.currentExtraMinutes != 0) ...[
                             const SizedBox(height: 4),
                             Text(
-                              'Total penyesuaian saat ini: ${widget.currentExtraMinutes > 0 ? '+${widget.currentExtraMinutes}' : '${widget.currentExtraMinutes}'} menit',
+                              tr(
+                                'Total penyesuaian saat ini: ${widget.currentExtraMinutes > 0 ? '+${widget.currentExtraMinutes}' : '${widget.currentExtraMinutes}'} menit',
+                                'Current total adjustment: ${widget.currentExtraMinutes > 0 ? '+${widget.currentExtraMinutes}' : '${widget.currentExtraMinutes}'} min',
+                              ),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
@@ -347,7 +359,10 @@ class _AdjustTimeDialogState extends State<AdjustTimeDialog> {
 
               // Quick Presets Label
               Text(
-                'Pilih Cepat Durasi (${isAdd ? 'Tambahan' : 'Potongan'})',
+                tr(
+                  'Pilih Cepat Durasi (${isAdd ? 'Tambahan' : 'Potongan'})',
+                  'Quick Duration (${isAdd ? 'Addition' : 'Reduction'})',
+                ),
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
@@ -402,7 +417,7 @@ class _AdjustTimeDialogState extends State<AdjustTimeDialog> {
 
               // Custom Minutes Input
               Text(
-                'Atau Tentukan Menit Kustom (1 - 180 Menit)',
+                tr('Atau Tentukan Menit Kustom (1 - 180 Menit)', 'Or Enter Custom Minutes (1 - 180 Minutes)'),
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
@@ -427,7 +442,7 @@ class _AdjustTimeDialogState extends State<AdjustTimeDialog> {
                   color: isDark ? Colors.white : const Color(0xFF0F172A),
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Misal 20',
+                  hintText: tr('Misal 20', 'e.g. 20'),
                   hintStyle: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
@@ -451,7 +466,7 @@ class _AdjustTimeDialogState extends State<AdjustTimeDialog> {
                       alignment: Alignment.centerRight,
                       widthFactor: 1.0,
                       child: Text(
-                        'Menit',
+                        tr('Menit', 'Min'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -492,8 +507,8 @@ class _AdjustTimeDialogState extends State<AdjustTimeDialog> {
                 builder: (context, constraints) {
                   final isCompact = constraints.maxWidth < 280;
                   final actionLabel = isCompact
-                      ? (isAdd ? '+$_selectedMinutes mnt' : '-$_selectedMinutes mnt')
-                      : (isAdd ? 'Tambahkan +$_selectedMinutes Menit' : 'Potong -$_selectedMinutes Menit');
+                      ? (isAdd ? tr('+$_selectedMinutes mnt', '+$_selectedMinutes min') : tr('-$_selectedMinutes mnt', '-$_selectedMinutes min'))
+                      : (isAdd ? tr('Tambahkan +$_selectedMinutes Menit', 'Add +$_selectedMinutes Min') : tr('Potong -$_selectedMinutes Menit', 'Reduce -$_selectedMinutes Min'));
 
                   return Row(
                     children: [
@@ -511,7 +526,7 @@ class _AdjustTimeDialogState extends State<AdjustTimeDialog> {
                           ),
                           onPressed: () => Navigator.of(context).pop(null),
                           child: Text(
-                            'Batal',
+                            tr('Batal', 'Cancel'),
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,

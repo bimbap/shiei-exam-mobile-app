@@ -208,6 +208,7 @@ class TokenStorage {
   }
 
   static const String _keyThemeMode = 'app_theme_mode';
+  static const String _keyLocale = 'app_locale';
   static const String _keyAudioFeedback = 'shiei_audio_feedback_enabled';
   static const String _keyFraudAlarm = 'shiei_fraud_alarm_enabled';
   static const String _keyKeepBrowserLogin = 'shiei_keep_browser_login';
@@ -225,6 +226,14 @@ class TokenStorage {
 
   static Future<String?> getThemeMode() async {
     return await _storage.read(key: _keyThemeMode);
+  }
+
+  static Future<void> saveLocale(String languageCode) async {
+    await _storage.write(key: _keyLocale, value: languageCode);
+  }
+
+  static Future<String?> getLocale() async {
+    return await _storage.read(key: _keyLocale);
   }
 
   static Future<void> setAudioFeedbackEnabled(bool enabled) async {

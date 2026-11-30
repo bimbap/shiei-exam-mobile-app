@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/app_notification.dart';
 import '../../../shared/widgets/shiei_bottom_sheet.dart';
@@ -111,27 +112,27 @@ class _UserFormDialogState extends State<UserFormDialog> {
 
   String get _dialogTitle {
     if (isEditing) {
-      if (_role == 'student') return 'Edit Data Siswa';
-      if (_role == 'teacher') return 'Edit Data Guru & Staf';
-      if (_role == 'school_admin') return 'Edit Data Administrator';
-      return 'Edit Data Pengguna';
+      if (_role == 'student') return tr('Edit Data Siswa', 'Edit Student');
+      if (_role == 'teacher') return tr('Edit Data Guru & Staf', 'Edit Teacher & Staff');
+      if (_role == 'school_admin') return tr('Edit Data Administrator', 'Edit Administrator');
+      return tr('Edit Data Pengguna', 'Edit User');
     }
     if (canChangeRole) {
-      return 'Tambah Pengguna Baru';
+      return tr('Tambah Pengguna Baru', 'Add New User');
     }
-    if (_role == 'student') return 'Tambah Siswa Baru';
-    if (_role == 'teacher') return 'Tambah Guru & Staf';
-    if (_role == 'school_admin') return 'Tambah Admin Baru';
-    return 'Tambah Pengguna Baru';
+    if (_role == 'student') return tr('Tambah Siswa Baru', 'Add New Student');
+    if (_role == 'teacher') return tr('Tambah Guru & Staf', 'Add Teacher & Staff');
+    if (_role == 'school_admin') return tr('Tambah Admin Baru', 'Add New Admin');
+    return tr('Tambah Pengguna Baru', 'Add New User');
   }
 
   String get _submitButtonLabel {
-    if (isEditing) return 'Simpan Perubahan';
-    if (canChangeRole) return 'Buat Akun Pengguna';
-    if (_role == 'student') return 'Buat Akun Siswa';
-    if (_role == 'teacher') return 'Buat Akun Guru';
-    if (_role == 'school_admin') return 'Buat Akun Admin';
-    return 'Buat Akun Pengguna';
+    if (isEditing) return tr('Simpan Perubahan', 'Save Changes');
+    if (canChangeRole) return tr('Buat Akun Pengguna', 'Create User Account');
+    if (_role == 'student') return tr('Buat Akun Siswa', 'Create Student Account');
+    if (_role == 'teacher') return tr('Buat Akun Guru', 'Create Teacher Account');
+    if (_role == 'school_admin') return tr('Buat Akun Admin', 'Create Admin Account');
+    return tr('Buat Akun Pengguna', 'Create User Account');
   }
 
   @override
@@ -275,7 +276,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
       if (_selectedClassId == null) {
         setState(() {
           _isSubmitting = false;
-          _errorMessage = 'Silakan tentukan kelas siswa terlebih dahulu.';
+          _errorMessage = tr('Silakan tentukan kelas siswa terlebih dahulu.', 'Please select a student class first.');
         });
         return;
       }
@@ -287,7 +288,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
       if (targetCls.isEmpty) {
         setState(() {
           _isSubmitting = false;
-          _errorMessage = 'Kelas yang dipilih tidak terdaftar di sistem sekolah.';
+          _errorMessage = tr('Kelas yang dipilih tidak terdaftar di sistem sekolah.', 'Selected class is not registered in the school system.');
         });
         return;
       }
@@ -302,7 +303,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
       if (existsInClass) {
         setState(() {
           _isSubmitting = false;
-          _errorMessage = 'Siswa "$name" sudah terdaftar di kelas ${targetCls['name']}.';
+          _errorMessage = tr('Siswa "$name" sudah terdaftar di kelas ${targetCls['name']}.', 'Student "$name" is already registered in class ${targetCls['name']}.');
         });
         return;
       }
@@ -370,8 +371,8 @@ class _UserFormDialogState extends State<UserFormDialog> {
         Navigator.of(context).pop(true);
         AppNotification.showSuccess(
           context,
-          isEditing ? 'Akun Diperbarui' : 'Akun Berhasil Dibuat',
-          subtitle: 'Pengguna "$name" tersimpan di server.',
+          isEditing ? tr('Akun Diperbarui', 'Account Updated') : tr('Akun Berhasil Dibuat', 'Account Created'),
+          subtitle: tr('Pengguna "$name" tersimpan di server.', 'User "$name" saved to server.'),
         );
       } else {
         setState(() {
@@ -450,7 +451,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
                 ),
                 onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(false),
                 child: Text(
-                  'Batal',
+                  tr('Batal', 'Cancel'),
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -535,7 +536,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
 
                     // 1. Role Selector Slider (Only when canChangeRole is true)
                     if (canChangeRole) ...[
-                      _buildLabel('Peran Pengguna *', isDark),
+                      _buildLabel(tr('Peran Pengguna *', 'User Role *'), isDark),
                       _buildSlidingRoleSelector(isDark),
                       const SizedBox(height: 14),
                     ] else ...[
@@ -549,46 +550,46 @@ class _UserFormDialogState extends State<UserFormDialog> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ShieiSelectorField<String>(
-                            label: 'Penugasan / Jabatan Guru',
+                            label: tr('Penugasan / Jabatan Guru', 'Teacher Position / Role'),
                             isDark: isDark,
                             prefixIcon: Icons.badge_outlined,
                             valueText: _subRole == 'kepala_sekolah'
-                                ? 'Kepala Sekolah'
+                                ? tr('Kepala Sekolah', 'Principal')
                                 : _subRole == 'wakil_kepala_sekolah'
-                                    ? 'Wakil Kepala Sekolah'
+                                    ? tr('Wakil Kepala Sekolah', 'Vice Principal')
                                     : _subRole == 'karyawan'
-                                        ? 'Staf TU / Karyawan'
-                                        : 'Guru Pengajar',
+                                        ? tr('Staf TU / Karyawan', 'Administrative Staff')
+                                        : tr('Guru Pengajar', 'Teacher'),
                             onTap: () async {
                               FocusScope.of(context).unfocus();
                               final selected = await ShieiSelectSheet.show<String>(
                                 context: context,
-                                title: 'Pilih Penugasan Guru',
-                                subtitle: 'Jabatan struktural atau fungsional guru di sekolah',
+                                title: tr('Pilih Penugasan Guru', 'Select Teacher Role'),
+                                subtitle: tr('Jabatan struktural atau fungsional guru di sekolah', 'Structural or functional school position'),
                                 selectedValue: _subRole ?? 'guru',
-                                items: const [
+                                items: [
                                   ShieiSelectItem(
                                     value: 'guru',
-                                    label: 'Guru Pengajar',
-                                    subtitle: 'Pengajar mata pelajaran reguler',
+                                    label: tr('Guru Pengajar', 'Teacher'),
+                                    subtitle: tr('Pengajar mata pelajaran reguler', 'Regular subject teacher'),
                                     icon: Icons.school_rounded,
                                   ),
                                   ShieiSelectItem(
                                     value: 'kepala_sekolah',
-                                    label: 'Kepala Sekolah',
-                                    subtitle: 'Pimpinan tertinggi satuan pendidikan',
+                                    label: tr('Kepala Sekolah', 'Principal'),
+                                    subtitle: tr('Pimpinan tertinggi satuan pendidikan', 'Head of the educational institution'),
                                     icon: Icons.account_balance_rounded,
                                   ),
                                   ShieiSelectItem(
                                     value: 'wakil_kepala_sekolah',
-                                    label: 'Wakil Kepala Sekolah',
-                                    subtitle: 'Kurikulum / Kesiswaan / Sarpras / Humas',
+                                    label: tr('Wakil Kepala Sekolah', 'Vice Principal'),
+                                    subtitle: tr('Kurikulum / Kesiswaan / Sarpras / Humas', 'Curriculum / Student Affairs / Facilities / PR'),
                                     icon: Icons.assignment_ind_rounded,
                                   ),
                                   ShieiSelectItem(
                                     value: 'karyawan',
-                                    label: 'Staf TU / Karyawan',
-                                    subtitle: 'Tenaga kependidikan dan administrasi',
+                                    label: tr('Staf TU / Karyawan', 'Administrative Staff'),
+                                    subtitle: tr('Tenaga kependidikan dan administrasi', 'Education and administrative staff'),
                                     icon: Icons.badge_rounded,
                                   ),
                                 ],
@@ -604,22 +605,22 @@ class _UserFormDialogState extends State<UserFormDialog> {
                     ],
 
                     // 3. Nama Lengkap
-                    _buildLabel('Nama Lengkap *', isDark),
+                    _buildLabel(tr('Nama Lengkap *', 'Full Name *'), isDark),
                     TextFormField(
                       controller: _nameController,
                       inputFormatters: [LengthLimitingTextInputFormatter(255)],
                       onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
                       style: TextStyle(color: isDark ? Colors.white : const Color(0xFF0F172A), fontSize: 13.5),
                       decoration: _buildInputDecoration(
-                        hint: 'Nama lengkap tanpa gelar atau sesuai data resmi',
+                        hint: tr('Nama lengkap tanpa gelar atau sesuai data resmi', 'Full name according to official records'),
                         icon: Icons.person_rounded,
                         isDark: isDark,
                       ),
                       validator: (v) {
-                        if (v == null || v.trim().isEmpty) return 'Nama lengkap wajib diisi';
+                        if (v == null || v.trim().isEmpty) return tr('Nama lengkap wajib diisi', 'Full name is required');
                         final trimmed = v.trim();
-                        if (trimmed.length < 3) return 'Nama lengkap minimal 3 karakter';
-                        if (trimmed.length > 255) return 'Nama lengkap maksimal 255 karakter';
+                        if (trimmed.length < 3) return tr('Nama lengkap minimal 3 karakter', 'Full name must be at least 3 characters');
+                        if (trimmed.length > 255) return tr('Nama lengkap maksimal 255 karakter', 'Full name max 255 characters');
                         final lowerName = trimmed.toLowerCase();
                         final currentId = widget.userData?['id'];
 
@@ -633,8 +634,8 @@ class _UserFormDialogState extends State<UserFormDialog> {
                                 dupStudent['classes']?['name']?.toString() ??
                                 '';
                             return cls.isNotEmpty
-                                ? 'Nama siswa sudah terdaftar di kelas $cls'
-                                : 'Nama siswa ini sudah terdaftar di sistem sekolah';
+                                ? tr('Nama siswa sudah terdaftar di kelas $cls', 'Student name is already registered in class $cls')
+                                : tr('Nama siswa ini sudah terdaftar di sistem sekolah', 'This student name is already registered');
                           }
                         } else if (_role == 'teacher') {
                           final dupTeacher = widget.controller.allUsers.firstWhere(
@@ -642,7 +643,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
                             orElse: () => <String, dynamic>{},
                           );
                           if (dupTeacher.isNotEmpty) {
-                            return 'Nama guru/staf sudah terdaftar di sistem sekolah';
+                            return tr('Nama guru/staf sudah terdaftar di sistem sekolah', 'Teacher/staff name is already registered');
                           }
                         } else if (_role == 'school_admin') {
                           final dupAdmin = widget.controller.allUsers.firstWhere(
@@ -650,7 +651,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
                             orElse: () => <String, dynamic>{},
                           );
                           if (dupAdmin.isNotEmpty) {
-                            return 'Nama administrator sudah terdaftar di sistem sekolah';
+                            return tr('Nama administrator sudah terdaftar di sistem sekolah', 'Administrator name is already registered');
                           }
                         }
 
@@ -661,7 +662,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
 
                     // 4. Identitas (NISN for student, NIP for teacher/admin)
                     if (_role == 'student') ...[
-                      _buildLabel('NISN Siswa (Opsional)', isDark, badge: '${_nisnController.text.length}/10 digit'),
+                      _buildLabel(tr('NISN Siswa (Opsional)', 'Student NISN (Optional)'), isDark, badge: '${_nisnController.text.length}/10 ${tr('digit', 'digits')}'),
                       TextFormField(
                         controller: _nisnController,
                         keyboardType: TextInputType.number,
@@ -673,7 +674,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
                         onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
                         style: TextStyle(color: isDark ? Colors.white : const Color(0xFF0F172A), fontSize: 13.5),
                         decoration: _buildInputDecoration(
-                          hint: '10 digit angka NISN...',
+                          hint: tr('10 digit angka NISN...', '10-digit NISN number...'),
                           icon: Icons.tag_rounded,
                           isDark: isDark,
                           counterText: '',
@@ -681,9 +682,9 @@ class _UserFormDialogState extends State<UserFormDialog> {
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) return null;
                           final raw = v.trim();
-                          if (!RegExp(r'^[0-9]+$').hasMatch(raw)) return 'NISN harus berupa angka';
+                          if (!RegExp(r'^[0-9]+$').hasMatch(raw)) return tr('NISN harus berupa angka', 'NISN must be numeric');
                           final clean = raw.replaceAll(RegExp(r'\D'), '');
-                          if (clean.length < 4 || clean.length > 10) return 'NISN harus 4–10 digit angka';
+                          if (clean.length < 4 || clean.length > 10) return tr('NISN harus 4–10 digit angka', 'NISN must be 4–10 digits');
                           final currentId = widget.userData?['id'];
                           final dupStudent = widget.controller.students.firstWhere(
                             (s) {
@@ -698,8 +699,8 @@ class _UserFormDialogState extends State<UserFormDialog> {
                                 dupStudent['classes']?['name']?.toString() ??
                                 '';
                             return cls.isNotEmpty
-                                ? 'NISN "$clean" sudah terdaftar di kelas $cls'
-                                : 'NISN "$clean" sudah terdaftar di sistem sekolah';
+                                ? tr('NISN "$clean" sudah terdaftar di kelas $cls', 'NISN "$clean" is already registered in class $cls')
+                                : tr('NISN "$clean" sudah terdaftar di sistem sekolah', 'NISN "$clean" is already registered');
                           }
                           final dupUser = widget.controller.allUsers.firstWhere(
                             (u) {
@@ -709,14 +710,14 @@ class _UserFormDialogState extends State<UserFormDialog> {
                             orElse: () => <String, dynamic>{},
                           );
                           if (dupUser.isNotEmpty) {
-                            return 'NISN "$clean" sudah terdaftar di sistem sekolah';
+                            return tr('NISN "$clean" sudah terdaftar di sistem sekolah', 'NISN "$clean" is already registered');
                           }
                           return null;
                         },
                       ),
                       const SizedBox(height: 14),
                     ] else ...[
-                      _buildLabel('NIP Pegawai (Opsional)', isDark, badge: '${_nipController.text.length}/18 digit'),
+                      _buildLabel(tr('NIP Pegawai (Opsional)', 'Employee NIP (Optional)'), isDark, badge: '${_nipController.text.length}/18 ${tr('digit', 'digits')}'),
                       TextFormField(
                         controller: _nipController,
                         keyboardType: TextInputType.number,
@@ -728,7 +729,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
                         onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
                         style: TextStyle(color: isDark ? Colors.white : const Color(0xFF0F172A), fontSize: 13.5),
                         decoration: _buildInputDecoration(
-                          hint: '18 digit angka NIP...',
+                          hint: tr('18 digit angka NIP...', '18-digit NIP number...'),
                           icon: Icons.badge_outlined,
                           isDark: isDark,
                           counterText: '',
@@ -736,9 +737,9 @@ class _UserFormDialogState extends State<UserFormDialog> {
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) return null;
                           final raw = v.trim();
-                          if (!RegExp(r'^[0-9]+$').hasMatch(raw)) return 'NIP harus berupa angka';
+                          if (!RegExp(r'^[0-9]+$').hasMatch(raw)) return tr('NIP harus berupa angka', 'NIP must be numeric');
                           final clean = raw.replaceAll(RegExp(r'\D'), '');
-                          if (clean.length < 4 || clean.length > 18) return 'NIP maksimal 18 digit angka';
+                          if (clean.length < 4 || clean.length > 18) return tr('NIP maksimal 18 digit angka', 'NIP max 18 digits');
                           final currentId = widget.userData?['id'];
                           final dup = widget.controller.allUsers.firstWhere(
                             (u) {
@@ -749,7 +750,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
                             orElse: () => <String, dynamic>{},
                           );
                           if (dup.isNotEmpty) {
-                            return 'NIP "$clean" sudah terdaftar di sistem sekolah';
+                            return tr('NIP "$clean" sudah terdaftar di sistem sekolah', 'NIP "$clean" is already registered');
                           }
                           return null;
                         },
@@ -763,14 +764,18 @@ class _UserFormDialogState extends State<UserFormDialog> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ShieiSelectorField<int?>(
-                            label: _role == 'student' ? 'Kelas Siswa *' : 'Wali Kelas (Opsional)',
+                            label: _role == 'student'
+                                ? tr('Kelas Siswa *', 'Student Class *')
+                                : tr('Wali Kelas (Opsional)', 'Homeroom Class (Optional)'),
                             isDark: isDark,
                             prefixIcon: Icons.class_outlined,
                             valueText: _selectedClassId == null
-                                ? (_role == 'student' ? 'Pilih Kelas Siswa' : 'Bukan Wali Kelas')
+                                ? (_role == 'student'
+                                    ? tr('Pilih Kelas Siswa', 'Select Student Class')
+                                    : tr('Bukan Wali Kelas', 'Not a Homeroom Teacher'))
                                 : widget.controller.classes.firstWhere(
                                     (c) => c['id'] == _selectedClassId,
-                                    orElse: () => {'name': 'Kelas #$_selectedClassId'},
+                                    orElse: () => {'name': tr('Kelas #$_selectedClassId', 'Class #$_selectedClassId')},
                                   )['name'],
                             onTap: !widget.controller.isAdmin
                                 ? null
@@ -778,21 +783,27 @@ class _UserFormDialogState extends State<UserFormDialog> {
                               FocusScope.of(context).unfocus();
                               final selected = await ShieiSelectSheet.show<int?>(
                                 context: context,
-                                title: _role == 'student' ? 'Pilih Kelas Siswa' : 'Pilih Kelas Binaan Wali Kelas',
-                                subtitle: 'Tentukan kelas dari data kelas resmi sekolah',
+                                title: _role == 'student'
+                                    ? tr('Pilih Kelas Siswa', 'Select Student Class')
+                                    : tr('Pilih Kelas Binaan Wali Kelas', 'Select Homeroom Class'),
+                                subtitle: tr('Tentukan kelas dari data kelas resmi sekolah', 'Select a class from official school records'),
                                 selectedValue: _selectedClassId,
                                 items: [
                                   ShieiSelectItem<int?>(
                                     value: null,
-                                    label: _role == 'student' ? '-- Belum Ditentukan --' : '-- Bukan Wali Kelas --',
-                                    subtitle: _role == 'student' ? 'Kelas belum diatur' : 'Tidak ditugaskan sebagai wali kelas',
+                                    label: _role == 'student'
+                                        ? tr('-- Belum Ditentukan --', '-- Not Assigned --')
+                                        : tr('-- Bukan Wali Kelas --', '-- Not Homeroom Teacher --'),
+                                    subtitle: _role == 'student'
+                                        ? tr('Kelas belum diatur', 'Class not set yet')
+                                        : tr('Tidak ditugaskan sebagai wali kelas', 'Not assigned as homeroom teacher'),
                                     icon: Icons.remove_circle_outline_rounded,
                                   ),
                                   ...widget.controller.classes.map((c) {
                                     return ShieiSelectItem<int?>(
                                       value: c['id'] as int?,
-                                      label: c['name']?.toString() ?? 'Kelas',
-                                      subtitle: 'Kelas Sekolah',
+                                      label: c['name']?.toString() ?? tr('Kelas', 'Class'),
+                                      subtitle: tr('Kelas Sekolah', 'School Class'),
                                       icon: Icons.school_rounded,
                                     );
                                   }),
@@ -807,7 +818,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
                             Padding(
                               padding: const EdgeInsets.only(top: 6, left: 4),
                               child: Text(
-                                'Kelas terkunci pada kelas yang Anda ampu sebagai wali kelas.',
+                                tr('Kelas terkunci pada kelas yang Anda ampu sebagai wali kelas.', 'Class is locked to your assigned homeroom class.'),
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -822,7 +833,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
 
                     // 6. Email (Opsional) - Khusus Guru dan Admin, tidak untuk Siswa
                     if (_role != 'student') ...[
-                      _buildLabel('Email (Opsional)', isDark),
+                      _buildLabel(tr('Email (Opsional)', 'Email (Optional)'), isDark),
                       TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
@@ -830,7 +841,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
                         onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
                         style: TextStyle(color: isDark ? Colors.white : const Color(0xFF0F172A), fontSize: 13.5),
                         decoration: _buildInputDecoration(
-                          hint: 'nama@sekolah.sch.id',
+                          hint: tr('nama@sekolah.sch.id', 'name@school.edu'),
                           icon: Icons.email_outlined,
                           isDark: isDark,
                         ),
@@ -838,7 +849,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
                           if (v == null || v.trim().isEmpty) return null;
                           final email = v.trim().toLowerCase();
                           if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
-                            return 'Format email tidak valid (contoh: user@sekolah.sch.id)';
+                            return tr('Format email tidak valid (contoh: user@sekolah.sch.id)', 'Invalid email format (e.g. user@school.edu)');
                           }
                           final currentId = widget.userData?['id'];
                           final dup = widget.controller.allUsers.firstWhere(
@@ -849,7 +860,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
                             orElse: () => <String, dynamic>{},
                           );
                           if (dup.isNotEmpty) {
-                            return 'Email "$email" sudah digunakan oleh akun lain';
+                            return tr('Email "$email" sudah digunakan oleh akun lain', 'Email "$email" is already used by another account');
                           }
                           return null;
                         },
@@ -859,7 +870,9 @@ class _UserFormDialogState extends State<UserFormDialog> {
 
                     // 7. Password
                     _buildLabel(
-                      isEditing ? 'Kata Sandi Baru (Kosongkan jika tidak ingin diubah)' : 'Kata Sandi Masuk *',
+                      isEditing
+                          ? tr('Kata Sandi Baru (Kosongkan jika tidak ingin diubah)', 'New Password (Leave blank to keep current)')
+                          : tr('Kata Sandi Masuk *', 'Login Password *'),
                       isDark,
                     ),
                     TextFormField(
@@ -869,7 +882,9 @@ class _UserFormDialogState extends State<UserFormDialog> {
                       onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
                       style: TextStyle(color: isDark ? Colors.white : const Color(0xFF0F172A), fontSize: 13.5),
                       decoration: _buildInputDecoration(
-                        hint: isEditing ? 'Biarkan kosong untuk mempertahankan sandi lama' : 'Minimal 3 karakter',
+                        hint: isEditing
+                            ? tr('Biarkan kosong untuk mempertahankan sandi lama', 'Leave blank to keep existing password')
+                            : tr('Minimal 3 karakter', 'Minimum 3 characters'),
                         icon: Icons.lock_outline_rounded,
                         isDark: isDark,
                         suffixIcon: IconButton(
@@ -883,13 +898,13 @@ class _UserFormDialogState extends State<UserFormDialog> {
                       ),
                       validator: (v) {
                         if (!isEditing && (v == null || v.trim().length < 3)) {
-                          return 'Kata sandi login awal minimal 3 karakter';
+                          return tr('Kata sandi login awal minimal 3 karakter', 'Initial login password must be at least 3 characters');
                         }
                         if (isEditing && v != null && v.isNotEmpty && v.trim().length < 3) {
-                          return 'Kata sandi baru minimal 3 karakter';
+                          return tr('Kata sandi baru minimal 3 karakter', 'New password must be at least 3 characters');
                         }
                         if (v != null && v.trim().length > 100) {
-                          return 'Kata sandi maksimal 100 karakter';
+                          return tr('Kata sandi maksimal 100 karakter', 'Password max 100 characters');
                         }
                         return null;
                       },
@@ -906,8 +921,8 @@ class _UserFormDialogState extends State<UserFormDialog> {
                             isDark: isDark,
                             activeColor: const Color(0xFF8B5CF6),
                             icon: Icons.phonelink_erase_rounded,
-                            title: 'Reset Kunci Perangkat HP Siswa',
-                            subtitle: 'Lepaskan binding serial HP sehingga siswa bisa login di HP baru.',
+                            title: tr('Reset Kunci Perangkat HP Siswa', 'Reset Student Device Lock'),
+                            subtitle: tr('Lepaskan binding serial HP sehingga siswa bisa login di HP baru.', 'Unbind device serial so the student can log in on a new phone.'),
                             onChanged: (val) => setState(() => _resetDevice = val ?? false),
                           ),
                           const SizedBox(height: 10),
@@ -996,26 +1011,26 @@ class _UserFormDialogState extends State<UserFormDialog> {
     );
   }
 
-  static const List<_RoleOption> _roleOptions = [
-    _RoleOption(
-      role: 'student',
-      label: 'Siswa',
-      icon: Icons.school_rounded,
-      color: Color(0xFF8B5CF6),
-    ),
-    _RoleOption(
-      role: 'teacher',
-      label: 'Guru',
-      icon: Icons.badge_rounded,
-      color: Color(0xFF10B981),
-    ),
-    _RoleOption(
-      role: 'school_admin',
-      label: 'Admin',
-      icon: Icons.admin_panel_settings_rounded,
-      color: Color(0xFFF59E0B),
-    ),
-  ];
+  List<_RoleOption> get _roleOptions => [
+        _RoleOption(
+          role: 'student',
+          label: tr('Siswa', 'Student'),
+          icon: Icons.school_rounded,
+          color: const Color(0xFF8B5CF6),
+        ),
+        _RoleOption(
+          role: 'teacher',
+          label: tr('Guru', 'Teacher'),
+          icon: Icons.badge_rounded,
+          color: const Color(0xFF10B981),
+        ),
+        const _RoleOption(
+          role: 'school_admin',
+          label: 'Admin',
+          icon: Icons.admin_panel_settings_rounded,
+          color: Color(0xFFF59E0B),
+        ),
+      ];
 
   void _onSelectRole(String newRole) {
     if (_role == newRole) return;
@@ -1059,19 +1074,25 @@ class _UserFormDialogState extends State<UserFormDialog> {
   }
 
   Widget _buildSingleRoleIndicator(bool isDark, Color themeColor, IconData headerIcon) {
-    String roleName = 'Siswa';
-    String roleDesc = 'Hak akses akun peserta ujian sekolah';
+    String roleName = tr('Siswa', 'Student');
+    String roleDesc = tr('Hak akses akun peserta ujian sekolah', 'School exam participant account access');
 
     if (!widget.controller.isAdmin && widget.controller.isWaliKelas) {
-      roleDesc = 'Sebagai Wali Kelas ${widget.controller.waliKelasName ?? ""}, Anda mengelola data siswa.';
+      roleDesc = tr(
+        'Sebagai Wali Kelas ${widget.controller.waliKelasName ?? ""}, Anda mengelola data siswa.',
+        'As Homeroom Teacher of ${widget.controller.waliKelasName ?? ""}, you manage student data.',
+      );
     } else if (!widget.controller.isAdmin) {
-      roleDesc = 'Sebagai Guru Pengajar, Anda mengelola data siswa.';
+      roleDesc = tr(
+        'Sebagai Guru Pengajar, Anda mengelola data siswa.',
+        'As a Teacher, you manage student data.',
+      );
     } else if (_role == 'teacher') {
-      roleName = 'Guru & Tenaga Pendidik';
-      roleDesc = 'Hak akses pembuatan jadwal ujian & pengawas';
+      roleName = tr('Guru & Tenaga Pendidik', 'Teachers & Staff');
+      roleDesc = tr('Hak akses pembuatan jadwal ujian & pengawas', 'Access to create exam schedules & proctor');
     } else if (_role == 'school_admin') {
-      roleName = 'Administrator Sekolah';
-      roleDesc = 'Hak akses penuh konfigurasi portal sekolah';
+      roleName = tr('Administrator Sekolah', 'School Administrator');
+      roleDesc = tr('Hak akses penuh konfigurasi portal sekolah', 'Full access to school portal configuration');
     }
 
     return Container(
@@ -1102,7 +1123,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
                 Row(
                   children: [
                     Text(
-                      'Peran: ',
+                      tr('Peran: ', 'Role: '),
                       style: TextStyle(
                         fontSize: 12,
                         color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/app_notification.dart';
 import '../../../shared/widgets/shiei_select_sheet.dart';
@@ -35,8 +36,8 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
   void _confirmResetDevice() {
     final isDark = AppTheme.isDark(context);
     final studentId = _currentStudent['id'];
-    final studentName = _currentStudent['name'] ?? 'Siswa';
-    final deviceModel = _currentStudent['device_name'] ?? _currentStudent['serial_number'] ?? 'Perangkat Terdaftar';
+    final studentName = _currentStudent['name'] ?? tr('Siswa', 'Student');
+    final deviceModel = _currentStudent['device_name'] ?? _currentStudent['serial_number'] ?? tr('Perangkat Terdaftar', 'Registered Device');
 
     showDialog(
       context: context,
@@ -46,11 +47,16 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
           borderRadius: BorderRadius.circular(18),
           side: BorderSide(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
         ),
-        title: const Text('Lepaskan Kunci HP?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        title: Text(tr('Lepaskan Kunci HP?', 'Unbind Device Lock?'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
         content: Text(
-          'Lepaskan kunci perangkat untuk "$studentName"?\n\n'
-          'Perangkat saat ini: $deviceModel\n\n'
-          'Setelah di-reset, siswa dapat login dari perangkat HP lain secara instan.',
+          tr(
+            'Lepaskan kunci perangkat untuk "$studentName"?\n\n'
+            'Perangkat saat ini: $deviceModel\n\n'
+            'Setelah di-reset, siswa dapat login dari perangkat HP lain secara instan.',
+            'Unbind device lock for "$studentName"?\n\n'
+            'Current device: $deviceModel\n\n'
+            'After resetting, the student can sign in from another device right away.',
+          ),
           style: TextStyle(
             fontSize: 12.5,
             color: isDark ? AppTheme.textSecondary : const Color(0xFF475569),
@@ -60,7 +66,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Batal', style: TextStyle(color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B))),
+            child: Text(tr('Batal', 'Cancel'), style: TextStyle(color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B))),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -82,19 +88,19 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                   });
                   AppNotification.showSuccess(
                     context,
-                    'Kunci HP Direset',
-                    subtitle: '$studentName sekarang bisa login di HP baru.',
+                    tr('Kunci HP Direset', 'Device Lock Reset'),
+                    subtitle: tr('$studentName sekarang bisa login di HP baru.', '$studentName can now sign in on a new device.'),
                   );
                 } else {
                   AppNotification.showError(
                     context,
-                    'Gagal Mereset Perangkat',
-                    subtitle: 'Tidak dapat melepaskan kunci perangkat dari server.',
+                    tr('Gagal Mereset Perangkat', 'Failed to Reset Device'),
+                    subtitle: tr('Tidak dapat melepaskan kunci perangkat dari server.', 'Unable to unbind the device from the server.'),
                   );
                 }
               }
             },
-            child: const Text('Reset Kunci HP'),
+            child: Text(tr('Reset Kunci HP', 'Reset Device Lock')),
           ),
         ],
       ),
@@ -120,8 +126,8 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
     final currentClassName = _currentStudent['class_major']?['name']?.toString() ??
         _currentStudent['classes']?['name']?.toString() ??
         _currentStudent['class_name']?.toString() ??
-        'Tanpa Kelas';
-    final studentName = _currentStudent['name']?.toString() ?? 'Siswa';
+        tr('Tanpa Kelas', 'No Class');
+    final studentName = _currentStudent['name']?.toString() ?? tr('Siswa', 'Student');
 
     int? targetClassId;
     bool isSubmitting = false;
@@ -182,12 +188,12 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Mutasi / Pindah Kelas',
-                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                              Text(
+                                tr('Mutasi / Pindah Kelas', 'Transfer Class'),
+                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                               ),
                               Text(
-                                'Pindahkan "$studentName" ke rombongan belajar baru',
+                                tr('Pindahkan "$studentName" ke rombongan belajar baru', 'Move "$studentName" to a new class'),
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -243,14 +249,14 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Kelas Saat Ini',
+                                  tr('Kelas Saat Ini', 'Current Class'),
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
                                   ),
                                 ),
                                 Text(
-                                  'Kelas $currentClassName',
+                                  tr('Kelas $currentClassName', 'Class $currentClassName'),
                                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                                 ),
                               ],
@@ -262,9 +268,9 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                               color: const Color(0xFF8B5CF6).withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Text(
-                              'Asal',
-                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF8B5CF6)),
+                            child: Text(
+                              tr('Asal', 'Current'),
+                              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF8B5CF6)),
                             ),
                           ),
                         ],
@@ -274,7 +280,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
 
                     // Destination Class Selector
                     Text(
-                      'Pilih Kelas Tujuan *',
+                      tr('Pilih Kelas Tujuan *', 'Select Destination Class *'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -287,24 +293,24 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                       isDark: isDark,
                       prefixIcon: Icons.arrow_forward_rounded,
                       valueText: targetClassId == null
-                          ? 'Pilih Kelas Tujuan Mutasi'
+                          ? tr('Pilih Kelas Tujuan Mutasi', 'Select Destination Class')
                           : availableClasses.firstWhere(
                               (c) => c['id'] == targetClassId,
-                              orElse: () => {'name': 'Kelas #$targetClassId'},
+                              orElse: () => {'name': tr('Kelas #$targetClassId', 'Class #$targetClassId')},
                             )['name']?.toString(),
                       onTap: () async {
                         final selected = await ShieiSelectSheet.show<int?>(
                           context: context,
-                          title: 'Pilih Kelas Tujuan Mutasi',
-                          subtitle: 'Tentukan kelas baru untuk siswa ini',
+                          title: tr('Pilih Kelas Tujuan Mutasi', 'Select Destination Class'),
+                          subtitle: tr('Tentukan kelas baru untuk siswa ini', 'Choose a new class for this student'),
                           selectedValue: targetClassId,
                           items: availableClasses
                               .where((c) => c['id']?.toString() != currentClassId?.toString())
                               .map((c) {
                             return ShieiSelectItem<int?>(
                               value: c['id'] as int?,
-                              label: c['name']?.toString() ?? 'Kelas',
-                              subtitle: 'Rombongan Belajar',
+                              label: c['name']?.toString() ?? tr('Kelas', 'Class'),
+                              subtitle: tr('Rombongan Belajar', 'School Class'),
                               icon: Icons.school_rounded,
                             );
                           }).toList(),
@@ -331,7 +337,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                             ),
                             onPressed: isSubmitting ? null : () => Navigator.pop(ctx),
                             child: Text(
-                              'Batal',
+                              tr('Batal', 'Cancel'),
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -355,7 +361,10 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                                 : () async {
                                     if (targetClassId == null) {
                                       setModalState(() {
-                                        localError = 'Pilih kelas tujuan mutasi terlebih dahulu.';
+                                        localError = tr(
+                                          'Pilih kelas tujuan mutasi terlebih dahulu.',
+                                          'Please select a destination class first.',
+                                        );
                                       });
                                       return;
                                     }
@@ -378,7 +387,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                                       if (!mounted) return;
                                       final targetClass = availableClasses.firstWhere(
                                         (c) => c['id'] == targetClassId,
-                                        orElse: () => {'name': 'Kelas #$targetClassId'},
+                                        orElse: () => {'name': tr('Kelas #$targetClassId', 'Class #$targetClassId')},
                                       );
                                       setState(() {
                                         _currentStudent['class_major_id'] = targetClassId;
@@ -387,8 +396,11 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                                       });
                                       AppNotification.showSuccess(
                                         this.context,
-                                        'Mutasi Siswa Berhasil',
-                                        subtitle: '$studentName berhasil dipindahkan ke ${targetClass['name']}.',
+                                        tr('Mutasi Siswa Berhasil', 'Student Transferred'),
+                                        subtitle: tr(
+                                          '$studentName berhasil dipindahkan ke ${targetClass['name']}.',
+                                          '$studentName has been moved to ${targetClass['name']}.',
+                                        ),
                                       );
                                     } else {
                                       if (modalCtx.mounted) {
@@ -405,9 +417,9 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                                     height: 20,
                                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                   )
-                                : const Text(
-                                    'Proses Mutasi Kelas',
-                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                : Text(
+                                    tr('Proses Mutasi Kelas', 'Confirm Class Transfer'),
+                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                                   ),
                           ),
                         ),
@@ -426,7 +438,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = AppTheme.isDark(context);
-    final name = _currentStudent['name']?.toString() ?? 'Profil Siswa';
+    final name = _currentStudent['name']?.toString() ?? tr('Profil Siswa', 'Student Profile');
     final rawNisn = _currentStudent['nisn']?.toString().trim();
     final rawUsername = _currentStudent['username']?.toString().trim();
     final nisn = (rawNisn != null && rawNisn.isNotEmpty && rawNisn != '-')
@@ -434,12 +446,12 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
         : '-';
     final username = (rawUsername != null && rawUsername.isNotEmpty && rawUsername != '-')
         ? rawUsername
-        : (name.isNotEmpty && name != 'Profil Siswa' ? name : 'siswa');
+        : (name.isNotEmpty && name != tr('Profil Siswa', 'Student Profile') ? name : 'siswa');
     final email = _currentStudent['email']?.toString() ?? '';
     final className = _currentStudent['class_major']?['name']?.toString() ??
         _currentStudent['classes']?['name']?.toString() ??
         _currentStudent['class_name']?.toString() ??
-        'Umum';
+        tr('Umum', 'General');
     final deviceName = _currentStudent['device_name']?.toString();
     final serial = _currentStudent['serial_number']?.toString();
     final deviceId = _currentStudent['device_id']?.toString();
@@ -449,7 +461,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
     if (_currentStudent['created_at'] != null) {
       try {
         final dt = DateTime.parse(_currentStudent['created_at'].toString()).toLocal();
-        joinDateFormatted = DateFormat('d MMM yyyy', 'id_ID').format(dt);
+        joinDateFormatted = DateFormat('d MMM yyyy', LocaleController.instance.intlLocale).format(dt);
       } catch (_) {
         joinDateFormatted = _currentStudent['created_at'].toString();
       }
@@ -465,18 +477,18 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
     return Scaffold(
       backgroundColor: AppTheme.background(context),
       appBar: AppBar(
-        title: const Text('Detail Siswa', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        title: Text(tr('Detail Siswa', 'Student Details'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
         actions: [
           if (widget.controller.canManageStudent(_currentStudent)) ...[
             if (widget.controller.isAdmin)
               IconButton(
                 icon: const Icon(Icons.swap_horiz_rounded, color: Color(0xFF3B82F6)),
-                tooltip: 'Mutasi Kelas',
+                tooltip: tr('Mutasi Kelas', 'Transfer Class'),
                 onPressed: () => _showMutasiKelasDialog(context, isDark),
               ),
             IconButton(
               icon: const Icon(Icons.edit_outlined),
-              tooltip: 'Edit Siswa',
+              tooltip: tr('Edit Siswa', 'Edit Student'),
               onPressed: () async {
                 final res = await UserFormDialog.show(
                   context: context,
@@ -496,14 +508,17 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
             ),
             IconButton(
               icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444)),
-              tooltip: 'Hapus Siswa',
+              tooltip: tr('Hapus Siswa', 'Delete Student'),
               onPressed: () async {
                 final deleted = await ConfirmDeleteDialog.show(
                   context: context,
-                  title: 'Hapus Akun Siswa?',
-                  itemType: 'Nama Siswa',
-                  itemName: _currentStudent['name']?.toString() ?? 'Siswa',
-                  message: 'Data akun siswa ini beserta riwayat sesi ujiannya akan dihapus permanen.',
+                  title: tr('Hapus Akun Siswa?', 'Delete Student Account?'),
+                  itemType: tr('Nama Siswa', 'Student Name'),
+                  itemName: _currentStudent['name']?.toString() ?? tr('Siswa', 'Student'),
+                  message: tr(
+                    'Data akun siswa ini beserta riwayat sesi ujiannya akan dihapus permanen.',
+                    'This student account and its exam session history will be permanently deleted.',
+                  ),
                   onConfirm: () => widget.controller.deleteStudent(_currentStudent['id']),
                 );
                 if (!context.mounted) return;
@@ -530,14 +545,14 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                     color: const Color(0xFF8B5CF6).withValues(alpha: 0.3),
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.badge_outlined, size: 13, color: Color(0xFF8B5CF6)),
-                    SizedBox(width: 5),
+                    const Icon(Icons.badge_outlined, size: 13, color: Color(0xFF8B5CF6)),
+                    const SizedBox(width: 5),
                     Text(
-                      'PROFIL IDENTITAS SISWA',
-                      style: TextStyle(
+                      tr('PROFIL IDENTITAS SISWA', 'STUDENT IDENTITY PROFILE'),
+                      style: const TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
@@ -555,14 +570,14 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.circle, size: 6, color: Color(0xFF10B981)),
-                    SizedBox(width: 5),
+                    const Icon(Icons.circle, size: 6, color: Color(0xFF10B981)),
+                    const SizedBox(width: 5),
                     Text(
-                      'SISWA AKTIF',
-                      style: TextStyle(
+                      tr('SISWA AKTIF', 'ACTIVE STUDENT'),
+                      style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
                         color: Color(0xFF10B981),
@@ -640,7 +655,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                                 const Icon(Icons.school_outlined, size: 11, color: Color(0xFF8B5CF6)),
                                 const SizedBox(width: 4),
                                 Text(
-                                  'Kelas $className',
+                                  tr('Kelas $className', 'Class $className'),
                                   style: const TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.bold,
@@ -684,13 +699,13 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
 
           // 3. Section: Informasi Profil & Biodata Siswa
           _buildCompactSection(
-            title: 'Informasi Profil Siswa',
+            title: tr('Informasi Profil Siswa', 'Student Profile Information'),
             icon: Icons.person_outline_rounded,
             isDark: isDark,
             children: [
               _buildCompactRow(
                 icon: Icons.badge_outlined,
-                label: 'Nama Lengkap',
+                label: tr('Nama Lengkap', 'Full Name'),
                 isDark: isDark,
                 valueWidget: Text(
                   name,
@@ -703,9 +718,9 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
               ),
               _buildCompactRow(
                 icon: Icons.tag_rounded,
-                label: 'NISN Siswa',
+                label: tr('NISN Siswa', 'Student NISN'),
                 isDark: isDark,
-                onTap: () => _copyToClipboard(nisn, 'NISN Disalin', 'NISN $nisn disimpan ke clipboard.'),
+                onTap: () => _copyToClipboard(nisn, tr('NISN Disalin', 'NISN Copied'), tr('NISN $nisn disimpan ke clipboard.', 'NISN $nisn copied to clipboard.')),
                 valueWidget: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -724,9 +739,9 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
               ),
               _buildCompactRow(
                 icon: Icons.alternate_email_rounded,
-                label: 'Akun / Nama Pengguna',
+                label: tr('Akun / Nama Pengguna', 'Account / Username'),
                 isDark: isDark,
-                onTap: () => _copyToClipboard('@$username', 'Nama Pengguna Disalin', 'Nama pengguna @$username disimpan ke papan klip.'),
+                onTap: () => _copyToClipboard('@$username', tr('Nama Pengguna Disalin', 'Username Copied'), tr('Nama pengguna @$username disimpan ke papan klip.', 'Username @$username copied to clipboard.')),
                 valueWidget: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -745,7 +760,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
               ),
               _buildCompactRow(
                 icon: Icons.school_outlined,
-                label: 'Kelas',
+                label: tr('Kelas', 'Class'),
                 isDark: isDark,
                 valueWidget: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -757,7 +772,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        'Kelas $className',
+                        tr('Kelas $className', 'Class $className'),
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -777,14 +792,14 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.swap_horiz_rounded, size: 12, color: Color(0xFF3B82F6)),
-                              SizedBox(width: 3),
+                              const Icon(Icons.swap_horiz_rounded, size: 12, color: Color(0xFF3B82F6)),
+                              const SizedBox(width: 3),
                               Text(
-                                'Mutasi',
-                                style: TextStyle(
+                                tr('Mutasi', 'Transfer'),
+                                style: const TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.bold,
                                   color: Color(0xFF3B82F6),
@@ -800,16 +815,16 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
               ),
               _buildCompactRow(
                 icon: Icons.email_outlined,
-                label: 'Alamat Email',
+                label: tr('Alamat Email', 'Email Address'),
                 isDark: isDark,
                 onTap: (email.isNotEmpty && email != '-')
-                    ? () => _copyToClipboard(email, 'Email Disalin', email)
+                    ? () => _copyToClipboard(email, tr('Email Disalin', 'Email Copied'), email)
                     : null,
                 valueWidget: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      (email.isNotEmpty && email != '-') ? email : 'Belum Terdaftar',
+                      (email.isNotEmpty && email != '-') ? email : tr('Belum Terdaftar', 'Not Registered'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
@@ -827,7 +842,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
               ),
               _buildCompactRow(
                 icon: Icons.calendar_today_rounded,
-                label: 'Terdaftar Sejak',
+                label: tr('Terdaftar Sejak', 'Registered Since'),
                 showDivider: false,
                 isDark: isDark,
                 valueWidget: Text(
@@ -845,13 +860,13 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
 
           // 4. Section: Perangkat Ujian & Hardware Lock
           _buildCompactSection(
-            title: 'Perangkat Ujian Terikat',
+            title: tr('Perangkat Ujian Terikat', 'Bound Exam Device'),
             icon: Icons.phonelink_lock_rounded,
             isDark: isDark,
             children: [
               _buildCompactRow(
                 icon: Icons.security_rounded,
-                label: 'Status Kunci HP',
+                label: tr('Status Kunci HP', 'Device Lock Status'),
                 isDark: isDark,
                 valueWidget: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -872,7 +887,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        hasBoundDevice ? 'TERIKAT (LOCKED)' : 'BELUM TERIKAT',
+                        hasBoundDevice ? tr('TERIKAT (LOCKED)', 'BOUND (LOCKED)') : tr('BELUM TERIKAT', 'UNBOUND'),
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
@@ -885,7 +900,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
               ),
               _buildCompactRow(
                 icon: Icons.phone_android_rounded,
-                label: 'Model Perangkat HP',
+                label: tr('Model Perangkat HP', 'Device Model'),
                 isDark: isDark,
                 valueWidget: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -897,7 +912,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      hasBoundDevice ? '${deviceName ?? serial}' : 'Belum Terikat',
+                      hasBoundDevice ? '${deviceName ?? serial}' : tr('Belum Terikat', 'Not Bound'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -914,7 +929,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                 label: 'Hardware Serial',
                 isDark: isDark,
                 onTap: (serial != null && serial.isNotEmpty)
-                    ? () => _copyToClipboard(serial, 'Serial Disalin', serial)
+                    ? () => _copyToClipboard(serial, tr('Serial Disalin', 'Serial Copied'), serial)
                     : null,
                 valueWidget: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -946,7 +961,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                 showDivider: hasBoundDevice,
                 isDark: isDark,
                 onTap: (deviceId != null && deviceId.isNotEmpty)
-                    ? () => _copyToClipboard(deviceId, 'Device ID Disalin', deviceId)
+                    ? () => _copyToClipboard(deviceId, tr('Device ID Disalin', 'Device ID Copied'), deviceId)
                     : null,
                 valueWidget: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -986,7 +1001,10 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                         elevation: 0,
                       ),
                       icon: const Icon(Icons.phonelink_erase_rounded, size: 16),
-                      label: const Text('Lepaskan Kunci HP Ini (Reset Binding)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      label: Text(
+                        tr('Lepaskan Kunci HP Ini (Reset Binding)', 'Unbind This Device (Reset Binding)'),
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                      ),
                       onPressed: _confirmResetDevice,
                     ),
                   ),
@@ -1007,7 +1025,10 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Siswa dapat login dari HP mana saja. Saat pertama kali ujian dimulai, perangkat HP akan otomatis terikat ke akun ini.',
+                            tr(
+                              'Siswa dapat login dari HP mana saja. Saat pertama kali ujian dimulai, perangkat HP akan otomatis terikat ke akun ini.',
+                              'Student can sign in from any device. When they start their first exam, the device will automatically bind to this account.',
+                            ),
                             style: TextStyle(
                               fontSize: 11,
                               height: 1.35,
@@ -1025,13 +1046,13 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
 
           // 5. Section: Status Aktivitas & Sesi Ujian Terkini
           _buildCompactSection(
-            title: 'Status Aktivitas & Sesi Ujian',
+            title: tr('Status Aktivitas & Sesi Ujian', 'Activity Status & Exam Session'),
             icon: Icons.access_time_rounded,
             isDark: isDark,
             children: [
               _buildCompactRow(
                 icon: Icons.info_outline_rounded,
-                label: 'Status Sesi Siswa',
+                label: tr('Status Sesi Siswa', 'Student Session Status'),
                 isDark: isDark,
                 valueWidget: Builder(
                   builder: (_) {
@@ -1042,9 +1063,9 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                           color: const Color(0xFF10B981).withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Text(
-                          'SIAP UJIAN (IDLE)',
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF10B981)),
+                        child: Text(
+                          tr('SIAP UJIAN (IDLE)', 'READY (IDLE)'),
+                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF10B981)),
                         ),
                       );
                     }
@@ -1067,12 +1088,12 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                       ),
                       child: Text(
                         isKicked
-                            ? 'DIKELUARKAN'
+                            ? tr('DIKELUARKAN', 'REMOVED')
                             : isLocked
-                                ? 'TERKUNCI'
+                                ? tr('TERKUNCI', 'LOCKED')
                                 : isCompleted
-                                    ? 'UJIAN SELESAI'
-                                    : 'SEDANG MENGERJAKAN',
+                                    ? tr('UJIAN SELESAI', 'COMPLETED')
+                                    : tr('SEDANG MENGERJAKAN', 'IN PROGRESS'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -1092,10 +1113,10 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
               if (activeRecord.isNotEmpty) ...[
                 _buildCompactRow(
                   icon: Icons.assignment_outlined,
-                  label: 'Ujian Terkini',
+                  label: tr('Ujian Terkini', 'Latest Exam'),
                   isDark: isDark,
                   valueWidget: Text(
-                    activeRecord['link']?['title']?.toString() ?? activeRecord['title']?.toString() ?? 'Ujian Aktif',
+                    activeRecord['link']?['title']?.toString() ?? activeRecord['title']?.toString() ?? tr('Ujian Aktif', 'Active Exam'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -1108,7 +1129,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                 if (activeRecord['score'] != null)
                   _buildCompactRow(
                     icon: Icons.grade_rounded,
-                    label: 'Skor / Nilai Akhir',
+                    label: tr('Skor / Nilai Akhir', 'Final Score'),
                     isDark: isDark,
                     valueWidget: Text(
                       '${activeRecord['score']}',
@@ -1118,12 +1139,12 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
               ],
               _buildCompactRow(
                 icon: Icons.manage_accounts_outlined,
-                label: 'Role Pengguna',
+                label: tr('Role Pengguna', 'User Role'),
                 showDivider: false,
                 isDark: isDark,
-                valueWidget: const Text(
-                  'Siswa',
-                  style: TextStyle(
+                valueWidget: Text(
+                  tr('Siswa', 'Student'),
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF8B5CF6),
@@ -1147,7 +1168,10 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                   elevation: 0,
                 ),
                 icon: const Icon(Icons.tune_rounded, size: 18),
-                label: const Text('Kelola Sesi Ujian Siswa Ini', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                label: Text(
+                  tr('Kelola Sesi Ujian Siswa Ini', 'Manage This Student\'s Exam Session'),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
                 onPressed: () {
                   final isExamEnded = (activeRecord['link']?['status'] == 'inactive') || (activeRecord['is_exam_ended'] == true);
                   StudentActionSheet.show(
@@ -1173,7 +1197,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                   icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-                  label: const Text('Mutasi / Pindah Kelas', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  label: Text(tr('Mutasi / Pindah Kelas', 'Transfer Class'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                   onPressed: () => _showMutasiKelasDialog(context, isDark),
                 ),
               ),
@@ -1190,7 +1214,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     icon: const Icon(Icons.edit_outlined, size: 16),
-                    label: const Text('Edit Siswa', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                    label: Text(tr('Edit Siswa', 'Edit Student'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                     onPressed: () async {
                       final res = await UserFormDialog.show(
                         context: context,
@@ -1219,14 +1243,17 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                    label: const Text('Hapus Akun', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                    label: Text(tr('Hapus Akun', 'Delete Account'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                     onPressed: () async {
                       final deleted = await ConfirmDeleteDialog.show(
                         context: context,
-                        title: 'Hapus Akun Siswa?',
-                        itemType: 'Nama Siswa',
-                        itemName: _currentStudent['name']?.toString() ?? 'Siswa',
-                        message: 'Data akun siswa ini beserta riwayat sesi ujiannya akan dihapus permanen.',
+                        title: tr('Hapus Akun Siswa?', 'Delete Student Account?'),
+                        itemType: tr('Nama Siswa', 'Student Name'),
+                        itemName: _currentStudent['name']?.toString() ?? tr('Siswa', 'Student'),
+                        message: tr(
+                          'Data akun siswa ini beserta riwayat sesi ujiannya akan dihapus permanen.',
+                          'This student account and its exam session history will be permanently deleted.',
+                        ),
                         onConfirm: () => widget.controller.deleteStudent(_currentStudent['id']),
                       );
                       if (!context.mounted) return;

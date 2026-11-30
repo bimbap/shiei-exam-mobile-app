@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/lockdown/alarm_player_service.dart';
 import '../theme/app_theme.dart';
 
@@ -97,7 +98,7 @@ class AppExitDialog extends StatelessWidget {
 
           // Title
           Text(
-            'Keluar dari Aplikasi?',
+            tr('Keluar dari Aplikasi?', 'Exit Application?'),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 17,
@@ -110,7 +111,10 @@ class AppExitDialog extends StatelessWidget {
 
           // Description
           Text(
-            'Apakah Anda yakin ingin menutup dan keluar dari aplikasi Shiei Exam?',
+            tr(
+              'Apakah Anda yakin ingin menutup dan keluar dari aplikasi Shiei Exam?',
+              'Are you sure you want to close and exit Shiei Exam?',
+            ),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12.5,
@@ -140,7 +144,10 @@ class AppExitDialog extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Sesi masuk akun Anda tetap tersimpan dengan aman.',
+                    tr(
+                      'Sesi masuk akun Anda tetap tersimpan dengan aman.',
+                      'Your login session remains safely saved.',
+                    ),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
@@ -169,9 +176,9 @@ class AppExitDialog extends StatelessWidget {
                   ),
                 ),
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text(
-                  'Batal',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                child: Text(
+                  tr('Batal', 'Cancel'),
+                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                 ),
               ),
             ),
@@ -188,9 +195,9 @@ class AppExitDialog extends StatelessWidget {
                   ),
                 ),
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text(
-                  'Keluar',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                child: Text(
+                  tr('Keluar', 'Exit'),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
               ),
             ),

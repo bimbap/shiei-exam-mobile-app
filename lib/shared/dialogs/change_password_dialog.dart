@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/endpoints.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../shared/widgets/app_notification.dart';
 
@@ -15,7 +16,7 @@ class ChangePasswordDialog extends StatefulWidget {
     return showGeneralDialog<bool>(
       context: context,
       barrierDismissible: false,
-      barrierLabel: 'Ubah Kata Sandi',
+      barrierLabel: tr('Ubah Kata Sandi', 'Change Password'),
       barrierColor: Colors.black.withValues(alpha: 0.6),
       transitionDuration: const Duration(milliseconds: 280),
       pageBuilder: (ctx, anim1, anim2) => const ChangePasswordDialog(),
@@ -163,19 +164,19 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
     final confirmPw = _confirmPasswordController.text.trim();
 
     if (currentPw.isEmpty) {
-      setState(() => _errorMessage = 'Kata sandi saat ini wajib diisi.');
+      setState(() => _errorMessage = tr('Kata sandi saat ini wajib diisi.', 'Current password is required.'));
       return;
     }
     if (_isCurrentPassValid == false) {
-      setState(() => _errorMessage = 'Kata sandi saat ini tidak cocok dengan akun Anda.');
+      setState(() => _errorMessage = tr('Kata sandi saat ini tidak cocok dengan akun Anda.', 'Current password does not match your account.'));
       return;
     }
     if (newPw.length < 6) {
-      setState(() => _errorMessage = 'Kata sandi baru minimal 6 karakter.');
+      setState(() => _errorMessage = tr('Kata sandi baru minimal 6 karakter.', 'New password must be at least 6 characters.'));
       return;
     }
     if (newPw != confirmPw) {
-      setState(() => _errorMessage = 'Konfirmasi kata sandi baru tidak cocok.');
+      setState(() => _errorMessage = tr('Konfirmasi kata sandi baru tidak cocok.', 'New password confirmation does not match.'));
       return;
     }
 
@@ -199,18 +200,29 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
         Navigator.of(context).pop(true);
         AppNotification.showSuccess(
           context,
-          'Kata Sandi Berhasil Diperbarui',
-          subtitle: res.data['message']?.toString() ?? 'Gunakan kata sandi baru Anda untuk sesi masuk berikutnya.',
+          tr('Kata Sandi Berhasil Diperbarui', 'Password Updated Successfully'),
+          subtitle: res.data['message']?.toString() ??
+              tr(
+                'Gunakan kata sandi baru Anda untuk sesi masuk berikutnya.',
+                'Use your new password for your next login session.',
+              ),
         );
       } else {
         setState(() {
-          _errorMessage = res.data?['message']?.toString() ?? 'Gagal memperbarui kata sandi. Silakan coba lagi.';
+          _errorMessage = res.data?['message']?.toString() ??
+              tr(
+                'Gagal memperbarui kata sandi. Silakan coba lagi.',
+                'Failed to update password. Please try again.',
+              );
           _isLoading = false;
         });
       }
     } on DioException catch (dioErr) {
       if (!mounted) return;
-      String errorText = 'Gagal menghubungi server. Periksa koneksi internet Anda.';
+      String errorText = tr(
+        'Gagal menghubungi server. Periksa koneksi internet Anda.',
+        'Failed to reach server. Please check your internet connection.',
+      );
       if (dioErr.response?.data != null && dioErr.response!.data is Map) {
         final data = dioErr.response!.data as Map;
         if (data['message'] != null) {
@@ -231,7 +243,10 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = 'Terjadi kesalahan sistem: ${e.toString()}';
+        _errorMessage = tr(
+          'Terjadi kesalahan sistem: ${e.toString()}',
+          'System error occurred: ${e.toString()}',
+        );
         _isLoading = false;
       });
     }
@@ -294,7 +309,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Ubah Kata Sandi',
+                            tr('Ubah Kata Sandi', 'Change Password'),
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
@@ -304,7 +319,10 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            'Perbarui kata sandi akun untuk keamanan',
+                            tr(
+                              'Perbarui kata sandi akun untuk keamanan',
+                              'Update your account password for security',
+                            ),
                             style: TextStyle(
                               fontSize: 11.5,
                               color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -353,8 +371,8 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                 // 1. Current Password (Live Server Verified)
                 _buildPasswordField(
                   controller: _currentPasswordController,
-                  label: 'Kata Sandi Saat Ini',
-                  hint: 'Masukkan kata sandi lama Anda',
+                  label: tr('Kata Sandi Saat Ini', 'Current Password'),
+                  hint: tr('Masukkan kata sandi lama Anda', 'Enter your current password'),
                   obscureText: _obscureCurrent,
                   onToggleObscure: () => setState(() => _obscureCurrent = !_obscureCurrent),
                   isDark: isDark,
@@ -370,9 +388,9 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                 // 2. New Password (Wajib * Min 6 Karakter)
                 _buildPasswordField(
                   controller: _newPasswordController,
-                  label: 'Kata Sandi Baru',
-                  hintNote: '(Min. 6 Karakter)',
-                  hint: 'Minimal 6 karakter kombinasi',
+                  label: tr('Kata Sandi Baru', 'New Password'),
+                  hintNote: tr('(Min. 6 Karakter)', '(Min. 6 Characters)'),
+                  hint: tr('Minimal 6 karakter kombinasi', 'At least 6 characters'),
                   obscureText: _obscureNew,
                   onToggleObscure: () => setState(() => _obscureNew = !_obscureNew),
                   isDark: isDark,
@@ -383,8 +401,8 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                       ? _buildStatusFeedback(
                           isValid: newText.length >= 6,
                           text: newText.length >= 6
-                              ? 'Minimal 6 karakter terpenuhi'
-                              : 'Minimal 6 karakter (${newText.length}/6)',
+                              ? tr('Minimal 6 karakter terpenuhi', 'Minimum 6 characters met')
+                              : tr('Minimal 6 karakter (${newText.length}/6)', 'Minimum 6 characters (${newText.length}/6)'),
                           isDark: isDark,
                         )
                       : null,
@@ -396,8 +414,8 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                 // 3. Confirm New Password (Wajib *)
                 _buildPasswordField(
                   controller: _confirmPasswordController,
-                  label: 'Konfirmasi Kata Sandi Baru',
-                  hint: 'Ulangi kata sandi baru',
+                  label: tr('Konfirmasi Kata Sandi Baru', 'Confirm New Password'),
+                  hint: tr('Ulangi kata sandi baru', 'Re-enter new password'),
                   obscureText: _obscureConfirm,
                   onToggleObscure: () => setState(() => _obscureConfirm = !_obscureConfirm),
                   isDark: isDark,
@@ -408,8 +426,8 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                       ? _buildStatusFeedback(
                           isValid: _isConfirmMatched,
                           text: _isConfirmMatched
-                              ? 'Konfirmasi kata sandi cocok'
-                              : 'Konfirmasi kata sandi belum cocok',
+                              ? tr('Konfirmasi kata sandi cocok', 'Password confirmation matches')
+                              : tr('Konfirmasi kata sandi belum cocok', 'Password confirmation does not match'),
                           isDark: isDark,
                         )
                       : null,
@@ -435,7 +453,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-                        child: const Text('Batal', style: TextStyle(fontWeight: FontWeight.w600)),
+                        child: Text(tr('Batal', 'Cancel'), style: const TextStyle(fontWeight: FontWeight.w600)),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -473,9 +491,9 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                                       padding: EdgeInsets.only(right: 6),
                                       child: Icon(Icons.check_circle_rounded, size: 16),
                                     ),
-                                  const Text(
-                                    'Simpan Perubahan',
-                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                  Text(
+                                    tr('Simpan Perubahan', 'Save Changes'),
+                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                                   ),
                                 ],
                               ),
@@ -511,7 +529,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
             ),
             const SizedBox(width: 6),
             Text(
-              'Memverifikasi kata sandi akun...',
+              tr('Memverifikasi kata sandi akun...', 'Verifying account password...'),
               style: TextStyle(
                 fontSize: 11,
                 color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -526,7 +544,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
     if (_isCurrentPassValid == true) {
       return _buildStatusFeedback(
         isValid: true,
-        text: 'Kata sandi saat ini cocok',
+        text: tr('Kata sandi saat ini cocok', 'Current password matches'),
         isDark: isDark,
       );
     }
@@ -534,7 +552,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
     if (_isCurrentPassValid == false && _currentPasswordController.text.trim().isNotEmpty) {
       return _buildStatusFeedback(
         isValid: false,
-        text: 'Kata sandi saat ini tidak cocok dengan akun Anda',
+        text: tr('Kata sandi saat ini tidak cocok dengan akun Anda', 'Current password does not match your account'),
         isDark: isDark,
       );
     }

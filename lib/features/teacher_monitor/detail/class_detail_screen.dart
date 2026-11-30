@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/app_notification.dart';
 import '../dialogs/class_form_dialog.dart';
@@ -89,10 +90,10 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
   void _confirmResetDevice(BuildContext context, Map<String, dynamic> student) {
     final isDark = AppTheme.isDark(context);
     final studentId = student['id'];
-    final studentName = student['name'] ?? 'Siswa';
+    final studentName = student['name'] ?? tr('Siswa', 'Student');
     final deviceModel = student['device_name'] ??
         student['serial_number'] ??
-        'Perangkat Terdaftar';
+        tr('Perangkat Terdaftar', 'Registered Device');
 
     showDialog(
       context: context,
@@ -104,14 +105,19 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
             color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
           ),
         ),
-        title: const Text(
-          'Reset Kunci HP Siswa?',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        title: Text(
+          tr('Reset Kunci HP Siswa?', 'Reset Student Device Lock?'),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         content: Text(
-          'Lepaskan kunci perangkat untuk "$studentName"?\n\n'
-          'Perangkat terikat: $deviceModel\n\n'
-          'Setelah di-reset, siswa dapat langsung login dengan perangkat HP baru.',
+          tr(
+            'Lepaskan kunci perangkat untuk "$studentName"?\n\n'
+            'Perangkat terikat: $deviceModel\n\n'
+            'Setelah di-reset, siswa dapat langsung login dengan perangkat HP baru.',
+            'Unbind device lock for "$studentName"?\n\n'
+            'Bound device: $deviceModel\n\n'
+            'After resetting, the student can sign in with a new device.',
+          ),
           style: TextStyle(
             fontSize: 12.5,
             color: isDark ? AppTheme.textSecondary : const Color(0xFF475569),
@@ -122,7 +128,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'Batal',
+              tr('Batal', 'Cancel'),
               style: TextStyle(
                 color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
               ),
@@ -146,20 +152,20 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                     setState(() {});
                     AppNotification.showSuccess(
                       context,
-                      'Kunci HP Direset',
-                      subtitle: '$studentName dapat login di HP cadangan.',
+                      tr('Kunci HP Direset', 'Device Lock Reset'),
+                      subtitle: tr('$studentName dapat login di HP cadangan.', '$studentName can now sign in on a backup device.'),
                     );
                   } else {
                     AppNotification.showError(
                       context,
-                      'Gagal Mereset Perangkat',
-                      subtitle: 'Tidak dapat melepaskan kunci perangkat dari server.',
+                      tr('Gagal Mereset Perangkat', 'Failed to Reset Device'),
+                      subtitle: tr('Tidak dapat melepaskan kunci perangkat dari server.', 'Unable to unbind the device from the server.'),
                     );
                   }
                 }
               }
             },
-            child: const Text('Reset Kunci HP'),
+            child: Text(tr('Reset Kunci HP', 'Reset Device Lock')),
           ),
         ],
       ),
@@ -168,8 +174,8 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
 
   void _confirmDetachTeacher(BuildContext context, Map<String, dynamic> teacher) {
     final isDark = AppTheme.isDark(context);
-    final teacherName = teacher['name'] ?? 'Guru';
-    final className = _currentClassData['name'] ?? 'Kelas';
+    final teacherName = teacher['name'] ?? tr('Guru', 'Teacher');
+    final className = _currentClassData['name'] ?? tr('Kelas', 'Class');
     final classId = _currentClassData['id'] as int;
 
     showDialog(
@@ -182,13 +188,17 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
             color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
           ),
         ),
-        title: const Text(
-          'Lepaskan Wali Kelas?',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        title: Text(
+          tr('Lepaskan Wali Kelas?', 'Unassign Homeroom Teacher?'),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         content: Text(
-          'Lepaskan "$teacherName" dari status Wali Kelas di "$className"?\n\n'
-          'Guru ini tidak akan lagi terhubung sebagai wali kelas pada kelas ini.',
+          tr(
+            'Lepaskan "$teacherName" dari status Wali Kelas di "$className"?\n\n'
+            'Guru ini tidak akan lagi terhubung sebagai wali kelas pada kelas ini.',
+            'Remove "$teacherName" as Homeroom Teacher of "$className"?\n\n'
+            'This teacher will no longer be linked as homeroom advisor for this class.',
+          ),
           style: TextStyle(
             fontSize: 12.5,
             color: isDark ? AppTheme.textSecondary : const Color(0xFF475569),
@@ -199,7 +209,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'Batal',
+              tr('Batal', 'Cancel'),
               style: TextStyle(
                 color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
               ),
@@ -224,19 +234,19 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                   });
                   AppNotification.showSuccess(
                     context,
-                    'Wali Kelas Dilepaskan',
-                    subtitle: '$teacherName berhasil dilepaskan dari $className.',
+                    tr('Wali Kelas Dilepaskan', 'Homeroom Teacher Unassigned'),
+                    subtitle: tr('$teacherName berhasil dilepaskan dari $className.', '$teacherName has been unassigned from $className.'),
                   );
                 } else {
                   AppNotification.showError(
                     context,
-                    'Gagal Melepas Hubungan',
+                    tr('Gagal Melepas Hubungan', 'Failed to Unassign'),
                     subtitle: err,
                   );
                 }
               }
             },
-            child: const Text('Lepas Hubungan'),
+            child: Text(tr('Lepas Hubungan', 'Unassign')),
           ),
         ],
       ),
@@ -247,15 +257,18 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
     if (!widget.controller.isAdmin) {
       AppNotification.showError(
         context,
-        'Akses Dibatasi',
-        subtitle: 'Hanya administrator sekolah yang dapat mengelola wali kelas.',
+        tr('Akses Dibatasi', 'Access Restricted'),
+        subtitle: tr(
+          'Hanya administrator sekolah yang dapat mengelola wali kelas.',
+          'Only school administrators can manage homeroom teachers.',
+        ),
       );
       return;
     }
 
     final isDark = AppTheme.isDark(context);
     final classId = _currentClassData['id'] as int;
-    final className = _currentClassData['name'] ?? 'Kelas';
+    final className = _currentClassData['name'] ?? tr('Kelas', 'Class');
     String query = '';
 
     final searchController = TextEditingController();
@@ -328,7 +341,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Hubungkan Wali Kelas',
+                                  tr('Hubungkan Wali Kelas', 'Assign Homeroom Teacher'),
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
@@ -337,7 +350,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Pilih guru pembimbing untuk kelas $className',
+                                  tr('Pilih guru pembimbing untuk kelas $className', 'Select homeroom advisor for class $className'),
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -356,7 +369,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                               ),
                             ),
                             child: Text(
-                              '${teachers.length} Guru',
+                              tr('${teachers.length} Guru', '${teachers.length} Teachers'),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -383,7 +396,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                           color: isDark ? Colors.white : const Color(0xFF0F172A),
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Cari nama guru atau NIP...',
+                          hintText: tr('Cari nama guru atau NIP...', 'Search teacher name or NIP...'),
                           hintStyle: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w500,
@@ -455,13 +468,13 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                                 });
                                 AppNotification.showSuccess(
                                   context,
-                                  'Wali Kelas Dikosongkan',
-                                  subtitle: 'Kelas $className kini tidak memiliki wali kelas binaan.',
+                                  tr('Wali Kelas Dikosongkan', 'Homeroom Teacher Cleared'),
+                                  subtitle: tr('Kelas $className kini tidak memiliki wali kelas binaan.', 'Class $className now has no assigned homeroom teacher.'),
                                 );
                               } else {
                                 AppNotification.showError(
                                   context,
-                                  'Gagal Mengosongkan Wali Kelas',
+                                  tr('Gagal Mengosongkan Wali Kelas', 'Failed to Clear Homeroom Teacher'),
                                   subtitle: err,
                                 );
                               }
@@ -513,7 +526,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Tidak Ada / Kosongkan Wali Kelas',
+                                        tr('Tidak Ada / Kosongkan Wali Kelas', 'None / Clear Homeroom Teacher'),
                                         style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: currentTeacherId == null
@@ -524,7 +537,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        'Kelas ini tidak memiliki wali kelas binaan',
+                                        tr('Kelas ini tidak memiliki wali kelas binaan', 'This class has no assigned homeroom teacher'),
                                         style: TextStyle(
                                           fontSize: 11,
                                           color: isDark
@@ -586,7 +599,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                                     ),
                                     const SizedBox(height: 10),
                                     Text(
-                                      'Guru Tidak Ditemukan',
+                                      tr('Guru Tidak Ditemukan', 'Teacher Not Found'),
                                       style: TextStyle(
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.bold,
@@ -596,8 +609,8 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                                     const SizedBox(height: 4),
                                     Text(
                                       query.isEmpty
-                                          ? 'Belum ada guru terdaftar di sekolah ini.'
-                                          : 'Tidak ada guru yang cocok dengan "$query".',
+                                          ? tr('Belum ada guru terdaftar di sekolah ini.', 'No teachers registered at this school yet.')
+                                          : tr('Tidak ada guru yang cocok dengan "$query".', 'No teacher matches "$query".'),
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontSize: 11.5,
@@ -617,7 +630,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                               itemBuilder: (ctx, i) {
                                 final teacher = filtered[i];
                                 final id = teacher['id'] as int?;
-                                final name = teacher['name']?.toString() ?? 'Guru';
+                                final name = teacher['name']?.toString() ?? tr('Guru', 'Teacher');
                                 final nip = teacher['nip']?.toString();
                                 final isCurrent = currentTeacherId == id;
 
@@ -652,14 +665,16 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                                             });
                                             AppNotification.showSuccess(
                                               context,
-                                              'Wali Kelas Terhubung',
-                                              subtitle:
-                                                  '$name berhasil ditugaskan sebagai wali kelas $className.',
+                                              tr('Wali Kelas Terhubung', 'Homeroom Teacher Assigned'),
+                                              subtitle: tr(
+                                                '$name berhasil ditugaskan sebagai wali kelas $className.',
+                                                '$name has been assigned as homeroom teacher for $className.',
+                                              ),
                                             );
                                           } else {
                                             AppNotification.showError(
                                               context,
-                                              'Gagal Menghubungkan Guru',
+                                              tr('Gagal Menghubungkan Guru', 'Failed to Assign Teacher'),
                                               subtitle: err,
                                             );
                                           }
@@ -780,8 +795,8 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                                                           Flexible(
                                                             child: Text(
                                                               isAssignedHere
-                                                                  ? 'Wali kelas saat ini'
-                                                                  : 'Wali kelas $assignedClassName (Akan dipindahkan)',
+                                                                  ? tr('Wali kelas saat ini', 'Current homeroom teacher')
+                                                                  : tr('Wali kelas $assignedClassName (Akan dipindahkan)', 'Homeroom of $assignedClassName (Will be reassigned)'),
                                                               style: TextStyle(
                                                                 fontSize: 10,
                                                                 fontWeight: FontWeight.w700,
@@ -837,7 +852,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
   @override
   Widget build(BuildContext context) {
     final isDark = AppTheme.isDark(context);
-    final className = _currentClassData['name']?.toString() ?? 'Kelas';
+    final className = _currentClassData['name']?.toString() ?? tr('Kelas', 'Class');
     final teacher = _classTeacher;
 
     return PopScope(
@@ -867,7 +882,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Muat Ulang Data',
+            tooltip: tr('Muat Ulang Data', 'Refresh Data'),
             onPressed: () {
               widget.controller.loadStudents();
               widget.controller.loadTeachers();
@@ -876,7 +891,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
           if (widget.controller.isAdmin) ...[
             IconButton(
               icon: const Icon(Icons.edit_outlined),
-              tooltip: 'Edit Kelas',
+              tooltip: tr('Edit Kelas', 'Edit Class'),
               onPressed: () async {
                 final res = await ClassFormDialog.show(
                   context: context,
@@ -896,7 +911,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
             ),
             IconButton(
               icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444)),
-              tooltip: 'Hapus Kelas',
+              tooltip: tr('Hapus Kelas', 'Delete Class'),
               onPressed: () async {
                 final classId = _currentClassData['id'];
                 final rawCount = _currentClassData['student_count'] ??
@@ -913,20 +928,33 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                     ? (int.tryParse(rawCount.toString()) ?? classStudents.length)
                     : classStudents.length;
                 final hasStudents = totalStudents > 0;
-                final name = _currentClassData['name']?.toString() ?? 'Kelas';
+                final name = _currentClassData['name']?.toString() ?? tr('Kelas', 'Class');
 
                 final deleted = await ConfirmDeleteDialog.show(
                   context: context,
-                  title: hasStudents ? 'Hapus Kelas & Seluruh Siswa?' : 'Hapus Kelas?',
-                  itemType: 'Nama Kelas',
+                  title: hasStudents
+                      ? tr('Hapus Kelas & Seluruh Siswa?', 'Delete Class & All Students?')
+                      : tr('Hapus Kelas?', 'Delete Class?'),
+                  itemType: tr('Nama Kelas', 'Class Name'),
                   itemName: name,
                   message: hasStudents
-                      ? 'Kelas "$name" saat ini memiliki $totalStudents siswa aktif terdaftar.'
-                      : 'Apakah Anda yakin ingin menghapus kelas "$name"? Tidak ada siswa yang terdaftar di kelas ini.',
+                      ? tr(
+                          'Kelas "$name" saat ini memiliki $totalStudents siswa aktif terdaftar.',
+                          'Class "$name" currently has $totalStudents active students enrolled.',
+                        )
+                      : tr(
+                          'Apakah Anda yakin ingin menghapus kelas "$name"? Tidak ada siswa yang terdaftar di kelas ini.',
+                          'Are you sure you want to delete class "$name"? There are no students enrolled in this class.',
+                        ),
                   warningNote: hasStudents
-                      ? 'PERHATIAN PENTING: Menghapus kelas ini akan secara otomatis MENGHAPUS SEMUA $totalStudents SISWA di dalamnya beserta seluruh akun login, ikatan perangkat HP, dan riwayat ujian mereka. Tindakan ini bersifat permanen!'
+                      ? tr(
+                          'PERHATIAN PENTING: Menghapus kelas ini akan secara otomatis MENGHAPUS SEMUA $totalStudents SISWA di dalamnya beserta seluruh akun login, ikatan perangkat HP, dan riwayat ujian mereka. Tindakan ini bersifat permanen!',
+                          'IMPORTANT WARNING: Deleting this class will automatically DELETE ALL $totalStudents STUDENTS inside it along with their login accounts, device bindings, and exam history. This action is permanent!',
+                        )
                       : null,
-                  confirmLabel: hasStudents ? 'Hapus Kelas & $totalStudents Siswa' : 'Hapus Kelas',
+                  confirmLabel: hasStudents
+                      ? tr('Hapus Kelas & $totalStudents Siswa', 'Delete Class & $totalStudents Students')
+                      : tr('Hapus Kelas', 'Delete Class'),
                   onConfirm: () => widget.controller.deleteClass(classId),
                 );
                 if (deleted == true && context.mounted) {
@@ -946,9 +974,9 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
               elevation: 4,
               onPressed: () => _openAssignTeacherSheet(context),
               icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-              label: const Text(
-                'Hubungkan Guru',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+              label: Text(
+                tr('Hubungkan Guru', 'Assign Teacher'),
+                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
               ),
             )
           : null,
@@ -1072,7 +1100,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                           const Icon(Icons.people_alt_outlined, size: 11.5, color: Color(0xFF6366F1)),
                           const SizedBox(width: 4),
                           Text(
-                            '$studentCount Siswa',
+                            tr('$studentCount Siswa', '$studentCount Students'),
                             style: const TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w600,
@@ -1106,7 +1134,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            '$totalBound HP Terikat',
+                            tr('$totalBound HP Terikat', '$totalBound Bound Devices'),
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w600,
@@ -1146,7 +1174,9 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                             const SizedBox(width: 4),
                             Flexible(
                               child: Text(
-                                hasTeacher ? 'Wali: $teacherName' : 'Belum Ada Wali Kelas',
+                                hasTeacher
+                                    ? tr('Wali: $teacherName', 'Homeroom: $teacherName')
+                                    : tr('Belum Ada Wali Kelas', 'No Homeroom Teacher'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -1205,7 +1235,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
               children: [
                 const Icon(Icons.people_alt_outlined, size: 15),
                 const SizedBox(width: 6),
-                Text('Daftar Siswa ($studentCount)'),
+                Text(tr('Daftar Siswa ($studentCount)', 'Students ($studentCount)')),
               ],
             ),
           ),
@@ -1215,7 +1245,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
               children: [
                 const Icon(Icons.supervisor_account_rounded, size: 15),
                 const SizedBox(width: 6),
-                Text(teacher != null ? 'Wali Kelas (1)' : 'Wali Kelas'),
+                Text(teacher != null ? tr('Wali Kelas (1)', 'Homeroom (1)') : tr('Wali Kelas', 'Homeroom')),
                 if (teacher == null) ...[
                   const SizedBox(width: 5),
                   Container(
@@ -1253,7 +1283,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
             onChanged: (val) => setState(() => _searchQuery = val.trim()),
             style: TextStyle(fontSize: 13, color: isDark ? Colors.white : const Color(0xFF0F172A)),
             decoration: InputDecoration(
-              hintText: 'Cari siswa di kelas $className...',
+              hintText: tr('Cari siswa di kelas $className...', 'Search students in class $className...'),
               hintStyle: TextStyle(
                 fontSize: 12,
                 color: isDark ? AppTheme.textSecondary : const Color(0xFF94A3B8),
@@ -1283,7 +1313,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
           child: students.isEmpty
               ? Center(
                   child: Text(
-                    'Tidak ada siswa ditemukan di kelas ini.',
+                    tr('Tidak ada siswa ditemukan di kelas ini.', 'No students found in this class.'),
                     style: TextStyle(
                       fontSize: 12.5,
                       color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1296,7 +1326,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                   itemCount: students.length,
                   itemBuilder: (ctx, index) {
                     final student = students[index];
-                    final name = student['name']?.toString() ?? 'Siswa';
+                    final name = student['name']?.toString() ?? tr('Siswa', 'Student');
                     final rawNisn = student['nisn']?.toString().trim();
                     final rawUsername = student['username']?.toString().trim();
                     final nisn = (rawNisn != null && rawNisn.isNotEmpty && rawNisn != '-')
@@ -1395,7 +1425,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                                         child: Text(
                                           hasBoundDevice
                                               ? '${deviceName ?? serial}'
-                                              : 'Belum terikat ke perangkat',
+                                              : tr('Belum terikat ke perangkat', 'Not bound to a device'),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
@@ -1426,7 +1456,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                                 color: Color(0xFF8B5CF6),
                                 size: 18,
                               ),
-                              tooltip: 'Reset Binding HP',
+                              tooltip: tr('Reset Binding HP', 'Reset Device Binding'),
                               onPressed: () => _confirmResetDevice(context, student),
                             ),
                         ],
@@ -1464,7 +1494,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
               ),
               const SizedBox(height: 16),
               Text(
-                'Belum Ada Wali Kelas Terhubung',
+                tr('Belum Ada Wali Kelas Terhubung', 'No Homeroom Teacher Assigned'),
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
@@ -1474,7 +1504,10 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
               ),
               const SizedBox(height: 6),
               Text(
-                'Kelas ini belum memiliki guru wali kelas pembimbing. Hubungkan guru agar dapat memantau data dan rekapitulasi ujian siswa kelas ini.',
+                tr(
+                  'Kelas ini belum memiliki guru wali kelas pembimbing. Hubungkan guru agar dapat memantau data dan rekapitulasi ujian siswa kelas ini.',
+                  'This class does not have a homeroom teacher assigned yet. Assign a teacher to manage student data and exam recaps for this class.',
+                ),
                 style: TextStyle(
                   fontSize: 12,
                   color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1488,7 +1521,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
       );
     }
 
-    final name = teacher['name']?.toString() ?? 'Guru';
+    final name = teacher['name']?.toString() ?? tr('Guru', 'Teacher');
     final nip = teacher['nip']?.toString();
     final email = teacher['email']?.toString();
     final assignedClassName = _currentClassData['name']?.toString() ?? '';
@@ -1578,8 +1611,8 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                       const SizedBox(width: 5),
                       Text(
                         assignedClassName.isNotEmpty
-                            ? 'Pembina Kelas $assignedClassName'
-                            : 'Wali Kelas Resmi',
+                            ? tr('Pembina Kelas $assignedClassName', 'Advisor of Class $assignedClassName')
+                            : tr('Wali Kelas Resmi', 'Assigned Homeroom Teacher'),
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -1597,21 +1630,21 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                 _buildInfoRow(
                   isDark: isDark,
                   icon: Icons.badge_outlined,
-                  label: 'NIP / Identitas',
+                  label: tr('NIP / Identitas', 'NIP / Employee ID'),
                   value: (nip != null && nip.isNotEmpty) ? nip : '-',
                 ),
                 const SizedBox(height: 12),
                 _buildInfoRow(
                   isDark: isDark,
                   icon: Icons.alternate_email_rounded,
-                  label: 'Email / Akun',
+                  label: tr('Email / Akun', 'Email / Account'),
                   value: (email != null && email.isNotEmpty) ? email : '-',
                 ),
                 const SizedBox(height: 12),
                 _buildInfoRow(
                   isDark: isDark,
                   icon: Icons.school_outlined,
-                  label: 'Kelas Binaan',
+                  label: tr('Kelas Binaan', 'Assigned Class'),
                   value: _currentClassData['name']?.toString() ?? '-',
                 ),
 
@@ -1635,9 +1668,9 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                           ),
                           onPressed: () => _openAssignTeacherSheet(context),
                           icon: const Icon(Icons.sync_alt_rounded, size: 16),
-                          label: const Text(
-                            'Ganti Guru',
-                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                          label: Text(
+                            tr('Ganti Guru', 'Change Teacher'),
+                            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
                           ),
                         ),
                       ),
@@ -1656,9 +1689,9 @@ class _ClassDetailScreenState extends State<ClassDetailScreen>
                           ),
                           onPressed: () => _confirmDetachTeacher(context, teacher),
                           icon: const Icon(Icons.link_off_rounded, size: 16),
-                          label: const Text(
-                            'Lepas Hubungan',
-                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                          label: Text(
+                            tr('Lepas Hubungan', 'Unassign'),
+                            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
                           ),
                         ),
                       ),

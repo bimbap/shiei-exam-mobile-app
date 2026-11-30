@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../../config/app_config.dart';
 import '../../../config/routes.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/dialogs/change_password_dialog.dart';
 import '../../../shared/theme/app_theme.dart';
+import '../../../shared/widgets/language_selector_sheet.dart';
 import '../../../shared/widgets/shiei_skeleton.dart';
 import '../../tour/proctor_tour_dialog.dart';
 import '../teacher_portal_controller.dart';
@@ -32,12 +34,15 @@ class ProctorProfileTab extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           side: BorderSide(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
         ),
-        title: const Text(
-          'Keluar dari Portal?',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        title: Text(
+          tr('Keluar dari Portal?', 'Sign Out of Portal?'),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         content: Text(
-          'Apakah Anda yakin ingin keluar dari sesi pengawas ujian sekolah?',
+          tr(
+            'Apakah Anda yakin ingin keluar dari sesi pengawas ujian sekolah?',
+            'Are you sure you want to sign out of your school proctor session?',
+          ),
           style: TextStyle(
             fontSize: 12.5,
             color: isDark ? AppTheme.textSecondary : const Color(0xFF475569),
@@ -47,7 +52,7 @@ class ProctorProfileTab extends StatelessWidget {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'Batal',
+              tr('Batal', 'Cancel'),
               style: TextStyle(color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B)),
             ),
           ),
@@ -65,7 +70,7 @@ class ProctorProfileTab extends StatelessWidget {
                 Navigator.of(context).pushReplacementNamed(AppRoutes.login);
               }
             },
-            child: const Text('Keluar Akun'),
+            child: Text(tr('Keluar Akun', 'Sign Out')),
           ),
         ],
       ),
@@ -77,10 +82,12 @@ class ProctorProfileTab extends StatelessWidget {
     final isDark = AppTheme.isDark(context);
     final user = controller.currentUser ?? {};
     final school = controller.school ?? {};
-    final userName = user['name']?.toString() ?? 'Pengawas Ujian';
+    final userName = user['name']?.toString() ?? tr('Pengawas Ujian', 'Exam Proctor');
     final userIdentifier = user['nip']?.toString() ?? user['username']?.toString() ?? user['email']?.toString() ?? '-';
-    final schoolName = school['name']?.toString() ?? user['school']?['name']?.toString() ?? 'Sekolah Terdaftar';
-    final roleName = controller.isAdmin ? 'Administrator Ujian Sekolah' : 'Pengawas Ujian Resmi';
+    final schoolName = school['name']?.toString() ?? user['school']?['name']?.toString() ?? tr('Sekolah Terdaftar', 'Registered School');
+    final roleName = controller.isAdmin
+        ? tr('Administrator Ujian Sekolah', 'School Exam Administrator')
+        : tr('Pengawas Ujian Resmi', 'Official Exam Proctor');
 
     if (controller.isLoading || controller.isProfileLoading) {
       return RefreshIndicator(
@@ -152,7 +159,7 @@ class ProctorProfileTab extends StatelessWidget {
                     const Icon(Icons.verified_user_rounded, color: Color(0xFFEA580C), size: 16),
                     const SizedBox(width: 6),
                     Text(
-                      'KARTU TANDA PENGAWAS',
+                      tr('KARTU TANDA PENGAWAS', 'PROCTOR ID CARD'),
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
@@ -248,7 +255,7 @@ class ProctorProfileTab extends StatelessWidget {
                     const Icon(Icons.school_rounded, color: Color(0xFFEA580C), size: 16),
                     const SizedBox(width: 8),
                     Text(
-                      'Instansi:',
+                      tr('Instansi:', 'Institution:'),
                       style: TextStyle(
                         fontSize: 11,
                         color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -281,7 +288,7 @@ class ProctorProfileTab extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
-            'PENGATURAN & PREFERENSI',
+            tr('PENGATURAN & PREFERENSI', 'SETTINGS & PREFERENCES'),
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
@@ -331,7 +338,7 @@ class ProctorProfileTab extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Ubah Kata Sandi',
+                                tr('Ubah Kata Sandi', 'Change Password'),
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
@@ -340,7 +347,10 @@ class ProctorProfileTab extends StatelessWidget {
                               ),
                               const SizedBox(height: 1),
                               Text(
-                                'Perbarui kata sandi login akun pengawas',
+                                tr(
+                                  'Perbarui kata sandi login akun pengawas',
+                                  'Update your proctor account password',
+                                ),
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -386,7 +396,7 @@ class ProctorProfileTab extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Alarm Suara Kecurangan',
+                            tr('Alarm Suara Kecurangan', 'Violation Sound Alarm'),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
@@ -395,7 +405,10 @@ class ProctorProfileTab extends StatelessWidget {
                           ),
                           const SizedBox(height: 1),
                           Text(
-                            'Sirine audio saat ada siswa melanggar',
+                            tr(
+                              'Sirine audio saat ada siswa melanggar',
+                              'Audio siren when a student triggers a violation',
+                            ),
                             style: TextStyle(
                               fontSize: 11,
                               color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -415,14 +428,14 @@ class ProctorProfileTab extends StatelessWidget {
                                     color: const Color(0xFFEF4444).withValues(alpha: 0.25),
                                   ),
                                 ),
-                                child: const Row(
+                                child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.play_arrow_rounded, size: 13, color: Color(0xFFEF4444)),
-                                    SizedBox(width: 3),
+                                    const Icon(Icons.play_arrow_rounded, size: 13, color: Color(0xFFEF4444)),
+                                    const SizedBox(width: 3),
                                     Text(
-                                      'Uji Coba Sirine',
-                                      style: TextStyle(
+                                      tr('Uji Coba Sirine', 'Test Siren'),
+                                      style: const TextStyle(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.bold,
                                         color: Color(0xFFEF4444),
@@ -441,6 +454,60 @@ class ProctorProfileTab extends StatelessWidget {
                       onChanged: (val) => controller.setFraudAlertSound(val),
                     ),
                   ],
+                ),
+              ),
+              Divider(height: 1, indent: 62, color: isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9)),
+
+              // Bahasa Aplikasi
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => LanguageSelectorSheet.show(context),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF3B82F6).withValues(alpha: isDark ? 0.2 : 0.1),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(Icons.translate_rounded, color: Color(0xFF3B82F6), size: 19),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                tr('Bahasa Antarmuka', 'Interface Language'),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                ),
+                              ),
+                              const SizedBox(height: 1),
+                              Text(
+                                LocaleController.instance.isEn ? 'English (EN)' : 'Bahasa Indonesia (ID)',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: isDark ? AppTheme.textSecondary : const Color(0xFF94A3B8),
+                          size: 20,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
               Divider(height: 1, indent: 62, color: isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9)),
@@ -471,7 +538,7 @@ class ProctorProfileTab extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Pengaturan & Info Aplikasi',
+                                tr('Pengaturan & Info Aplikasi', 'App Settings & Info'),
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
@@ -480,7 +547,10 @@ class ProctorProfileTab extends StatelessWidget {
                               ),
                               const SizedBox(height: 1),
                               Text(
-                                'Versi aplikasi, cache data, dan preferensi umum',
+                                tr(
+                                  'Versi aplikasi, cache data, dan preferensi umum',
+                                  'App version, data cache, and general preferences',
+                                ),
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -514,7 +584,7 @@ class ProctorProfileTab extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(left: 4, bottom: 8),
                   child: Text(
-                    'SISTEM & LISENSI SERVER',
+                    tr('SISTEM & LISENSI SERVER', 'SERVER SYSTEM & LICENSE'),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -550,7 +620,7 @@ class ProctorProfileTab extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'URL Backend Shiei Core',
+                                    tr('URL Backend Shiei Core', 'Shiei Core Backend URL'),
                                     style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.bold,
@@ -559,7 +629,7 @@ class ProctorProfileTab extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    AppConfig.hasCustomServerUrl ? AppConfig.baseUrl : 'Belum Dikonfigurasi',
+                                    AppConfig.hasCustomServerUrl ? AppConfig.baseUrl : tr('Belum Dikonfigurasi', 'Not Configured'),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -578,9 +648,9 @@ class ProctorProfileTab extends StatelessWidget {
                                 color: const Color(0xFF10B981).withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Text(
-                                'TERHUBUNG',
-                                style: TextStyle(
+                              child: Text(
+                                tr('TERHUBUNG', 'CONNECTED'),
+                                style: const TextStyle(
                                   color: Color(0xFF10B981),
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.bold,
@@ -598,7 +668,7 @@ class ProctorProfileTab extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Tier Lisensi Sekolah',
+                                tr('Tier Lisensi Sekolah', 'School License Tier'),
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -618,14 +688,14 @@ class ProctorProfileTab extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Batas Kuota Siswa',
+                                tr('Batas Kuota Siswa', 'Student Quota Limit'),
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
                                 ),
                               ),
                               Text(
-                                '${controller.school!['max_students'] ?? 0} Siswa',
+                                '${controller.school!['max_students'] ?? 0} ${tr('Siswa', 'Students')}',
                                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                               ),
                             ],
@@ -657,9 +727,9 @@ class ProctorProfileTab extends StatelessWidget {
                     ),
                     onPressed: () => onLogout != null ? onLogout!() : _confirmLogout(context),
                     icon: const Icon(Icons.logout_rounded, size: 18),
-                    label: const Text(
-                      'Keluar dari Portal Pengawas',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    label: Text(
+                      tr('Keluar dari Portal Pengawas', 'Sign Out of Proctor Portal'),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     ),
                   ),
                 ),

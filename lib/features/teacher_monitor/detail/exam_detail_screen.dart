@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/utils/format_utils.dart';
 import '../../../shared/widgets/app_notification.dart';
@@ -157,7 +158,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
           list.add({
             'id': p['user_id'] ?? user['id'],
             'proctor_id': p['id'],
-            'name': user['name'] ?? 'Guru Pengawas',
+            'name': user['name'] ?? tr('Guru Pengawas', 'Exam Proctor'),
             'nip': user['nip'] ?? '-',
             'email': user['email'] ?? '-',
             'assigned_at': p['created_at']?.toString() ?? '',
@@ -173,11 +174,11 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
       if (!exists) {
         list.insert(0, {
           'id': creatorId,
-          'name': creator['name'] ?? 'Guru Pembuat Ujian',
+          'name': creator['name'] ?? tr('Guru Pembuat Ujian', 'Exam Creator'),
           'nip': creator['nip'] ?? '-',
           'email': creator['email'] ?? '-',
           'is_creator': true,
-          'role_label': 'Pembuat Ujian',
+          'role_label': tr('Pembuat Ujian', 'Exam Creator'),
         });
       }
     }
@@ -203,34 +204,34 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
     Clipboard.setData(ClipboardData(text: token));
     AppNotification.showSuccess(
       context,
-      'Token Disalin',
-      subtitle: 'Kode token $token disalin ke clipboard.',
+      tr('Token Disalin', 'Token Copied'),
+      subtitle: tr('Kode token $token disalin ke clipboard.', 'Token code $token copied to clipboard.'),
     );
   }
 
   String _formatViolationReason(String? reason) {
     switch (reason) {
       case 'proctor_kick':
-        return 'Dikeluarkan Pengawas';
+        return tr('Dikeluarkan Pengawas', 'Removed by Proctor');
       case 'split_screen':
-        return 'Layar Terbelah';
+        return tr('Layar Terbelah', 'Split Screen');
       case 'app_switch':
       case 'app_minimize':
-        return 'Pindah Aplikasi';
+        return tr('Pindah Aplikasi', 'App Switch');
       case 'screenshot_attempt':
-        return 'Percobaan Screenshot';
+        return tr('Percobaan Screenshot', 'Screenshot Attempt');
       case 'phone_call_detected':
-        return 'Panggilan Suara';
+        return tr('Panggilan Suara', 'Voice Call');
       case 'bluetooth_enabled':
-        return 'Bluetooth Aktif';
+        return tr('Bluetooth Aktif', 'Bluetooth Enabled');
       case 'external_display':
-        return 'Layar Eksternal';
+        return tr('Layar Eksternal', 'External Display');
       case 'overlay_detected':
-        return 'Jendela Mengambang';
+        return tr('Jendela Mengambang', 'Floating Window');
       case 'notification_pulldown':
-        return 'Buka Notifikasi';
+        return tr('Buka Notifikasi', 'Notification Shade');
       default:
-        return reason ?? 'Pelanggaran Keamanan';
+        return reason ?? tr('Pelanggaran Keamanan', 'Security Violation');
     }
   }
 
@@ -241,11 +242,11 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _syncCallTicker(_examStudents);
     });
-    final title = _currentExam['title']?.toString() ?? 'Detail Ujian';
-    final subject = _currentExam['subject']?.toString() ?? 'Umum';
+    final title = _currentExam['title']?.toString() ?? tr('Detail Ujian', 'Exam Details');
+    final subject = _currentExam['subject']?.toString() ?? tr('Umum', 'General');
     final token = _currentExam['token']?.toString() ?? '-';
     final duration = _currentExam['duration_minutes']?.toString() ?? '60';
-    String className = 'Semua Kelas';
+    String className = tr('Semua Kelas', 'All Classes');
     List<String> classList = [];
     if (_currentExam['class_majors'] != null && (_currentExam['class_majors'] as List).isNotEmpty) {
       final names = (_currentExam['class_majors'] as List)
@@ -256,14 +257,14 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
       if (names.length == 1) {
         className = names.first;
       } else if (names.length > 1) {
-        className = '${names.length} Kelas (${names.join(', ')})';
+        className = tr('${names.length} Kelas (${names.join(', ')})', '${names.length} Classes (${names.join(', ')})');
       }
     } else if (_currentExam['class_major']?['name'] != null) {
       className = _currentExam['class_major']['name'].toString();
       classList = [className];
     }
     if (classList.isEmpty) {
-      classList = ['Semua Kelas'];
+      classList = [tr('Semua Kelas', 'All Classes')];
     }
     final examUrl = _currentExam['url']?.toString() ?? '';
     final students = _examStudents;
@@ -303,22 +304,23 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
       }
     }
     if (creatorName.isEmpty) {
-      creatorName = 'Guru Pembuat Ujian';
+      creatorName = tr('Guru Pembuat Ujian', 'Exam Creator');
     }
 
     // Format schedule dates & times
     final startTime = _currentExam['start_time'];
     final endTime = _currentExam['end_time'];
 
-    String dateFormatted = 'Sesuai Jadwal';
-    String timeWindowFormatted = 'Waktu Fleksibel';
-    String autoStatusLabel = 'AKTIF';
+    String dateFormatted = tr('Sesuai Jadwal', 'As Scheduled');
+    String timeWindowFormatted = tr('Waktu Fleksibel', 'Flexible Time');
+    String autoStatusLabel = tr('AKTIF', 'ACTIVE');
     Color autoStatusColor = const Color(0xFF10B981);
+    bool isEndedByTime = false;
 
     if (startTime != null) {
       try {
         final startDt = DateTime.parse(startTime.toString()).toLocal();
-        dateFormatted = DateFormat('d MMM yyyy', 'id_ID').format(startDt);
+        dateFormatted = DateFormat('d MMM yyyy', LocaleController.instance.intlLocale).format(startDt);
         final startHm = DateFormat('HH:mm').format(startDt);
         if (endTime != null) {
           final endDt = DateTime.parse(endTime.toString()).toLocal();
@@ -327,28 +329,30 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
 
           final now = DateTime.now();
           if (now.isBefore(startDt)) {
-            autoStatusLabel = 'TERJADWAL';
+            autoStatusLabel = tr('TERJADWAL', 'SCHEDULED');
             autoStatusColor = const Color(0xFF3B82F6);
           } else if (now.isAfter(endDt)) {
-            autoStatusLabel = 'SELESAI';
+            autoStatusLabel = tr('SELESAI', 'FINISHED');
             autoStatusColor = const Color(0xFF64748B);
+            isEndedByTime = true;
           } else {
-            autoStatusLabel = 'SEDANG BERLANGSUNG';
+            autoStatusLabel = tr('SEDANG BERLANGSUNG', 'IN PROGRESS');
             autoStatusColor = const Color(0xFF10B981);
           }
         } else {
-          timeWindowFormatted = '$startHm WIB - Selesai';
+          timeWindowFormatted = tr('$startHm WIB - Selesai', '$startHm WIB - End');
         }
       } catch (_) {}
     }
 
-    if ((_currentExam['status']?.toString() ?? 'active') != 'active') {
-      autoStatusLabel = 'NONAKTIF';
+    final bool isInactiveStatus = (_currentExam['status']?.toString() ?? 'active') != 'active';
+    if (isInactiveStatus) {
+      autoStatusLabel = tr('NONAKTIF', 'INACTIVE');
       autoStatusColor = const Color(0xFF64748B);
     }
 
-    final bool isExamEnded = autoStatusLabel == 'SELESAI' ||
-        autoStatusLabel == 'NONAKTIF' ||
+    final bool isExamEnded = isEndedByTime ||
+        isInactiveStatus ||
         (_currentExam['status']?.toString() == 'inactive');
 
     return PopScope(
@@ -399,14 +403,14 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                     child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFEA580C)),
                   )
                 : const Icon(Icons.refresh_rounded),
-            tooltip: 'Muat Ulang Peserta & Sesi',
+            tooltip: tr('Muat Ulang Peserta & Sesi', 'Reload Participants & Session'),
             onPressed: _isLoadingStudents ? null : () => _fetchExamParticipants(),
           ),
           PopupMenuButton<String>(
             position: PopupMenuPosition.under,
             offset: const Offset(0, 8),
             icon: const Icon(Icons.more_vert_rounded),
-            tooltip: 'Menu Aksi Ujian',
+            tooltip: tr('Menu Aksi Ujian', 'Exam Actions Menu'),
             padding: EdgeInsets.zero,
             borderRadius: BorderRadius.circular(12),
             surfaceTintColor: Colors.transparent,
@@ -431,8 +435,8 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                     Clipboard.setData(ClipboardData(text: examUrl));
                     AppNotification.showSuccess(
                       context,
-                      'Link Soal Disalin',
-                      subtitle: 'Tautan URL ujian berhasil disalin ke clipboard.',
+                      tr('Link Soal Disalin', 'Exam Link Copied'),
+                      subtitle: tr('Tautan URL ujian berhasil disalin ke clipboard.', 'Exam URL copied to clipboard.'),
                     );
                   }
                   break;
@@ -449,14 +453,14 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                         });
                         AppNotification.showSuccess(
                           context,
-                          'Token Diperbarui',
-                          subtitle: 'Token baru: $newToken',
+                          tr('Token Diperbarui', 'Token Updated'),
+                          subtitle: tr('Token baru: $newToken', 'New token: $newToken'),
                         );
                       } else {
                         AppNotification.showError(
                           context,
-                          'Gagal Memperbarui Token',
-                          subtitle: 'Tidak dapat mengacak PIN token ke server. Periksa koneksi.',
+                          tr('Gagal Memperbarui Token', 'Failed to Update Token'),
+                          subtitle: tr('Tidak dapat mengacak PIN token ke server. Periksa koneksi.', 'Unable to rotate token PIN on server. Check your connection.'),
                         );
                       }
                     }
@@ -478,11 +482,13 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                         });
                         AppNotification.showSuccess(
                           context,
-                          nextStatus == 'active' ? 'Ujian Diaktifkan' : 'Ujian Dinonaktifkan',
-                          subtitle: 'Status ujian berhasil diperbarui.',
+                          nextStatus == 'active'
+                              ? tr('Ujian Diaktifkan', 'Exam Activated')
+                              : tr('Ujian Dinonaktifkan', 'Exam Deactivated'),
+                          subtitle: tr('Status ujian berhasil diperbarui.', 'Exam status updated successfully.'),
                         );
                       } else {
-                        AppNotification.showError(context, 'Gagal Mengubah Status', subtitle: err);
+                        AppNotification.showError(context, tr('Gagal Mengubah Status', 'Failed to Update Status'), subtitle: err);
                       }
                     }
                   }
@@ -514,10 +520,13 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                 case 'delete':
                   final deleted = await ConfirmDeleteDialog.show(
                     context: context,
-                    title: 'Hapus Jadwal Ujian?',
-                    itemType: 'Judul Ujian',
+                    title: tr('Hapus Jadwal Ujian?', 'Delete Exam Schedule?'),
+                    itemType: tr('Judul Ujian', 'Exam Title'),
                     itemName: title,
-                    message: 'Ujian ini dan seluruh sesi siswa terkait akan dihapus secara permanen.',
+                    message: tr(
+                      'Ujian ini dan seluruh sesi siswa terkait akan dihapus secara permanen.',
+                      'This exam and all related student sessions will be permanently deleted.',
+                    ),
                     onConfirm: () => widget.controller.deleteExam(examId!),
                   );
                   if (deleted == true && context.mounted) {
@@ -533,57 +542,57 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
 
               return [
                 if (hasToken)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'copy_token',
                     child: Row(
                       children: [
-                        Icon(Icons.pin_rounded, size: 18, color: Color(0xFFEA580C)),
-                        SizedBox(width: 10),
-                        Text('Salin Kode Token PIN', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                        const Icon(Icons.pin_rounded, size: 18, color: Color(0xFFEA580C)),
+                        const SizedBox(width: 10),
+                        Text(tr('Salin Kode Token PIN', 'Copy Token PIN Code'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                       ],
                     ),
                   ),
                 if (examUrl.isNotEmpty)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'copy_url',
                     child: Row(
                       children: [
-                        Icon(Icons.link_rounded, size: 18, color: Color(0xFF0284C7)),
-                        SizedBox(width: 10),
-                        Text('Salin Link / URL Soal', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                        const Icon(Icons.link_rounded, size: 18, color: Color(0xFF0284C7)),
+                        const SizedBox(width: 10),
+                        Text(tr('Salin Link / URL Soal', 'Copy Exam Link / URL'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                       ],
                     ),
                   ),
                 if (canManage && !isExamEnded && isCurrentlyActive)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'rotate',
                     child: Row(
                       children: [
-                        Icon(Icons.autorenew_rounded, size: 18, color: Color(0xFFF97316)),
-                        SizedBox(width: 10),
-                        Text('Acak / Putar Token PIN', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                        const Icon(Icons.autorenew_rounded, size: 18, color: Color(0xFFF97316)),
+                        const SizedBox(width: 10),
+                        Text(tr('Acak / Putar Token PIN', 'Rotate Token PIN'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                       ],
                     ),
                   ),
                 if (!isExamEnded)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'qr',
                     child: Row(
                       children: [
-                        Icon(Icons.qr_code_scanner_rounded, size: 18, color: Color(0xFF8B5CF6)),
-                        SizedBox(width: 10),
-                        Text('Scan QR Buka Kunci', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                        const Icon(Icons.qr_code_scanner_rounded, size: 18, color: Color(0xFF8B5CF6)),
+                        const SizedBox(width: 10),
+                        Text(tr('Scan QR Buka Kunci', 'Scan Unlock QR'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                       ],
                     ),
                   ),
                 if (!isExamEnded && isCurrentlyActive)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'broadcast',
                     child: Row(
                       children: [
-                        Icon(Icons.campaign_rounded, size: 18, color: Color(0xFFF59E0B)),
-                        SizedBox(width: 10),
-                        Text('Siarkan Ralat / Pengumuman', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                        const Icon(Icons.campaign_rounded, size: 18, color: Color(0xFFF59E0B)),
+                        const SizedBox(width: 10),
+                        Text(tr('Siarkan Ralat / Pengumuman', 'Broadcast Announcement'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                       ],
                     ),
                   ),
@@ -600,7 +609,9 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          isCurrentlyActive ? 'Nonaktifkan Jadwal' : 'Aktifkan Jadwal',
+                          isCurrentlyActive
+                              ? tr('Nonaktifkan Jadwal', 'Deactivate Schedule')
+                              : tr('Aktifkan Jadwal', 'Activate Schedule'),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -610,23 +621,23 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       ],
                     ),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'edit',
                     child: Row(
                       children: [
-                        Icon(Icons.edit_outlined, size: 18, color: Color(0xFF3B82F6)),
-                        SizedBox(width: 10),
-                        Text('Edit Pengaturan Ujian', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                        const Icon(Icons.edit_outlined, size: 18, color: Color(0xFF3B82F6)),
+                        const SizedBox(width: 10),
+                        Text(tr('Edit Pengaturan Ujian', 'Edit Exam Settings'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                       ],
                     ),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'delete',
                     child: Row(
                       children: [
-                        Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFEF4444)),
-                        SizedBox(width: 10),
-                        Text('Hapus Ujian', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFFEF4444))),
+                        const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFEF4444)),
+                        const SizedBox(width: 10),
+                        Text(tr('Hapus Ujian', 'Delete Exam'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFFEF4444))),
                       ],
                     ),
                   ),
@@ -696,13 +707,13 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                     unselectedLabelColor: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
                     labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5),
                     tabs: [
-                      const Tab(text: 'Informasi Ujian'),
-                      Tab(text: 'Peserta (${students.length})'),
+                      Tab(text: tr('Informasi Ujian', 'Exam Info')),
+                      Tab(text: tr('Peserta (${students.length})', 'Participants (${students.length})')),
                       Tab(
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text('Pelanggaran'),
+                            Text(tr('Pelanggaran', 'Violations')),
                             if (lockedCount > 0) ...[
                               const SizedBox(width: 4),
                               Container(
@@ -728,7 +739,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text('Log Telpon'),
+                            Text(tr('Log Telpon', 'Call Logs')),
                             if (students.fold<int>(0, (sum, s) {
                                   final logs = s['call_logs'];
                                   final c = logs is List ? logs.length : 0;
@@ -761,7 +772,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                           ],
                         ),
                       ),
-                      Tab(text: 'Pengawas (${_examProctors.length})'),
+                      Tab(text: tr('Pengawas (${_examProctors.length})', 'Proctors (${_examProctors.length})')),
                     ],
                   ),
                 ),
@@ -793,7 +804,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                     _buildParticipantsTab(
                       isDark: isDark,
                       students: students,
-                      autoStatusLabel: autoStatusLabel,
+                      isExamEnded: isExamEnded,
                       examId: examId,
                       examTitle: title,
                       className: className,
@@ -1044,7 +1055,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'TOKEN AKSES UJIAN',
+                        tr('TOKEN AKSES UJIAN', 'EXAM ACCESS TOKEN'),
                         style: TextStyle(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w800,
@@ -1093,14 +1104,14 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                                 ]
                               : null,
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.copy_rounded, size: 13, color: Colors.white),
-                            SizedBox(width: 5),
+                            const Icon(Icons.copy_rounded, size: 13, color: Colors.white),
+                            const SizedBox(width: 5),
                             Text(
-                              'Salin',
-                              style: TextStyle(
+                              tr('Salin', 'Copy'),
+                              style: const TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
@@ -1126,8 +1137,8 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                           });
                           AppNotification.showSuccess(
                             context,
-                            'Token Berhasil Diacak',
-                            subtitle: 'Token baru: $newToken',
+                            tr('Token Berhasil Diacak', 'Token Rotated'),
+                            subtitle: tr('Token baru: $newToken', 'New token: $newToken'),
                           );
                         }
                       },
@@ -1148,7 +1159,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              'Acak',
+                              tr('Acak', 'Rotate'),
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
@@ -1169,22 +1180,22 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
           // KPI Stat Pills (Centered horizontally and vertically)
           Row(
             children: [
-              Expanded(child: _buildStatPill('Total: ${students.length}', const Color(0xFF0284C7), isDark)),
+              Expanded(child: _buildStatPill(tr('Total: ${students.length}', 'Total: ${students.length}'), const Color(0xFF0284C7), isDark)),
               const SizedBox(width: 6),
               Expanded(
                 child: isExamEnded
-                    ? _buildStatPill('Selesai: $completedCount', const Color(0xFF10B981), isDark)
-                    : _buildStatPill('Aktif: $inProgressCount', const Color(0xFF10B981), isDark),
+                    ? _buildStatPill(tr('Selesai: $completedCount', 'Done: $completedCount'), const Color(0xFF10B981), isDark)
+                    : _buildStatPill(tr('Aktif: $inProgressCount', 'Active: $inProgressCount'), const Color(0xFF10B981), isDark),
               ),
               if (!isExamEnded && pendingCount > 0) ...[
                 const SizedBox(width: 6),
                 Expanded(
-                  child: _buildStatPill('Menunggu: $pendingCount', const Color(0xFFF59E0B), isDark),
+                  child: _buildStatPill(tr('Menunggu: $pendingCount', 'Waiting: $pendingCount'), const Color(0xFFF59E0B), isDark),
                 ),
               ],
               const SizedBox(width: 6),
               Expanded(
-                child: _buildStatPill('Terkunci: $lockedCount', lockedCount > 0 ? const Color(0xFFEF4444) : const Color(0xFF64748B), isDark),
+                child: _buildStatPill(tr('Terkunci: $lockedCount', 'Locked: $lockedCount'), lockedCount > 0 ? const Color(0xFFEF4444) : const Color(0xFF64748B), isDark),
               ),
             ],
           ),
@@ -1196,7 +1207,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
   Widget _buildParticipantsTab({
     required bool isDark,
     required List<Map<String, dynamic>> students,
-    required String autoStatusLabel,
+    required bool isExamEnded,
     required dynamic examId,
     required String examTitle,
     required String className,
@@ -1209,7 +1220,6 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
     }
 
     final searchQuery = _studentSearchController.text.trim().toLowerCase();
-    final bool isExamEnded = autoStatusLabel == 'SELESAI' || autoStatusLabel == 'NONAKTIF';
 
     final completedCount = students.where((s) => s['status'] == 'completed' || s['status'] == 'submitted' || (s['score'] != null)).length;
     final lockedCount = students.where((s) => s['is_locked'] == true || s['status'] == 'locked' || s['status'] == 'split_screen').length;
@@ -1285,7 +1295,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                         onSubmitted: (_) => FocusScope.of(context).unfocus(),
                         style: TextStyle(fontSize: 13, color: isDark ? Colors.white : const Color(0xFF0F172A)),
                         decoration: InputDecoration(
-                          hintText: 'Cari nama peserta atau NISN...',
+                          hintText: tr('Cari nama peserta atau NISN...', 'Search participant name or NISN...'),
                           hintStyle: TextStyle(fontSize: 12, color: isDark ? AppTheme.textSecondary : const Color(0xFF94A3B8)),
                           prefixIcon: const Icon(Icons.search_rounded, size: 18),
                           suffixIcon: _studentSearchController.text.isNotEmpty
@@ -1315,21 +1325,21 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Row(
                         children: [
-                          _buildFilterChip('Semua (${students.length})', 'all', isDark),
+                          _buildFilterChip(tr('Semua (${students.length})', 'All (${students.length})'), 'all', isDark),
                           const SizedBox(width: 8),
-                          _buildFilterChip('Mengerjakan ($inProgressCount)', 'in_progress', isDark),
+                          _buildFilterChip(tr('Mengerjakan ($inProgressCount)', 'In Progress ($inProgressCount)'), 'in_progress', isDark),
                           if (pendingCount > 0) ...[
                             const SizedBox(width: 8),
-                            _buildFilterChip('Menunggu ($pendingCount)', 'pending', isDark),
+                            _buildFilterChip(tr('Menunggu ($pendingCount)', 'Waiting ($pendingCount)'), 'pending', isDark),
                           ],
                           if (onCallCount > 0) ...[
                             const SizedBox(width: 8),
-                            _buildFilterChip('Telponan ($onCallCount)', 'on_call', isDark, isAlert: true),
+                            _buildFilterChip(tr('Telponan ($onCallCount)', 'On Call ($onCallCount)'), 'on_call', isDark, isAlert: true),
                           ],
                           const SizedBox(width: 8),
-                          _buildFilterChip('Selesai ($completedCount)', 'completed', isDark),
+                          _buildFilterChip(tr('Selesai ($completedCount)', 'Done ($completedCount)'), 'completed', isDark),
                           const SizedBox(width: 8),
-                          _buildFilterChip('Terkunci ($lockedCount)', 'locked', isDark, isAlert: lockedCount > 0),
+                          _buildFilterChip(tr('Terkunci ($lockedCount)', 'Locked ($lockedCount)'), 'locked', isDark, isAlert: lockedCount > 0),
                         ],
                       ),
                     ),
@@ -1365,7 +1375,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Belum Ada Siswa yang Masuk',
+                        tr('Belum Ada Siswa yang Masuk', 'No Students Joined Yet'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 14,
@@ -1375,7 +1385,10 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Pastikan siswa memasukkan token ujian di Shiei Exam.\nTarik ke bawah untuk memuat ulang data.',
+                        tr(
+                          'Pastikan siswa memasukkan token ujian di Shiei Exam.\nTarik ke bawah untuk memuat ulang data.',
+                          'Make sure students enter the exam token in Shiei Exam.\nPull down to refresh data.',
+                        ),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 11.5,
@@ -1400,7 +1413,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       Icon(Icons.search_off_rounded, size: 42, color: isDark ? AppTheme.textSecondary : const Color(0xFFCBD5E1)),
                       const SizedBox(height: 10),
                       Text(
-                        'Tidak ada peserta yang cocok dengan filter.',
+                        tr('Tidak ada peserta yang cocok dengan filter.', 'No participants match the current filter.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 12.5, color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B)),
                       ),
@@ -1420,7 +1433,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       context: ctx,
                       item: item,
                       isDark: isDark,
-                      autoStatusLabel: autoStatusLabel,
+                      isExamEnded: isExamEnded,
                       examId: examId,
                       examTitle: examTitle,
                       defaultClassName: className,
@@ -1475,7 +1488,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
     required BuildContext context,
     required Map<String, dynamic> item,
     required bool isDark,
-    required String autoStatusLabel,
+    required bool isExamEnded,
     required dynamic examId,
     required String examTitle,
     required String defaultClassName,
@@ -1486,10 +1499,9 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
     final bool isKicked = status == 'terminated' || lockReason == 'proctor_kick' || item['is_kicked'] == true;
     final bool isLocked = !isKicked && (item['is_locked'] == true || status == 'locked' || status == 'split_screen');
     final bool isCompleted = status == 'completed' || status == 'submitted' || item['score'] != null;
-    final bool isExamEnded = autoStatusLabel == 'SELESAI' || autoStatusLabel == 'NONAKTIF';
     final bool isExpired = isExamEnded && !isKicked && !isLocked && !isCompleted;
 
-    final studentName = user['name']?.toString() ?? 'Peserta #${item['user_id'] ?? ''}';
+    final studentName = user['name']?.toString() ?? tr('Peserta #${item['user_id'] ?? ''}', 'Participant #${item['user_id'] ?? ''}');
     final rawNisn = user['nisn']?.toString().trim();
     final rawUsername = user['username']?.toString().trim();
     final nisn = (rawNisn != null && rawNisn.isNotEmpty && rawNisn != '-')
@@ -1546,7 +1558,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
       avatarBg = const Color(0xFFBE123C).withValues(alpha: 0.12);
       iconColor = const Color(0xFFBE123C);
       statusIcon = Icons.person_off_rounded;
-      statusLabel = 'DIKELUARKAN';
+      statusLabel = tr('DIKELUARKAN', 'KICKED');
       statusBadgeBg = const Color(0xFFBE123C).withValues(alpha: 0.12);
       statusBadgeTextColor = const Color(0xFFBE123C);
     } else if (isLocked) {
@@ -1554,7 +1566,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
       avatarBg = const Color(0xFFEF4444).withValues(alpha: 0.12);
       iconColor = const Color(0xFFEF4444);
       statusIcon = Icons.lock_rounded;
-      statusLabel = 'TERKUNCI';
+      statusLabel = tr('TERKUNCI', 'LOCKED');
       statusBadgeBg = const Color(0xFFEF4444).withValues(alpha: 0.12);
       statusBadgeTextColor = const Color(0xFFEF4444);
     } else if (isCompleted) {
@@ -1562,7 +1574,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
       avatarBg = const Color(0xFF10B981).withValues(alpha: 0.12);
       iconColor = const Color(0xFF10B981);
       statusIcon = Icons.check_circle_rounded;
-      statusLabel = 'SELESAI';
+      statusLabel = tr('SELESAI', 'DONE');
       statusBadgeBg = const Color(0xFF10B981).withValues(alpha: 0.12);
       statusBadgeTextColor = const Color(0xFF10B981);
     } else if (isExpired) {
@@ -1570,7 +1582,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
       avatarBg = const Color(0xFF64748B).withValues(alpha: 0.12);
       iconColor = const Color(0xFF64748B);
       statusIcon = Icons.access_time_rounded;
-      statusLabel = 'WAKTU HABIS';
+      statusLabel = tr('WAKTU HABIS', 'TIME UP');
       statusBadgeBg = const Color(0xFF64748B).withValues(alpha: 0.12);
       statusBadgeTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569);
     } else if (isLost) {
@@ -1578,7 +1590,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
       avatarBg = const Color(0xFF64748B).withValues(alpha: 0.12);
       iconColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
       statusIcon = Icons.wifi_off_rounded;
-      statusLabel = 'TERPUTUS';
+      statusLabel = tr('TERPUTUS', 'OFFLINE');
       statusBadgeBg = const Color(0xFF64748B).withValues(alpha: 0.12);
       statusBadgeTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
     } else if (isWaiting) {
@@ -1587,7 +1599,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
       avatarBg = const Color(0xFFF59E0B).withValues(alpha: 0.12);
       iconColor = const Color(0xFFF59E0B);
       statusIcon = Icons.hourglass_top_rounded;
-      statusLabel = 'MENUNGGU';
+      statusLabel = tr('MENUNGGU', 'WAITING');
       statusBadgeBg = const Color(0xFFF59E0B).withValues(alpha: 0.12);
       statusBadgeTextColor = const Color(0xFFF59E0B);
     } else if (status == 'pending') {
@@ -1595,7 +1607,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
       avatarBg = const Color(0xFFF59E0B).withValues(alpha: 0.12);
       iconColor = const Color(0xFFF59E0B);
       statusIcon = Icons.hourglass_top_rounded;
-      statusLabel = 'MENUNGGU SISWA';
+      statusLabel = tr('MENUNGGU SISWA', 'WAITING STUDENT');
       statusBadgeBg = const Color(0xFFF59E0B).withValues(alpha: 0.12);
       statusBadgeTextColor = const Color(0xFFD97706);
     } else {
@@ -1603,7 +1615,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
       avatarBg = const Color(0xFF10B981).withValues(alpha: 0.12);
       iconColor = const Color(0xFF10B981);
       statusIcon = Icons.sensors_rounded;
-      statusLabel = 'SEDANG UJIAN';
+      statusLabel = tr('SEDANG UJIAN', 'IN EXAM');
       statusBadgeBg = const Color(0xFF10B981).withValues(alpha: 0.12);
       statusBadgeTextColor = const Color(0xFF10B981);
     }
@@ -1760,8 +1772,8 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                                       const SizedBox(width: 2),
                                       Text(
                                         isCharging && (batteryLevel == null || batteryLevel < 0)
-                                            ? 'CAS'
-                                            : '$batteryLevel%${isCharging && !isLost ? ' CAS' : ''}',
+                                            ? tr('CAS', 'CHG')
+                                            : '$batteryLevel%${isCharging && !isLost ? tr(' CAS', ' CHG') : ''}',
                                         style: TextStyle(
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.w700,
@@ -1808,7 +1820,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                                       ),
                                       const SizedBox(width: 2),
                                       Text(
-                                        networkType.toLowerCase().contains('wifi') ? 'Wi-Fi' : 'Seluler',
+                                        networkType.toLowerCase().contains('wifi') ? 'Wi-Fi' : tr('Seluler', 'Cellular'),
                                         style: TextStyle(
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.w700,
@@ -1844,8 +1856,8 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                                       const SizedBox(width: 2.5),
                                       Text(
                                         _formatCallElapsed(item['phone_call_started_at']).isNotEmpty
-                                            ? 'TELPONAN • ${_formatCallElapsed(item['phone_call_started_at'])}'
-                                            : 'TELPONAN',
+                                            ? '${tr('TELPONAN', 'ON CALL')} • ${_formatCallElapsed(item['phone_call_started_at'])}'
+                                            : tr('TELPONAN', 'ON CALL'),
                                         style: const TextStyle(
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.bold,
@@ -1882,7 +1894,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                                 const Icon(Icons.school_outlined, size: 11.5, color: Color(0xFF8B5CF6)),
                                 const SizedBox(width: 4),
                                 Text(
-                                  'Kelas $userClass',
+                                  tr('Kelas $userClass', 'Class $userClass'),
                                   style: const TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w600,
@@ -1935,7 +1947,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                               const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
-                                  hasBoundDevice ? '${deviceName ?? serial}' : 'Belum terikat ke perangkat',
+                                  hasBoundDevice ? '${deviceName ?? serial}' : tr('Belum terikat ke perangkat', 'Not bound to a device'),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -1969,7 +1981,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                               ],
                               const SizedBox(width: 8),
                               Text(
-                                'Ketuk untuk detail',
+                                tr('Ketuk untuk detail', 'Tap for details'),
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w500,
@@ -1998,7 +2010,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                         const SizedBox(width: 5),
                         Flexible(
                           child: Text(
-                            'Pelanggaran: ${_formatViolationReason(lockReason)}',
+                            tr('Pelanggaran: ${_formatViolationReason(lockReason)}', 'Violation: ${_formatViolationReason(lockReason)}'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -2087,7 +2099,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                   onSubmitted: (_) => FocusScope.of(context).unfocus(),
                   style: TextStyle(fontSize: 13, color: isDark ? Colors.white : const Color(0xFF0F172A)),
                   decoration: InputDecoration(
-                    hintText: 'Cari pelanggar, NISN, atau alasan...',
+                    hintText: tr('Cari pelanggar, NISN, atau alasan...', 'Search violator, NISN, or reason...'),
                     hintStyle: TextStyle(fontSize: 12, color: isDark ? AppTheme.textSecondary : const Color(0xFF94A3B8)),
                     prefixIcon: const Icon(Icons.search_rounded, size: 18),
                     suffixIcon: _violationSearchController.text.isNotEmpty
@@ -2139,7 +2151,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Tidak Ada Catatan Pelanggaran',
+                        tr('Tidak Ada Catatan Pelanggaran', 'No Violation Records'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 15,
@@ -2149,7 +2161,10 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Seluruh peserta mematuhi tata tertib ujian tanpa peringatan keamanan atau lock.',
+                        tr(
+                          'Seluruh peserta mematuhi tata tertib ujian tanpa peringatan keamanan atau lock.',
+                          'All participants followed exam rules with no security warnings or locks.',
+                        ),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 12,
@@ -2174,7 +2189,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       Icon(Icons.search_off_rounded, size: 42, color: isDark ? AppTheme.textSecondary : const Color(0xFFCBD5E1)),
                       const SizedBox(height: 10),
                       Text(
-                        'Tidak ada catatan pelanggaran yang cocok dengan pencarian.',
+                        tr('Tidak ada catatan pelanggaran yang cocok dengan pencarian.', 'No violation records match your search.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 12.5, color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B)),
                       ),
@@ -2247,11 +2262,11 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
     if (rawIncidentTime != null) {
       try {
         final dt = DateTime.parse(rawIncidentTime.toString()).toLocal();
-        incidentTimeFormatted = '${DateFormat('d MMM, HH:mm').format(dt)} WIB';
+        incidentTimeFormatted = '${DateFormat('d MMM, HH:mm', LocaleController.instance.intlLocale).format(dt)} WIB';
       } catch (_) {}
     }
 
-    final studentName = user['name']?.toString() ?? 'Peserta #${item['user_id'] ?? ''}';
+    final studentName = user['name']?.toString() ?? tr('Peserta #${item['user_id'] ?? ''}', 'Participant #${item['user_id'] ?? ''}');
     final rawNisn = user['nisn']?.toString().trim();
     final rawUsername = user['username']?.toString().trim();
     final nisn = (rawNisn != null && rawNisn.isNotEmpty && rawNisn != '-')
@@ -2330,12 +2345,12 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                           ),
                           child: Text(
                             isKicked
-                                ? 'DIKELUARKAN'
+                                ? tr('DIKELUARKAN', 'KICKED')
                                 : isLocked
-                                    ? 'TERKUNCI'
+                                    ? tr('TERKUNCI', 'LOCKED')
                                     : isWaiting
-                                        ? 'MENUNGGU'
-                                        : 'SUDAH DIBUKA',
+                                        ? tr('MENUNGGU', 'WAITING')
+                                        : tr('SUDAH DIBUKA', 'UNLOCKED'),
                             style: TextStyle(
                               fontSize: 9.5,
                               fontWeight: FontWeight.w800,
@@ -2368,7 +2383,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                                 const Icon(Icons.school_outlined, size: 10, color: Color(0xFF8B5CF6)),
                                 const SizedBox(width: 3),
                                 Text(
-                                  'Kelas $userClass',
+                                  tr('Kelas $userClass', 'Class $userClass'),
                                   style: const TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
@@ -2402,7 +2417,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            hasBoundDevice ? '${deviceName ?? serial}' : 'Belum terikat ke perangkat',
+                            hasBoundDevice ? '${deviceName ?? serial}' : tr('Belum terikat ke perangkat', 'Not bound to a device'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -2440,7 +2455,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        'Pelanggaran: ${_formatViolationReason(lockReason)}',
+                        tr('Pelanggaran: ${_formatViolationReason(lockReason)}', 'Violation: ${_formatViolationReason(lockReason)}'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -2459,7 +2474,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       const Icon(Icons.access_time_rounded, size: 11, color: Color(0xFFEF4444)),
                       const SizedBox(width: 4),
                       Text(
-                        'Kejadian: $incidentTimeFormatted',
+                        tr('Kejadian: $incidentTimeFormatted', 'Incident: $incidentTimeFormatted'),
                         style: const TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w600,
@@ -2470,9 +2485,9 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                         const SizedBox(width: 8),
                         const Icon(Icons.lock_open_rounded, size: 11, color: Color(0xFF10B981)),
                         const SizedBox(width: 3),
-                        const Text(
-                          'Kunci sudah dibuka',
-                          style: TextStyle(
+                        Text(
+                          tr('Kunci sudah dibuka', 'Already unlocked'),
+                          style: const TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF10B981),
@@ -2508,8 +2523,8 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
               ),
               label: Text(
                 isLocked && !isExamEnded
-                    ? (canManageStudent ? 'Periksa & Buka Kunci' : 'Periksa')
-                    : 'Lihat Detail Audit',
+                    ? (canManageStudent ? tr('Periksa & Buka Kunci', 'Review & Unlock') : tr('Periksa', 'Review'))
+                    : tr('Lihat Detail Audit', 'View Audit Details'),
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
               ),
               onPressed: () => StudentActionSheet.show(
@@ -2545,9 +2560,9 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
     final List<Map<String, dynamic>> entries = [];
     for (final s in students) {
       final user = s['user'] is Map ? Map<String, dynamic>.from(s['user']) : <String, dynamic>{};
-      final name = user['name']?.toString() ?? 'Siswa #${s['user_id'] ?? '-'}';
+      final name = user['name']?.toString() ?? tr('Siswa #${s['user_id'] ?? '-'}', 'Student #${s['user_id'] ?? '-'}');
       final nisn = user['nisn']?.toString() ?? user['username']?.toString() ?? '-';
-      final device = user['device_name']?.toString() ?? 'Perangkat';
+      final device = user['device_name']?.toString() ?? tr('Perangkat', 'Device');
       final isOnCall = s['is_on_call'] == true || s['is_on_call'] == 1 || s['is_on_call']?.toString() == 'true';
 
       if (isOnCall) {
@@ -2594,7 +2609,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
       if (iso == null) return '-';
       final dt = DateTime.tryParse(iso.toString());
       if (dt == null) return '-';
-      return '${DateFormat('HH:mm:ss', 'id_ID').format(dt.toLocal())} WIB';
+      return '${DateFormat('HH:mm:ss', LocaleController.instance.intlLocale).format(dt.toLocal())} WIB';
     }
 
     return RefreshIndicator(
@@ -2609,7 +2624,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                 Icon(Icons.phone_in_talk_rounded, size: 44, color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1)),
                 const SizedBox(height: 12),
                 Text(
-                  'Belum Ada Riwayat Panggilan',
+                  tr('Belum Ada Riwayat Panggilan', 'No Call History Yet'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
@@ -2619,7 +2634,10 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Aktivitas panggilan suara / WhatsApp peserta selama ujian akan tercatat di sini beserta durasinya.',
+                  tr(
+                    'Aktivitas panggilan suara / WhatsApp peserta selama ujian akan tercatat di sini beserta durasinya.',
+                    'Participant voice / WhatsApp call activity during the exam will be logged here with duration.',
+                  ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -2692,7 +2710,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
-                                    isActive ? 'BERLANGSUNG' : 'SELESAI',
+                                    isActive ? tr('BERLANGSUNG', 'ONGOING') : tr('SELESAI', 'ENDED'),
                                     style: TextStyle(
                                       fontSize: 9.5,
                                       fontWeight: FontWeight.w800,
@@ -2706,7 +2724,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              '${item['device']} • Mulai ${fmtTime(item['started_at'])}${isActive ? '' : ' • Selesai ${fmtTime(item['ended_at'])}'}',
+                              '${item['device']} • ${tr('Mulai', 'Start')} ${fmtTime(item['started_at'])}${isActive ? '' : ' • ${tr('Selesai', 'End')} ${fmtTime(item['ended_at'])}'}',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -2782,7 +2800,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                         onSubmitted: (_) => FocusScope.of(context).unfocus(),
                         style: TextStyle(fontSize: 13, color: isDark ? Colors.white : const Color(0xFF0F172A)),
                         decoration: InputDecoration(
-                          hintText: 'Cari nama atau NIP guru...',
+                          hintText: tr('Cari nama atau NIP guru...', 'Search teacher name or NIP...'),
                           hintStyle: TextStyle(fontSize: 12, color: isDark ? AppTheme.textSecondary : const Color(0xFF94A3B8)),
                           prefixIcon: const Icon(Icons.search_rounded, size: 18),
                           suffixIcon: _proctorSearchController.text.isNotEmpty
@@ -2816,9 +2834,9 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                           elevation: 0,
                         ),
                         icon: const Icon(Icons.person_add_alt_1_rounded, size: 16),
-                        label: const Text(
-                          'Tugaskan',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                        label: Text(
+                          tr('Tugaskan', 'Assign'),
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                         ),
                         onPressed: () => _showAssignProctorModal(isDark: isDark, examId: examId),
                       ),
@@ -2862,7 +2880,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Belum Ada Pengawas Ditugaskan',
+                        tr('Belum Ada Pengawas Ditugaskan', 'No Proctors Assigned Yet'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 14,
@@ -2873,8 +2891,8 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       const SizedBox(height: 6),
                       Text(
                         widget.controller.canManageExam(_currentExam)
-                            ? 'Ketuk tombol "Tugaskan" untuk menugaskan guru sebagai pengawas ujian ini.'
-                            : 'Belum ada guru yang ditugaskan sebagai pengawas untuk sesi ujian ini.',
+                            ? tr('Ketuk tombol "Tugaskan" untuk menugaskan guru sebagai pengawas ujian ini.', 'Tap "Assign" to assign a teacher as proctor for this exam.')
+                            : tr('Belum ada guru yang ditugaskan sebagai pengawas untuk sesi ujian ini.', 'No teachers have been assigned as proctors for this exam session.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 11.5,
@@ -2899,7 +2917,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       Icon(Icons.search_off_rounded, size: 42, color: isDark ? AppTheme.textSecondary : const Color(0xFFCBD5E1)),
                       const SizedBox(height: 10),
                       Text(
-                        'Tidak ada pengawas yang cocok dengan pencarian.',
+                        tr('Tidak ada pengawas yang cocok dengan pencarian.', 'No proctors match your search.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 12.5, color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B)),
                       ),
@@ -2939,7 +2957,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
     required dynamic examId,
     required bool isExamEnded,
   }) {
-    final name = proctor['name']?.toString() ?? 'Guru Pengawas';
+    final name = proctor['name']?.toString() ?? tr('Guru Pengawas', 'Exam Proctor');
     final nip = proctor['nip']?.toString() ?? '-';
     final email = proctor['email']?.toString() ?? '';
     final bool isCreator = proctor['is_creator'] == true;
@@ -3019,7 +3037,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          isCreator ? 'PEMBUAT UJIAN' : 'PENGAWAS',
+                          isCreator ? tr('PEMBUAT UJIAN', 'EXAM CREATOR') : tr('PENGAWAS', 'PROCTOR'),
                           style: TextStyle(
                             fontSize: 9.5,
                             fontWeight: FontWeight.w800,
@@ -3067,7 +3085,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                   if (assignedAt.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(
-                      'Ditugaskan: ${_formatAssignedDate(assignedAt)}',
+                      tr('Ditugaskan: ${_formatAssignedDate(assignedAt)}', 'Assigned: ${_formatAssignedDate(assignedAt)}'),
                       style: TextStyle(
                         fontSize: 10,
                         color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
@@ -3081,7 +3099,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
             if (widget.controller.canManageExam(_currentExam) && !isCreator && examId != null && !isExamEnded)
               IconButton(
                 icon: const Icon(Icons.person_remove_outlined, size: 18, color: Color(0xFFEF4444)),
-                tooltip: 'Hapus Penugasan',
+                tooltip: tr('Hapus Penugasan', 'Remove Assignment'),
                 onPressed: () => _confirmRemoveProctor(proctor: proctor, examId: examId),
               ),
           ],
@@ -3093,7 +3111,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
   String _formatAssignedDate(String dateStr) {
     try {
       final dt = DateTime.parse(dateStr).toLocal();
-      return DateFormat('d MMM yyyy, HH:mm', 'id_ID').format(dt);
+      return DateFormat('d MMM yyyy, HH:mm', LocaleController.instance.intlLocale).format(dt);
     } catch (_) {
       return dateStr;
     }
@@ -3168,7 +3186,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Tugaskan Pengawas Ujian',
+                                  tr('Tugaskan Pengawas Ujian', 'Assign Exam Proctor'),
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
@@ -3177,7 +3195,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Pilih guru dari sekolah untuk mengawasi sesi ujian ini.',
+                                  tr('Pilih guru dari sekolah untuk mengawasi sesi ujian ini.', 'Select a school teacher to proctor this exam session.'),
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -3202,7 +3220,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                         onChanged: (_) => setModalState(() {}),
                         style: TextStyle(fontSize: 13, color: isDark ? Colors.white : const Color(0xFF0F172A)),
                         decoration: InputDecoration(
-                          hintText: 'Cari guru atau NIP...',
+                          hintText: tr('Cari guru atau NIP...', 'Search teacher or NIP...'),
                           hintStyle: TextStyle(fontSize: 12, color: isDark ? AppTheme.textSecondary : const Color(0xFF94A3B8)),
                           prefixIcon: const Icon(Icons.search_rounded, size: 18),
                           suffixIcon: searchCtrl.text.isNotEmpty
@@ -3235,7 +3253,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       child: filteredTeachers.isEmpty
                           ? Center(
                               child: Text(
-                                'Tidak ada guru yang ditemukan.',
+                                tr('Tidak ada guru yang ditemukan.', 'No teachers found.'),
                                 style: TextStyle(fontSize: 12.5, color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B)),
                               ),
                             )
@@ -3247,7 +3265,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                               itemBuilder: (itemCtx, index) {
                                 final teacher = filteredTeachers[index];
                                 final teacherId = teacher['id'];
-                                final teacherName = teacher['name']?.toString() ?? 'Guru';
+                                final teacherName = teacher['name']?.toString() ?? tr('Guru', 'Teacher');
                                 final teacherNip = teacher['nip']?.toString() ?? '-';
                                 final isAssigned = assignedProctorUserIds.contains(teacherId);
 
@@ -3317,14 +3335,14 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                                             color: const Color(0xFF10B981).withValues(alpha: 0.12),
                                             borderRadius: BorderRadius.circular(8),
                                           ),
-                                          child: const Row(
+                                          child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              Icon(Icons.check_circle_rounded, size: 12, color: Color(0xFF10B981)),
-                                              SizedBox(width: 4),
+                                              const Icon(Icons.check_circle_rounded, size: 12, color: Color(0xFF10B981)),
+                                              const SizedBox(width: 4),
                                               Text(
-                                                'Ditugaskan',
-                                                style: TextStyle(
+                                                tr('Ditugaskan', 'Assigned'),
+                                                style: const TextStyle(
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.bold,
                                                   color: Color(0xFF10B981),
@@ -3353,18 +3371,18 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                                               if (!mounted) return;
                                               AppNotification.showSuccess(
                                                 context,
-                                                'Pengawas Berhasil Ditugaskan',
-                                                subtitle: '$teacherName telah ditugaskan sebagai pengawas.',
+                                                tr('Pengawas Berhasil Ditugaskan', 'Proctor Assigned'),
+                                                subtitle: tr('$teacherName telah ditugaskan sebagai pengawas.', '$teacherName has been assigned as proctor.'),
                                               );
                                             } else {
                                               AppNotification.showError(
                                                 context,
-                                                'Gagal Menugaskan Pengawas',
-                                                subtitle: 'Terjadi kesalahan saat menyimpan data.',
+                                                tr('Gagal Menugaskan Pengawas', 'Failed to Assign Proctor'),
+                                                subtitle: tr('Terjadi kesalahan saat menyimpan data.', 'An error occurred while saving data.'),
                                               );
                                             }
                                           },
-                                          child: const Text('Tugaskan', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                                          child: Text(tr('Tugaskan', 'Assign'), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
                                         ),
                                     ],
                                   ),
@@ -3386,23 +3404,23 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
     required Map<String, dynamic> proctor,
     required dynamic examId,
   }) async {
-    final name = proctor['name']?.toString() ?? 'Pengawas';
+    final name = proctor['name']?.toString() ?? tr('Pengawas', 'Proctor');
     final teacherId = proctor['id'] ?? proctor['user_id'];
 
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        title: const Text('Hapus Pengawas Ujian?'),
-        content: Text('Apakah Anda yakin ingin membatalkan penugasan $name sebagai pengawas ujian ini?'),
+        title: Text(tr('Hapus Pengawas Ujian?', 'Remove Exam Proctor?')),
+        content: Text(tr('Apakah Anda yakin ingin membatalkan penugasan $name sebagai pengawas ujian ini?', 'Are you sure you want to unassign $name as proctor for this exam?')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogCtx).pop(false),
-            child: const Text('Batal'),
+            child: Text(tr('Batal', 'Cancel')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
             onPressed: () => Navigator.of(dialogCtx).pop(true),
-            child: const Text('Hapus Penugasan', style: TextStyle(color: Colors.white)),
+            child: Text(tr('Hapus Penugasan', 'Remove Assignment'), style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -3416,14 +3434,14 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
         if (!mounted) return;
         AppNotification.showSuccess(
           context,
-          'Penugasan Dibatalkan',
-          subtitle: '$name tidak lagi menjadi pengawas ujian ini.',
+          tr('Penugasan Dibatalkan', 'Assignment Removed'),
+          subtitle: tr('$name tidak lagi menjadi pengawas ujian ini.', '$name is no longer a proctor for this exam.'),
         );
       } else {
         AppNotification.showError(
           context,
-          'Gagal Menghapus Penugasan',
-          subtitle: 'Tidak dapat membatalkan penugasan pengawas dari server.',
+          tr('Gagal Menghapus Penugasan', 'Failed to Remove Assignment'),
+          subtitle: tr('Tidak dapat membatalkan penugasan pengawas dari server.', 'Unable to unassign proctor from server.'),
         );
       }
     }
@@ -3469,13 +3487,13 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                 children: [
                   // Section 1: Spesifikasi & Jadwal Ujian
                   _buildCompactSection(
-                    title: 'Spesifikasi & Jadwal Ujian',
+                    title: tr('Spesifikasi & Jadwal Ujian', 'Exam Specifications & Schedule'),
                     icon: Icons.calendar_month_rounded,
                     isDark: isDark,
                     children: [
                       _buildCompactRow(
                         icon: Icons.assignment_outlined,
-                        label: 'Judul Ujian',
+                        label: tr('Judul Ujian', 'Exam Title'),
                         isDark: isDark,
                         valueWidget: Text(
                           title,
@@ -3488,7 +3506,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       ),
                       _buildCompactRow(
                         icon: Icons.person_outline_rounded,
-                        label: 'Pembuat Ujian',
+                        label: tr('Pembuat Ujian', 'Exam Creator'),
                         isDark: isDark,
                         valueWidget: Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
@@ -3536,7 +3554,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       ),
                       _buildCompactRow(
                         icon: Icons.menu_book_rounded,
-                        label: 'Mata Pelajaran',
+                        label: tr('Mata Pelajaran', 'Subject'),
                         isDark: isDark,
                         valueWidget: Text(
                           subject,
@@ -3549,7 +3567,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       ),
                       _buildCompactRow(
                         icon: Icons.groups_rounded,
-                        label: 'Kelas Sasaran',
+                        label: tr('Kelas Sasaran', 'Target Classes'),
                         isDark: isDark,
                         valueWidget: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -3569,7 +3587,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       ),
                       _buildCompactRow(
                         icon: Icons.event_rounded,
-                        label: 'Tanggal Pelaksanaan',
+                        label: tr('Tanggal Pelaksanaan', 'Exam Date'),
                         isDark: isDark,
                         valueWidget: Text(
                           dateFormatted,
@@ -3582,7 +3600,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       ),
                       _buildCompactRow(
                         icon: Icons.schedule_rounded,
-                        label: 'Waktu / Jam Ujian',
+                        label: tr('Waktu / Jam Ujian', 'Exam Time'),
                         isDark: isDark,
                         valueWidget: Text(
                           timeWindowFormatted,
@@ -3595,7 +3613,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       ),
                       _buildCompactRow(
                         icon: Icons.timer_outlined,
-                        label: 'Durasi Pengerjaan',
+                        label: tr('Durasi Pengerjaan', 'Duration'),
                         showDivider: false,
                         isDark: isDark,
                         valueWidget: Text(
@@ -3614,13 +3632,13 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
 
                   // Section 2: Akses & Keamanan Sesi
                   _buildCompactSection(
-                    title: 'Akses & Keamanan Sesi',
+                    title: tr('Akses & Keamanan Sesi', 'Session Access & Security'),
                     icon: Icons.security_rounded,
                     isDark: isDark,
                     children: [
                       _buildCompactRow(
                         icon: Icons.info_outline_rounded,
-                        label: 'Status Pelaksanaan',
+                        label: tr('Status Pelaksanaan', 'Session Status'),
                         isDark: isDark,
                         valueWidget: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
@@ -3642,7 +3660,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       ),
                       _buildCompactRow(
                         icon: Icons.pin_rounded,
-                        label: 'Token PIN Akses',
+                        label: tr('Token PIN Akses', 'Access Token PIN'),
                         showDivider: examUrl.isNotEmpty,
                         isDark: isDark,
                         onTap: (token.isNotEmpty && token != '-') ? () => _copyToken(token) : null,
@@ -3675,15 +3693,15 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
                       if (examUrl.isNotEmpty)
                         _buildCompactRow(
                           icon: Icons.link_rounded,
-                          label: 'Tautan URL Soal',
+                          label: tr('Tautan URL Soal', 'Exam URL Link'),
                           showDivider: false,
                           isDark: isDark,
                           onTap: () {
                             Clipboard.setData(ClipboardData(text: examUrl));
                             AppNotification.showSuccess(
                               context,
-                              'Link Soal Disalin',
-                              subtitle: 'Tautan URL disimpan di clipboard.',
+                              tr('Link Soal Disalin', 'Exam Link Copied'),
+                              subtitle: tr('Tautan URL disimpan di clipboard.', 'URL link copied to clipboard.'),
                             );
                           },
                           valueWidget: Row(

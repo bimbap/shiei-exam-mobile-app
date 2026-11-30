@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import '../i18n/locale_controller.dart';
 
 class ExamReminderService {
   static const MethodChannel _channel = MethodChannel('id.shiei/lockdown');
@@ -50,7 +51,7 @@ class ExamReminderService {
         continue;
       }
 
-      final subject = (exam['subject'] ?? 'Ujian Sekolah').toString();
+      final subject = (exam['subject'] ?? tr('Ujian Sekolah', 'School Exam')).toString();
       final timeFormatted = DateFormat('HH:mm').format(startDt);
 
       // 1. H-1 Malam (19:00 WIB the day before exam date)
@@ -61,8 +62,11 @@ class ExamReminderService {
         await _scheduleReminder(
           examId: id,
           reminderId: id * 10 + 1,
-          title: '📅 Besok: Ujian $subject',
-          message: 'Ujian dimulai besok pukul $timeFormatted WIB. Pastikan baterai HP Anda penuh.',
+          title: tr('📅 Besok: Ujian $subject', '📅 Tomorrow: $subject Exam'),
+          message: tr(
+            'Ujian dimulai besok pukul $timeFormatted WIB. Pastikan baterai HP Anda penuh.',
+            'Exam starts tomorrow at $timeFormatted WIB. Make sure your phone battery is charged.',
+          ),
           triggerTimeMillis: dayBeforeAt19.millisecondsSinceEpoch,
         );
       }
@@ -73,8 +77,11 @@ class ExamReminderService {
         await _scheduleReminder(
           examId: id,
           reminderId: id * 10 + 2,
-          title: '⏰ 30 Menit Lagi: Ujian $subject',
-          message: 'Ujian akan dimulai pukul $timeFormatted WIB. Silakan bersiap di ruang ujian.',
+          title: tr('⏰ 30 Menit Lagi: Ujian $subject', '⏰ In 30 Minutes: $subject Exam'),
+          message: tr(
+            'Ujian akan dimulai pukul $timeFormatted WIB. Silakan bersiap di ruang ujian.',
+            'Exam starts at $timeFormatted WIB. Please get ready in the exam room.',
+          ),
           triggerTimeMillis: hMinus30m.millisecondsSinceEpoch,
         );
       }

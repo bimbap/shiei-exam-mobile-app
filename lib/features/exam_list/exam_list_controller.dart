@@ -3,6 +3,7 @@ import '../../core/api/api_client.dart';
 import '../../core/api/endpoints.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/auth/token_storage.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/notifications/exam_reminder_service.dart';
 
 class ExamListController extends ChangeNotifier {
@@ -70,7 +71,10 @@ class ExamListController extends ChangeNotifier {
       _safeNotify();
     } catch (e) {
       _isLoading = false;
-      _errorMessage = 'Gagal memuat jadwal ujian. Periksa koneksi ke server.';
+      _errorMessage = tr(
+        'Gagal memuat jadwal ujian. Periksa koneksi ke server.',
+        'Failed to load exam schedule. Check your connection to the server.',
+      );
       _safeNotify();
     }
   }

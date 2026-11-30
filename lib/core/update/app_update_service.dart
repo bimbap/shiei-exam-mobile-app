@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../config/app_config.dart';
 import '../api/api_client.dart';
+import '../i18n/locale_controller.dart';
 
 class AppUpdateInfo {
   final String clientVersion;
@@ -47,8 +48,8 @@ class AppUpdateInfo {
       forceUpdate: json['force_update'] as bool? ?? false,
       isMandatory: json['is_mandatory'] as bool? ?? false,
       minSupportedVersion: json['min_supported_version'] as String? ?? '1.0.0',
-      releaseDate: json['release_date'] as String? ?? 'Terbaru',
-      releaseTitle: json['release_title'] as String? ?? 'Pembaruan Kiosk',
+      releaseDate: json['release_date'] as String? ?? tr('Terbaru', 'Latest'),
+      releaseTitle: json['release_title'] as String? ?? tr('Pembaruan Kiosk', 'Kiosk Update'),
       fileSize: json['file_size'] as String? ?? '25.4 MB',
       downloadUrl: json['download_url'] as String? ?? '',
       checksumSha256: (rawSha != null && rawSha.isNotEmpty) ? rawSha : null,
@@ -578,19 +579,28 @@ class AppUpdateService {
   Future<bool> verifyApkIntegrity(String filePath, String? expectedSha256) async {
     final file = File(filePath);
     if (!_hasApkMagicHeader(file)) {
-      lastDownloadError = 'Berkas APK tidak valid atau korup (header arsip tidak sesuai).';
+      lastDownloadError = tr(
+        'Berkas APK tidak valid atau korup (header arsip tidak sesuai).',
+        'Invalid or corrupted APK file (archive header mismatch).',
+      );
       return false;
     }
 
     final normalizedExpected = expectedSha256?.trim().toLowerCase() ?? '';
     if (!_sha256HexPattern.hasMatch(normalizedExpected)) {
-      lastDownloadError = 'Checksum SHA-256 rilis belum tersedia dari server/Exam Manager. Instalasi otomatis dibatalkan demi keamanan.';
+      lastDownloadError = tr(
+        'Checksum SHA-256 rilis belum tersedia dari server/Exam Manager. Instalasi otomatis dibatalkan demi keamanan.',
+        'Release SHA-256 checksum is not available from the server/Exam Manager. Automatic installation cancelled for security.',
+      );
       return false;
     }
 
     final actualHash = await computeFileSha256(filePath);
     if (actualHash == null || actualHash != normalizedExpected) {
-      lastDownloadError = 'Verifikasi integritas SHA-256 gagal! Berkas APK tidak cocok dengan rilis resmi dan telah dihapus.';
+      lastDownloadError = tr(
+        'Verifikasi integritas SHA-256 gagal! Berkas APK tidak cocok dengan rilis resmi dan telah dihapus.',
+        'SHA-256 integrity verification failed! The APK does not match the official release and has been deleted.',
+      );
       return false;
     }
 
@@ -763,7 +773,10 @@ class AppUpdateService {
     if (availBytes < neededBytes) {
       final availMb = (availBytes / (1024 * 1024)).toStringAsFixed(0);
       final neededMb = (neededBytes / (1024 * 1024)).toStringAsFixed(0);
-      return 'Memori HP terlalu penuh untuk memasang pembaruan. Tersedia $availMb MB, butuh minimal $neededMb MB ruang bebas.';
+      return tr(
+        'Memori HP terlalu penuh untuk memasang pembaruan. Tersedia $availMb MB, butuh minimal $neededMb MB ruang bebas.',
+        'Device storage is too full to install the update. Available: $availMb MB, required: at least $neededMb MB free space.',
+      );
     }
     return null;
   }
@@ -779,17 +792,23 @@ class AppUpdateService {
   }) async {
     lastDownloadError = null;
     if (url.isEmpty) {
-      lastDownloadError = 'Tautan unduhan pembaruan kosong.';
+      lastDownloadError = tr('Tautan unduhan pembaruan kosong.', 'Update download link is empty.');
       return null;
     }
     if (!_isValidDownloadUri(url)) {
-      lastDownloadError = 'Tautan unduhan harus menggunakan HTTPS (kecuali server sekolah lokal yang terkonfigurasi).';
+      lastDownloadError = tr(
+        'Tautan unduhan harus menggunakan HTTPS (kecuali server sekolah lokal yang terkonfigurasi).',
+        'Download link must use HTTPS (except configured local school servers).',
+      );
       return null;
     }
 
     final normalizedExpected = expectedSha256?.trim().toLowerCase() ?? '';
     if (!_sha256HexPattern.hasMatch(normalizedExpected)) {
-      lastDownloadError = 'Checksum SHA-256 rilis belum tersedia dari server/Exam Manager. Instalasi otomatis dibatalkan demi keamanan.';
+      lastDownloadError = tr(
+        'Checksum SHA-256 rilis belum tersedia dari server/Exam Manager. Instalasi otomatis dibatalkan demi keamanan.',
+        'Release SHA-256 checksum is not available from the server/Exam Manager. Automatic installation cancelled for security.',
+      );
       return null;
     }
 
@@ -814,8 +833,10 @@ class AppUpdateService {
         if (availBytes < requiredBytes) {
           final availMb = (availBytes / (1024 * 1024)).toStringAsFixed(0);
           final needMb = (requiredBytes / (1024 * 1024)).toStringAsFixed(0);
-          lastDownloadError =
-              'Memori HP tidak cukup untuk update. Tersedia $availMb MB, butuh minimal $needMb MB ruang bebas. Hapus file/aplikasi lain lalu coba lagi.';
+          lastDownloadError = tr(
+            'Memori HP tidak cukup untuk update. Tersedia $availMb MB, butuh minimal $needMb MB ruang bebas. Hapus file/aplikasi lain lalu coba lagi.',
+            'Insufficient device storage for update. Available: $availMb MB, required: at least $needMb MB free. Delete some files/apps and try again.',
+          );
           return null;
         }
       }
@@ -859,8 +880,14 @@ class AppUpdateService {
         } catch (_) {}
       }
       lastDownloadError = isDiskFullError(e)
-          ? 'Memori HP penuh saat mengunduh pembaruan. Hapus beberapa file/aplikasi lalu coba lagi.'
-          : 'Gagal mengunduh berkas APK. Periksa tautan rilis atau koneksi internet.';
+          ? tr(
+              'Memori HP penuh saat mengunduh pembaruan. Hapus beberapa file/aplikasi lalu coba lagi.',
+              'Device storage ran out while downloading the update. Delete some files/apps and try again.',
+            )
+          : tr(
+              'Gagal mengunduh berkas APK. Periksa tautan rilis atau koneksi internet.',
+              'Failed to download APK file. Check the release link or internet connection.',
+            );
     }
     return null;
   }

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/utils/format_utils.dart';
 import '../../../shared/widgets/app_notification.dart';
@@ -255,9 +256,9 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
       initialDate: _selectedDate,
       firstDate: DateTime(2023),
       lastDate: DateTime(2035),
-      title: 'Pilih Tanggal Ujian',
-      cancelText: 'Batal',
-      confirmText: 'Pilih',
+      title: tr('Pilih Tanggal Ujian', 'Select Exam Date'),
+      cancelText: tr('Batal', 'Cancel'),
+      confirmText: tr('Pilih', 'Select'),
     );
     if (picked != null) {
       setState(() => _selectedDate = picked);
@@ -271,11 +272,11 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
       context: context,
       initialTime: _startTime,
       initialEntryMode: TimePickerEntryMode.dial,
-      cancelText: 'Batal',
-      confirmText: 'Pilih',
-      helpText: 'Pilih Jam Mulai Ujian',
-      hourLabelText: 'Jam',
-      minuteLabelText: 'Menit',
+      cancelText: tr('Batal', 'Cancel'),
+      confirmText: tr('Pilih', 'Select'),
+      helpText: tr('Pilih Jam Mulai Ujian', 'Select Exam Start Time'),
+      hourLabelText: tr('Jam', 'Hour'),
+      minuteLabelText: tr('Menit', 'Minute'),
       builder: (ctx, child) => Theme(
         data: isDark
             ? ThemeData.dark().copyWith(
@@ -314,11 +315,11 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
       context: context,
       initialTime: _endTime,
       initialEntryMode: TimePickerEntryMode.dial,
-      cancelText: 'Batal',
-      confirmText: 'Pilih',
-      helpText: 'Pilih Jam Selesai Ujian',
-      hourLabelText: 'Jam',
-      minuteLabelText: 'Menit',
+      cancelText: tr('Batal', 'Cancel'),
+      confirmText: tr('Pilih', 'Select'),
+      helpText: tr('Pilih Jam Selesai Ujian', 'Select Exam End Time'),
+      hourLabelText: tr('Jam', 'Hour'),
+      minuteLabelText: tr('Menit', 'Minute'),
       builder: (ctx, child) => Theme(
         data: isDark
             ? ThemeData.dark().copyWith(
@@ -356,20 +357,23 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
 
   String _formatSelectedClassesText() {
     if (_selectedClassIds.isEmpty) {
-      return 'Semua Kelas (Terbuka untuk Umum)';
+      return tr('Semua Kelas (Terbuka untuk Umum)', 'All Classes (Open to All)');
     }
     final names = _selectedClassIds.map((id) {
       final c = widget.controller.classes.firstWhere(
         (cls) => (cls['id']?.toString() == id.toString()),
-        orElse: () => {'name': 'Kelas #$id'},
+        orElse: () => {'name': tr('Kelas #$id', 'Class #$id')},
       );
-      return c['name']?.toString() ?? 'Kelas #$id';
+      return c['name']?.toString() ?? tr('Kelas #$id', 'Class #$id');
     }).toList();
 
     if (names.length == 1) {
-      return '1 Kelas (${names.first})';
+      return tr('1 Kelas (${names.first})', '1 Class (${names.first})');
     }
-    return '${names.length} Kelas (${names.take(3).join(', ')}${names.length > 3 ? ', ...' : ''})';
+    return tr(
+      '${names.length} Kelas (${names.take(3).join(', ')}${names.length > 3 ? ', ...' : ''})',
+      '${names.length} Classes (${names.take(3).join(', ')}${names.length > 3 ? ', ...' : ''})',
+    );
   }
 
   Future<void> _showClassMultiSelectSheet(BuildContext context, bool isDark) async {
@@ -429,7 +433,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Pilih Sasaran Kelas Ujian',
+                                tr('Pilih Sasaran Kelas Ujian', 'Select Target Exam Classes'),
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
@@ -438,7 +442,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Pilih satu, beberapa, atau semua kelas',
+                                tr('Pilih satu, beberapa, atau semua kelas', 'Choose one, multiple, or all classes'),
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -461,7 +465,9 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                             });
                           },
                           child: Text(
-                            tempSelected.length == classes.length ? 'Batal Semua' : 'Pilih Semua',
+                            tempSelected.length == classes.length
+                                ? tr('Batal Semua', 'Clear All')
+                                : tr('Pilih Semua', 'Select All'),
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
@@ -483,8 +489,8 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                       children: [
                         // Option 1: Semua Kelas (Terbuka untuk Umum)
                         _buildClassCheckboxTile(
-                          label: 'Semua Kelas (Terbuka untuk Umum)',
-                          subtitle: 'Semua siswa di sekolah dapat mengikuti ujian ini',
+                          label: tr('Semua Kelas (Terbuka untuk Umum)', 'All Classes (Open to All)'),
+                          subtitle: tr('Semua siswa di sekolah dapat mengikuti ujian ini', 'All students in the school can take this exam'),
                           icon: Icons.public_rounded,
                           isSelected: isAllSelected,
                           isDark: isDark,
@@ -500,7 +506,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                           child: Text(
-                            'ATAU PILIH KELAS SPESIFIK (${classes.length} TERSEDIA):',
+                            tr('ATAU PILIH KELAS SPESIFIK (${classes.length} TERSEDIA):', 'OR SELECT SPECIFIC CLASSES (${classes.length} AVAILABLE):'),
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.bold,
@@ -513,7 +519,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                         // Individual Class Options
                         ...classes.map((c) {
                           final classId = int.tryParse(c['id']?.toString() ?? '') ?? 0;
-                          final className = c['name']?.toString() ?? 'Kelas';
+                          final className = c['name']?.toString() ?? tr('Kelas', 'Class');
                           final count = widget.controller.students.where((s) {
                             final sClassId = s['class_major_id'] ?? s['class_id'] ?? s['class_major']?['id'] ?? s['classes']?['id'];
                             return sClassId?.toString() == classId.toString();
@@ -524,7 +530,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                             padding: const EdgeInsets.only(bottom: 8),
                             child: _buildClassCheckboxTile(
                               label: className,
-                              subtitle: '$count Siswa Terdaftar',
+                              subtitle: tr('$count Siswa Terdaftar', '$count Registered Students'),
                               icon: Icons.school_rounded,
                               isSelected: isChecked,
                               isDark: isDark,
@@ -570,8 +576,8 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                         },
                         child: Text(
                           tempSelected.isEmpty
-                              ? 'Terapkan (Semua Kelas)'
-                              : 'Terapkan (${tempSelected.length} Kelas Dipilih)',
+                              ? tr('Terapkan (Semua Kelas)', 'Apply (All Classes)')
+                              : tr('Terapkan (${tempSelected.length} Kelas Dipilih)', 'Apply (${tempSelected.length} Classes Selected)'),
                           style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -729,8 +735,8 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
         Navigator.of(context).pop(true);
         AppNotification.showSuccess(
           context,
-          isEditing ? 'Ujian Diperbarui' : 'Ujian Berhasil Dibuat',
-          subtitle: '"$title" berhasil disimpan ke server.',
+          isEditing ? tr('Ujian Diperbarui', 'Exam Updated') : tr('Ujian Berhasil Dibuat', 'Exam Created'),
+          subtitle: tr('"$title" berhasil disimpan ke server.', '"$title" saved to server.'),
         );
       } else {
         setState(() {
@@ -768,7 +774,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                isEditing ? 'Edit Jadwal Ujian' : 'Buat Jadwal Ujian Baru',
+                isEditing ? tr('Edit Jadwal Ujian', 'Edit Exam Schedule') : tr('Buat Jadwal Ujian Baru', 'Create New Exam Schedule'),
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
@@ -797,7 +803,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                 ),
                 onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(false),
                 child: Text(
-                  'Batal',
+                  tr('Batal', 'Cancel'),
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -833,7 +839,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                         ),
                       )
                     : Text(
-                        isEditing ? 'Simpan Perubahan' : 'Buat Ujian Baru',
+                        isEditing ? tr('Simpan Perubahan', 'Save Changes') : tr('Buat Ujian Baru', 'Create New Exam'),
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
                       ),
               ),
@@ -881,35 +887,35 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                     ],
 
                     // 1. Judul Ujian
-                    _buildLabel('Judul Ujian *', isDark),
+                    _buildLabel(tr('Judul Ujian *', 'Exam Title *'), isDark),
                     TextFormField(
                       controller: _titleController,
                       inputFormatters: [LengthLimitingTextInputFormatter(255)],
                       onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
                       style: TextStyle(color: isDark ? Colors.white : const Color(0xFF0F172A), fontSize: 13.5),
                       decoration: _buildInputDecoration(
-                        hint: 'Contoh: PTS Matematika Wajib X-A',
+                        hint: tr('Contoh: PTS Matematika Wajib X-A', 'e.g. Midterm Math Grade 10-A'),
                         icon: Icons.title_rounded,
                         isDark: isDark,
                       ),
                       validator: (v) {
-                        if (v == null || v.trim().isEmpty) return 'Judul ujian wajib diisi';
-                        if (v.trim().length < 3) return 'Judul ujian minimal 3 karakter';
-                        if (v.trim().length > 255) return 'Judul ujian maksimal 255 karakter';
+                        if (v == null || v.trim().isEmpty) return tr('Judul ujian wajib diisi', 'Exam title is required');
+                        if (v.trim().length < 3) return tr('Judul ujian minimal 3 karakter', 'Exam title must be at least 3 characters');
+                        if (v.trim().length > 255) return tr('Judul ujian maksimal 255 karakter', 'Exam title max 255 characters');
                         return null;
                       },
                     ),
                     const SizedBox(height: 14),
 
                     // 2. Mata Pelajaran
-                    _buildLabel('Mata Pelajaran', isDark),
+                    _buildLabel(tr('Mata Pelajaran', 'Subject'), isDark),
                     TextFormField(
                       controller: _subjectController,
                       inputFormatters: [LengthLimitingTextInputFormatter(100)],
                       onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
                       style: TextStyle(color: isDark ? Colors.white : const Color(0xFF0F172A), fontSize: 13.5),
                       decoration: _buildInputDecoration(
-                        hint: 'Contoh: Matematika',
+                        hint: tr('Contoh: Matematika', 'e.g. Mathematics'),
                         icon: Icons.book_rounded,
                         isDark: isDark,
                       ),
@@ -917,7 +923,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                     const SizedBox(height: 14),
 
                     // 3. Link Soal CBT / URL
-                    _buildLabel('Link Soal / URL CBT *', isDark),
+                    _buildLabel(tr('Link Soal / URL CBT *', 'Exam Link / CBT URL *'), isDark),
                     TextFormField(
                       controller: _urlController,
                       keyboardType: TextInputType.url,
@@ -925,15 +931,15 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                       onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
                       style: TextStyle(color: isDark ? Colors.white : const Color(0xFF0F172A), fontSize: 13),
                       decoration: _buildInputDecoration(
-                        hint: 'https://docs.google.com/forms/d/... atau web CBT',
+                        hint: tr('https://docs.google.com/forms/d/... atau web CBT', 'https://docs.google.com/forms/d/... or CBT web'),
                         icon: Icons.link_rounded,
                         isDark: isDark,
                       ),
                       validator: (v) {
-                        if (v == null || v.trim().isEmpty) return 'URL soal ujian wajib diisi';
+                        if (v == null || v.trim().isEmpty) return tr('URL soal ujian wajib diisi', 'Exam URL is required');
                         final trimmed = v.trim();
                         if (!RegExp(r'^https?:\/\/.+', caseSensitive: false).hasMatch(trimmed)) {
-                          return 'Format URL tidak valid (harus diawali http:// atau https://)';
+                          return tr('Format URL tidak valid (harus diawali http:// atau https://)', 'Invalid URL format (must start with http:// or https://)');
                         }
                         return null;
                       },
@@ -942,7 +948,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
 
                     // 4. Target Kelas
                     ShieiSelectorField(
-                      label: 'Target Kelas',
+                      label: tr('Target Kelas', 'Target Classes'),
                       isDark: isDark,
                       prefixIcon: Icons.school_rounded,
                       valueText: _formatSelectedClassesText(),
@@ -954,9 +960,9 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _buildLabel('Tanggal Pelaksanaan Ujian *', isDark),
+                        _buildLabel(tr('Tanggal Pelaksanaan Ujian *', 'Exam Date *'), isDark),
                         Text(
-                          'Otomatis aktif sesuai jam',
+                          tr('Otomatis aktif sesuai jam', 'Auto-activates on schedule'),
                           style: TextStyle(fontSize: 10.5, color: isDark ? AppTheme.textSecondary : const Color(0xFF94A3B8)),
                         ),
                       ],
@@ -979,7 +985,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(_selectedDate),
+                                DateFormat('EEEE, d MMMM yyyy', LocaleController.instance.intlLocale).format(_selectedDate),
                                 style: TextStyle(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w600,
@@ -1002,7 +1008,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildLabel('Mulai (WIB) *', isDark),
+                              _buildLabel(tr('Mulai (WIB) *', 'Start (WIB) *'), isDark),
                               InkWell(
                                 onTap: _pickStartTime,
                                 borderRadius: BorderRadius.circular(12),
@@ -1040,7 +1046,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildLabel('Selesai (WIB) *', isDark),
+                              _buildLabel(tr('Selesai (WIB) *', 'End (WIB) *'), isDark),
                               InkWell(
                                 onTap: _pickEndTime,
                                 borderRadius: BorderRadius.circular(12),
@@ -1090,7 +1096,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Durasi: ${FormatUtils.formatDurationHoursMinutes(_durationMinutes)}',
+                              tr('Durasi: ${FormatUtils.formatDurationHoursMinutes(_durationMinutes)}', 'Duration: ${FormatUtils.formatDurationHoursMinutes(_durationMinutes)}'),
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
@@ -1104,9 +1110,9 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                               color: const Color(0xFFEA580C).withValues(alpha: 0.18),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Text(
-                              'Auto Hitung',
-                              style: TextStyle(
+                            child: Text(
+                              tr('Auto Hitung', 'Auto Calc'),
+                              style: const TextStyle(
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFFEA580C),
@@ -1119,7 +1125,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                     const SizedBox(height: 14),
 
                     // 7. Mode Keamanan Token (Sliding TabBar Pill Slider)
-                    _buildLabel('Mode Keamanan Token', isDark),
+                    _buildLabel(tr('Mode Keamanan Token', 'Token Security Mode'), isDark),
                     Container(
                       height: 42,
                       padding: const EdgeInsets.all(4),
@@ -1150,10 +1156,10 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                         labelColor: isDark ? Colors.white : const Color(0xFFEA580C),
                         unselectedLabelColor: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
                         labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5),
-                        tabs: const [
-                          Tab(text: 'Tetap'),
-                          Tab(text: 'Putar 5 Mnt'),
-                          Tab(text: 'Tanpa Token'),
+                        tabs: [
+                          Tab(text: tr('Tetap', 'Static')),
+                          Tab(text: tr('Putar 5 Mnt', 'Rotate 5m')),
+                          Tab(text: tr('Tanpa Token', 'No Token')),
                         ],
                       ),
                     ),
@@ -1167,7 +1173,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _buildLabel('Kode PIN Token *', isDark),
+                                _buildLabel(tr('Kode PIN Token *', 'Token PIN Code *'), isDark),
                                  TextFormField(
                                   controller: _tokenController,
                                   textCapitalization: TextCapitalization.characters,
@@ -1185,7 +1191,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                                     color: Color(0xFFF97316),
                                   ),
                                   decoration: _buildInputDecoration(
-                                    hint: '6 digit PIN',
+                                    hint: tr('6 digit PIN', '6-char PIN'),
                                     icon: Icons.key_rounded,
                                     isDark: isDark,
                                     counterText: '',
@@ -1193,10 +1199,10 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                                   validator: (v) {
                                     if (_tokenMode != 'none') {
                                       if (v == null || v.trim().isEmpty) {
-                                        return 'Kode token ujian wajib diisi';
+                                        return tr('Kode token ujian wajib diisi', 'Exam token code is required');
                                       }
                                       if (v.trim().length != 6) {
-                                        return 'Kode token harus tepat 6 karakter';
+                                        return tr('Kode token harus tepat 6 karakter', 'Token code must be exactly 6 characters');
                                       }
                                     }
                                     return null;
@@ -1219,7 +1225,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                                 ),
                               ),
                               icon: const Icon(Icons.shuffle_rounded, size: 16),
-                              label: const Text('Acak PIN', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                              label: Text(tr('Acak PIN', 'Randomize'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                               onPressed: _generateRandomToken,
                             ),
                           ),
@@ -1252,7 +1258,7 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    _isActive ? 'Status: Aktif' : 'Status: Nonaktif',
+                                    _isActive ? tr('Status: Aktif', 'Status: Active') : tr('Status: Nonaktif', 'Status: Inactive'),
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
@@ -1261,8 +1267,8 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                                   ),
                                   Text(
                                     _isActive
-                                        ? 'Ujian dapat diakses siswa sesuai jadwal'
-                                        : 'Ujian dinonaktifkan secara manual',
+                                        ? tr('Ujian dapat diakses siswa sesuai jadwal', 'Exam is accessible to students on schedule')
+                                        : tr('Ujian dinonaktifkan secara manual', 'Exam is manually deactivated'),
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1297,7 +1303,10 @@ class _ExamFormDialogState extends State<ExamFormDialog> with TickerProviderStat
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
-                                'Status pelaksanaan ujian akan otomatis aktif dan selesai mengikuti tanggal & rentang jam pengerjaan yang ditentukan.',
+                                tr(
+                                  'Status pelaksanaan ujian akan otomatis aktif dan selesai mengikuti tanggal & rentang jam pengerjaan yang ditentukan.',
+                                  'Exam status will automatically activate and end according to the configured date and time window.',
+                                ),
                                 style: TextStyle(
                                   fontSize: 11,
                                   height: 1.35,

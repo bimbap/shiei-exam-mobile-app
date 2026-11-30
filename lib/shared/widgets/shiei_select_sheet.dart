@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../theme/app_theme.dart';
 import 'shiei_bottom_sheet.dart';
 import 'shiei_checkbox.dart';
@@ -34,7 +35,7 @@ class ShieiSelectSheet<T> extends StatefulWidget {
   final List<ShieiSelectItem<T>> items;
   final T? selectedValue;
   final bool showSearch;
-  final String searchHint;
+  final String? searchHint;
 
   const ShieiSelectSheet({
     super.key,
@@ -45,7 +46,7 @@ class ShieiSelectSheet<T> extends StatefulWidget {
     required this.items,
     this.selectedValue,
     this.showSearch = false,
-    this.searchHint = 'Cari opsi...',
+    this.searchHint,
   });
 
   /// Safely dismisses the software keyboard only if it is currently visible,
@@ -71,7 +72,7 @@ class ShieiSelectSheet<T> extends StatefulWidget {
     required List<ShieiSelectItem<T>> items,
     T? selectedValue,
     bool? showSearch,
-    String searchHint = 'Cari...',
+    String? searchHint,
   }) async {
     // Dismiss keyboard with smooth animation only if it is currently visible; otherwise open instantly
     await dismissKeyboardIfNeeded(context);
@@ -247,7 +248,7 @@ class _ShieiSelectSheetState<T> extends State<ShieiSelectSheet<T>> {
                   color: isDark ? Colors.white : const Color(0xFF0F172A),
                 ),
                 decoration: InputDecoration(
-                  hintText: widget.searchHint,
+                  hintText: widget.searchHint ?? tr('Cari opsi...', 'Search options...'),
                   hintStyle: TextStyle(
                     fontSize: 12.5,
                     color: isDark ? AppTheme.textSecondary : const Color(0xFF94A3B8),
@@ -314,7 +315,7 @@ class _ShieiSelectSheetState<T> extends State<ShieiSelectSheet<T>> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Tidak ada opsi yang cocok',
+                    tr('Tidak ada opsi yang cocok', 'No matching options'),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -323,7 +324,10 @@ class _ShieiSelectSheetState<T> extends State<ShieiSelectSheet<T>> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Coba gunakan kata kunci pencarian yang berbeda',
+                    tr(
+                      'Coba gunakan kata kunci pencarian yang berbeda',
+                      'Try using a different search keyword',
+                    ),
                     style: TextStyle(
                       fontSize: 11,
                       color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -502,7 +506,7 @@ class ShieiMultiSelectSheet<T> extends StatefulWidget {
   final List<ShieiSelectItem<T>> items;
   final List<T> initialSelectedValues;
   final bool showSearch;
-  final String searchHint;
+  final String? searchHint;
 
   const ShieiMultiSelectSheet({
     super.key,
@@ -511,7 +515,7 @@ class ShieiMultiSelectSheet<T> extends StatefulWidget {
     required this.items,
     this.initialSelectedValues = const [],
     this.showSearch = false,
-    this.searchHint = 'Cari opsi...',
+    this.searchHint,
   });
 
   static Future<List<T>?> show<T>({
@@ -521,7 +525,7 @@ class ShieiMultiSelectSheet<T> extends StatefulWidget {
     required List<ShieiSelectItem<T>> items,
     List<T> initialSelectedValues = const [],
     bool? showSearch,
-    String searchHint = 'Cari...',
+    String? searchHint,
   }) async {
     // Dismiss keyboard with smooth animation only if it is currently visible; otherwise open instantly
     await ShieiSelectSheet.dismissKeyboardIfNeeded(context);
@@ -661,7 +665,9 @@ class _ShieiMultiSelectSheetState<T> extends State<ShieiMultiSelectSheet<T>> {
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: Text(
-                    isAllSelected ? 'Batal Semua' : 'Pilih Semua',
+                    isAllSelected
+                        ? tr('Batal Semua', 'Deselect All')
+                        : tr('Pilih Semua', 'Select All'),
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -685,7 +691,7 @@ class _ShieiMultiSelectSheetState<T> extends State<ShieiMultiSelectSheet<T>> {
                   color: isDark ? Colors.white : const Color(0xFF0F172A),
                 ),
                 decoration: InputDecoration(
-                  hintText: widget.searchHint,
+                  hintText: widget.searchHint ?? tr('Cari opsi...', 'Search options...'),
                   hintStyle: TextStyle(
                     fontSize: 12.5,
                     color: isDark ? AppTheme.textSecondary : const Color(0xFF94A3B8),
@@ -748,9 +754,9 @@ class _ShieiMultiSelectSheetState<T> extends State<ShieiMultiSelectSheet<T>> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text(
-                  'Terapkan Pilihan',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                Text(
+                  tr('Terapkan Pilihan', 'Apply Selection'),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                 ),
                 if (_selectedValues.isNotEmpty) ...[
                   const SizedBox(width: 8),
@@ -989,7 +995,7 @@ class _ShieiSelectorFieldState<T> extends State<ShieiSelectorField<T>> {
                       ],
                       Expanded(
                         child: Text(
-                          hasValue ? widget.valueText! : (widget.placeholder ?? 'Pilih opsi...'),
+                          hasValue ? widget.valueText! : (widget.placeholder ?? tr('Pilih opsi...', 'Select option...')),
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: hasValue ? FontWeight.w600 : FontWeight.normal,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/app_notification.dart';
 import '../../../shared/widgets/shiei_select_sheet.dart';
@@ -87,14 +88,17 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
 
     final selectedClassId = await ShieiSelectSheet.show<int?>(
       context: context,
-      title: 'Tugaskan Sebagai Wali Kelas',
-      subtitle: 'Pilih kelas yang akan dibina oleh ${_currentStaff['name'] ?? 'guru ini'}',
+      title: tr('Tugaskan Sebagai Wali Kelas', 'Assign as Homeroom Teacher'),
+      subtitle: tr(
+        'Pilih kelas yang akan dibina oleh ${_currentStaff['name'] ?? 'guru ini'}',
+        'Select the class to be advised by ${_currentStaff['name'] ?? 'this teacher'}',
+      ),
       selectedValue: currentClassId,
       items: [
-        const ShieiSelectItem<int?>(
+        ShieiSelectItem<int?>(
           value: null,
-          label: 'Lepaskan Tugas Wali Kelas (Non-Aktif)',
-          subtitle: 'Guru hanya mengajar dan tidak membina kelas',
+          label: tr('Lepaskan Tugas Wali Kelas (Non-Aktif)', 'Remove Homeroom Assignment'),
+          subtitle: tr('Guru hanya mengajar dan tidak membina kelas', 'Teacher teaches only without a homeroom class'),
           icon: Icons.link_off_rounded,
         ),
         ...availableClasses.map((c) {
@@ -104,12 +108,12 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
               c['teacher_name']?.toString();
           return ShieiSelectItem<int?>(
             value: cId,
-            label: c['name']?.toString() ?? 'Kelas',
+            label: c['name']?.toString() ?? tr('Kelas', 'Class'),
             subtitle: isSame
-                ? 'Sedang Ditugaskan ke Guru Ini'
+                ? tr('Sedang Ditugaskan ke Guru Ini', 'Currently Assigned to This Teacher')
                 : (existingTeacher != null
-                    ? 'Wali Kelas Saat Ini: $existingTeacher'
-                    : 'Belum Ada Wali Kelas'),
+                    ? tr('Wali Kelas Saat Ini: $existingTeacher', 'Current Homeroom: $existingTeacher')
+                    : tr('Belum Ada Wali Kelas', 'No Homeroom Teacher Yet')),
             icon: Icons.meeting_room_outlined,
           );
         }),
@@ -136,15 +140,15 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
         _syncFromController();
         AppNotification.showSuccess(
           this.context,
-          'Penugasan Wali Kelas Diperbarui',
+          tr('Penugasan Wali Kelas Diperbarui', 'Homeroom Assignment Updated'),
           subtitle: targetId != null
-              ? 'Guru berhasil ditugaskan sebagai Wali Kelas.'
-              : 'Penugasan Wali Kelas berhasil dilepas.',
+              ? tr('Guru berhasil ditugaskan sebagai Wali Kelas.', 'Teacher successfully assigned as Homeroom Teacher.')
+              : tr('Penugasan Wali Kelas berhasil dilepas.', 'Homeroom assignment removed successfully.'),
         );
       } else {
         AppNotification.showError(
           this.context,
-          'Gagal Mengatur Wali Kelas',
+          tr('Gagal Mengatur Wali Kelas', 'Failed to Set Homeroom Teacher'),
           subtitle: err,
         );
       }
@@ -153,7 +157,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
 
   Future<void> _confirmUnlinkClass(Map<String, dynamic> assignedClass) async {
     final isDark = AppTheme.isDark(context);
-    final className = assignedClass['name'] ?? 'ini';
+    final className = assignedClass['name'] ?? tr('ini', 'this');
     final classId = assignedClass['id'] as int?;
     if (classId == null) return;
 
@@ -162,15 +166,18 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: isDark ? AppTheme.surfaceDark : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.link_off_rounded, color: AppTheme.dangerRed, size: 24),
-            SizedBox(width: 10),
-            Text('Lepas Wali Kelas', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const Icon(Icons.link_off_rounded, color: AppTheme.dangerRed, size: 24),
+            const SizedBox(width: 10),
+            Text(tr('Lepas Wali Kelas', 'Unassign Homeroom'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
           ],
         ),
         content: Text(
-          'Apakah Anda yakin ingin melepas penugasan wali kelas untuk Kelas $className dari guru ini?',
+          tr(
+            'Apakah Anda yakin ingin melepas penugasan wali kelas untuk Kelas $className dari guru ini?',
+            'Are you sure you want to unassign homeroom duties for Class $className from this teacher?',
+          ),
           style: TextStyle(
             fontSize: 13,
             color: isDark ? AppTheme.textSecondary : const Color(0xFF475569),
@@ -180,7 +187,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
-              'Batal',
+              tr('Batal', 'Cancel'),
               style: TextStyle(color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B)),
             ),
           ),
@@ -192,7 +199,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
               elevation: 0,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Lepas Penugasan'),
+            child: Text(tr('Lepas Penugasan', 'Unassign')),
           ),
         ],
       ),
@@ -205,13 +212,16 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
         _syncFromController();
         AppNotification.showSuccess(
           context,
-          'Wali Kelas Dilepas',
-          subtitle: 'Penugasan wali kelas untuk Kelas $className berhasil dilepas.',
+          tr('Wali Kelas Dilepas', 'Homeroom Unassigned'),
+          subtitle: tr(
+            'Penugasan wali kelas untuk Kelas $className berhasil dilepas.',
+            'Homeroom assignment for Class $className has been removed.',
+          ),
         );
       } else {
         AppNotification.showError(
           context,
-          'Gagal Melepas Wali Kelas',
+          tr('Gagal Melepas Wali Kelas', 'Failed to Unassign Homeroom'),
           subtitle: err,
         );
       }
@@ -222,13 +232,13 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
   Widget build(BuildContext context) {
     final isDark = AppTheme.isDark(context);
     final staffId = _currentStaff['id'];
-    final name = _currentStaff['name']?.toString() ?? 'Profil Staf';
+    final name = _currentStaff['name']?.toString() ?? tr('Profil Staf', 'Staff Profile');
     final nip = _currentStaff['nip']?.toString().trim();
     final hasNip = nip != null && nip.isNotEmpty && nip != '-';
     final rawUsername = _currentStaff['username']?.toString().trim();
     final username = (rawUsername != null && rawUsername.isNotEmpty && rawUsername != '-')
         ? rawUsername
-        : (name.isNotEmpty && name != 'Profil Staf' ? name : '-');
+        : (name.isNotEmpty && name != tr('Profil Staf', 'Staff Profile') ? name : '-');
     final email = _currentStaff['email']?.toString() ?? '';
     final role = _currentStaff['role']?.toString().toLowerCase() ?? 'teacher';
     final isAdmin = role == 'school_admin' || role == 'super_admin';
@@ -241,28 +251,28 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
     IconData roleIcon;
 
     if (isAdmin) {
-      roleBadgeTitle = 'Administrator Sekolah';
+      roleBadgeTitle = tr('Administrator Sekolah', 'School Administrator');
       themeColor = const Color(0xFFF59E0B);
       roleIcon = Icons.admin_panel_settings_rounded;
     } else {
       switch (subRole.toLowerCase()) {
         case 'kepala_sekolah':
-          roleBadgeTitle = 'Kepala Sekolah';
+          roleBadgeTitle = tr('Kepala Sekolah', 'Principal');
           themeColor = const Color(0xFF6366F1);
           roleIcon = Icons.military_tech_rounded;
           break;
         case 'wakil_kepala_sekolah':
-          roleBadgeTitle = 'Wakil Kepala Sekolah';
+          roleBadgeTitle = tr('Wakil Kepala Sekolah', 'Vice Principal');
           themeColor = const Color(0xFF3B82F6);
           roleIcon = Icons.supervisor_account_rounded;
           break;
         case 'karyawan':
-          roleBadgeTitle = 'Karyawan / Staf TU';
+          roleBadgeTitle = tr('Karyawan / Staf TU', 'Admin Staff');
           themeColor = const Color(0xFFF97316);
           roleIcon = Icons.work_outline_rounded;
           break;
         default:
-          roleBadgeTitle = 'Guru Pengajar';
+          roleBadgeTitle = tr('Guru Pengajar', 'Teacher');
           themeColor = const Color(0xFF10B981);
           roleIcon = Icons.school_rounded;
       }
@@ -305,7 +315,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
     if (_currentStaff['created_at'] != null) {
       try {
         final dt = DateTime.parse(_currentStaff['created_at'].toString()).toLocal();
-        joinDateFormatted = DateFormat('d MMMM yyyy', 'id_ID').format(dt);
+        joinDateFormatted = DateFormat('d MMMM yyyy', LocaleController.instance.intlLocale).format(dt);
       } catch (_) {
         joinDateFormatted = _currentStaff['created_at'].toString();
       }
@@ -317,13 +327,13 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
       backgroundColor: AppTheme.background(context),
       appBar: AppBar(
         title: Text(
-          isAdmin ? 'Detail Administrator' : 'Detail Guru & Staf',
+          isAdmin ? tr('Detail Administrator', 'Administrator Details') : tr('Detail Guru & Staf', 'Teacher & Staff Details'),
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Segarkan Data',
+            tooltip: tr('Segarkan Data', 'Refresh Data'),
             onPressed: () async {
               await widget.controller.loadTeachers();
               await widget.controller.loadAllUsers();
@@ -333,8 +343,8 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                 _syncFromController();
                 AppNotification.showSuccess(
                   this.context,
-                  'Data Disinkronkan',
-                  subtitle: 'Informasi akun berhasil diperbarui.',
+                  tr('Data Disinkronkan', 'Data Synced'),
+                  subtitle: tr('Informasi akun berhasil diperbarui.', 'Account information updated successfully.'),
                 );
               }
             },
@@ -342,7 +352,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
           if (widget.controller.isAdmin) ...[
             IconButton(
               icon: const Icon(Icons.edit_outlined),
-              tooltip: 'Edit Profil',
+              tooltip: tr('Edit Profil', 'Edit Profile'),
               onPressed: () async {
                 final res = await UserFormDialog.show(
                   context: context,
@@ -358,14 +368,19 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
             if (!isSelf)
               IconButton(
                 icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444)),
-                tooltip: 'Hapus Akun',
+                tooltip: tr('Hapus Akun', 'Delete Account'),
                 onPressed: () async {
                   final deleted = await ConfirmDeleteDialog.show(
                     context: context,
-                    title: isAdmin ? 'Hapus Akun Administrator?' : 'Hapus Akun Guru & Staf?',
-                    itemType: 'Nama Akun',
+                    title: isAdmin
+                        ? tr('Hapus Akun Administrator?', 'Delete Administrator Account?')
+                        : tr('Hapus Akun Guru & Staf?', 'Delete Teacher/Staff Account?'),
+                    itemType: tr('Nama Akun', 'Account Name'),
                     itemName: name,
-                    message: 'Akun ini beserta seluruh data penugasan terkait akan dihapus secara permanen dari server sekolah.',
+                    message: tr(
+                      'Akun ini beserta seluruh data penugasan terkait akan dihapus secara permanen dari server sekolah.',
+                      'This account and all associated assignment records will be permanently deleted from the school server.',
+                    ),
                     onConfirm: () => widget.controller.deleteUser(_currentStaff['id']),
                   );
                   if (!context.mounted) return;
@@ -398,7 +413,9 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                     Icon(roleIcon, size: 13, color: themeColor),
                     const SizedBox(width: 5),
                     Text(
-                      isAdmin ? 'PROFIL ADMINISTRATOR SEKOLAH' : 'PROFIL GURU & TENAGA PENDIDIK',
+                      isAdmin
+                          ? tr('PROFIL ADMINISTRATOR SEKOLAH', 'SCHOOL ADMINISTRATOR PROFILE')
+                          : tr('PROFIL GURU & TENAGA PENDIDIK', 'TEACHER & STAFF PROFILE'),
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
@@ -502,7 +519,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                                   const Icon(Icons.meeting_room_outlined, size: 11, color: Color(0xFF3B82F6)),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'Wali Kelas $assignedClassName',
+                                    tr('Wali Kelas $assignedClassName', 'Homeroom $assignedClassName'),
                                     style: const TextStyle(
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.bold,
@@ -525,7 +542,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                                   Icon(Icons.person_rounded, size: 11, color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B)),
                                   const SizedBox(width: 3),
                                   Text(
-                                    'Akun Anda',
+                                    tr('Akun Anda', 'Your Account'),
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w600,
@@ -547,13 +564,13 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
 
           // 3. Section: Informasi Identitas & Kontak Kepegawaian
           _buildCompactSection(
-            title: 'Informasi Identitas & Kontak',
+            title: tr('Informasi Identitas & Kontak', 'Identity & Contact Information'),
             icon: Icons.badge_outlined,
             isDark: isDark,
             children: [
               _buildCompactRow(
                 icon: Icons.person_outline_rounded,
-                label: 'Nama Lengkap',
+                label: tr('Nama Lengkap', 'Full Name'),
                 isDark: isDark,
                 valueWidget: Text(
                   name,
@@ -566,16 +583,16 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
               ),
               _buildCompactRow(
                 icon: Icons.credit_card_rounded,
-                label: 'NIP Pegawai',
+                label: tr('NIP Pegawai', 'Employee ID (NIP)'),
                 isDark: isDark,
                 onTap: hasNip
-                    ? () => _copyToClipboard(nip, 'NIP Disalin', 'NIP $nip disimpan ke clipboard.')
+                    ? () => _copyToClipboard(nip, tr('NIP Disalin', 'NIP Copied'), tr('NIP $nip disimpan ke clipboard.', 'NIP $nip copied to clipboard.'))
                     : null,
                 valueWidget: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      hasNip ? nip : 'Belum Ditentukan',
+                      hasNip ? nip : tr('Belum Ditentukan', 'Not Set'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -593,9 +610,9 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
               ),
               _buildCompactRow(
                 icon: Icons.alternate_email_rounded,
-                label: 'Akun / Nama Pengguna',
+                label: tr('Akun / Nama Pengguna', 'Account / Username'),
                 isDark: isDark,
-                onTap: () => _copyToClipboard('@$username', 'Nama Pengguna Disalin', 'Nama pengguna @$username disimpan ke papan klip.'),
+                onTap: () => _copyToClipboard('@$username', tr('Nama Pengguna Disalin', 'Username Copied'), tr('Nama pengguna @$username disimpan ke papan klip.', 'Username @$username copied to clipboard.')),
                 valueWidget: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -614,16 +631,16 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
               ),
               _buildCompactRow(
                 icon: Icons.email_outlined,
-                label: 'Alamat Email',
+                label: tr('Alamat Email', 'Email Address'),
                 isDark: isDark,
                 onTap: (email.isNotEmpty && email != '-')
-                    ? () => _copyToClipboard(email, 'Email Disalin', email)
+                    ? () => _copyToClipboard(email, tr('Email Disalin', 'Email Copied'), email)
                     : null,
                 valueWidget: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      (email.isNotEmpty && email != '-') ? email : 'Tidak Ada Email',
+                      (email.isNotEmpty && email != '-') ? email : tr('Tidak Ada Email', 'No Email'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
@@ -641,7 +658,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
               ),
               _buildCompactRow(
                 icon: Icons.apartment_rounded,
-                label: 'Sekolah Induk',
+                label: tr('Sekolah Induk', 'Home School'),
                 isDark: isDark,
                 valueWidget: Text(
                   schoolName,
@@ -654,7 +671,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
               ),
               _buildCompactRow(
                 icon: Icons.calendar_today_rounded,
-                label: 'Terdaftar Sejak',
+                label: tr('Terdaftar Sejak', 'Registered Since'),
                 showDivider: false,
                 isDark: isDark,
                 valueWidget: Text(
@@ -674,7 +691,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
           if (!isAdmin) ...[
             // Teacher: Homeroom Class Assignment
             _buildCompactSection(
-              title: 'Tugas Pembinaan Kelas (Wali Kelas)',
+              title: tr('Tugas Pembinaan Kelas (Wali Kelas)', 'Homeroom Class Assignment'),
               icon: Icons.meeting_room_outlined,
               isDark: isDark,
               children: [
@@ -702,7 +719,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                                   Row(
                                     children: [
                                       Text(
-                                        'Kelas ${assignedClass['name'] ?? assignedClassName}',
+                                        tr('Kelas ${assignedClass['name'] ?? assignedClassName}', 'Class ${assignedClass['name'] ?? assignedClassName}'),
                                         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                                       ),
                                       const SizedBox(width: 6),
@@ -712,9 +729,9 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                                           color: const Color(0xFF10B981).withValues(alpha: 0.12),
                                           borderRadius: BorderRadius.circular(6),
                                         ),
-                                        child: const Text(
-                                          'WALI KELAS AKTIF',
-                                          style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Color(0xFF10B981)),
+                                        child: Text(
+                                          tr('WALI KELAS AKTIF', 'ACTIVE HOMEROOM'),
+                                          style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Color(0xFF10B981)),
                                         ),
                                       ),
                                     ],
@@ -727,7 +744,10 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                                         return sCid?.toString() == assignedClass?['id']?.toString();
                                       }).length;
                                       return Text(
-                                        'Membina $enrolledCount Siswa terdaftar pada kelas ini',
+                                        tr(
+                                          'Membina $enrolledCount Siswa terdaftar pada kelas ini',
+                                          'Advising $enrolledCount students enrolled in this class',
+                                        ),
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -752,7 +772,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                                   foregroundColor: const Color(0xFF3B82F6),
                                 ),
                                 icon: const Icon(Icons.open_in_new_rounded, size: 15),
-                                label: const Text('Buka Detail Kelas', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                                label: Text(tr('Buka Detail Kelas', 'Open Class Details'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                                 onPressed: () {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
@@ -776,7 +796,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                 ),
                                 icon: const Icon(Icons.link_off_rounded, size: 18, color: AppTheme.dangerRed),
-                                tooltip: 'Lepaskan Wali Kelas',
+                                tooltip: tr('Lepaskan Wali Kelas', 'Unassign Homeroom Teacher'),
                                 onPressed: () => _confirmUnlinkClass(assignedClass!),
                               ),
                             ],
@@ -809,13 +829,16 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
-                                    'Belum Ditugaskan Sebagai Wali Kelas',
-                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                                  Text(
+                                    tr('Belum Ditugaskan Sebagai Wali Kelas', 'Not Assigned as Homeroom Teacher'),
+                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Guru ini saat ini fokus sebagai tenaga pengajar / pengawas ujian.',
+                                    tr(
+                                      'Guru ini saat ini fokus sebagai tenaga pengajar / pengawas ujian.',
+                                      'This teacher currently focuses on teaching and exam proctoring.',
+                                    ),
                                     style: TextStyle(
                                       fontSize: 11.5,
                                       color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -838,7 +861,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                                 foregroundColor: const Color(0xFF10B981),
                               ),
                               icon: const Icon(Icons.add_link_rounded, size: 16),
-                              label: const Text('Tugaskan Sebagai Wali Kelas', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                              label: Text(tr('Tugaskan Sebagai Wali Kelas', 'Assign as Homeroom Teacher'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                               onPressed: () => _openClassAssignSheet(context, isDark),
                             ),
                           ),
@@ -853,15 +876,15 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
 
             // Teacher: Proctored & Created Exams (Penugasan Ujian)
             _buildCompactSection(
-              title: 'Penugasan Ujian (Pengawas & Pembuat)',
+              title: tr('Penugasan Ujian (Pengawas & Pembuat)', 'Exam Assignments (Proctor & Creator)'),
               icon: Icons.assignment_outlined,
               isDark: isDark,
               children: [
                 if (proctoredExams.isNotEmpty) ...[
                   ...proctoredExams.map((exam) {
                     final isLast = exam == proctoredExams.last;
-                    final title = exam['title']?.toString() ?? 'Ujian';
-                    final subject = exam['subject']?.toString() ?? exam['code']?.toString() ?? 'Umum';
+                    final title = exam['title']?.toString() ?? tr('Ujian', 'Exam');
+                    final subject = exam['subject']?.toString() ?? exam['code']?.toString() ?? tr('Umum', 'General');
                     final status = exam['status']?.toString().toLowerCase() ?? 'active';
                     final isActive = exam['is_active'] ?? (status == 'active');
 
@@ -912,9 +935,9 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                                     color: const Color(0xFF6366F1).withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
-                                  child: const Text(
-                                    'PEMBUAT UJIAN',
-                                    style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF6366F1)),
+                                  child: Text(
+                                    tr('PEMBUAT UJIAN', 'EXAM CREATOR'),
+                                    style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF6366F1)),
                                   ),
                                 ),
                               ],
@@ -926,16 +949,16 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                                     color: const Color(0xFF10B981).withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
-                                  child: const Text(
-                                    'PENGAWAS',
-                                    style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF10B981)),
+                                  child: Text(
+                                    tr('PENGAWAS', 'PROCTOR'),
+                                    style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF10B981)),
                                   ),
                                 ),
                               ],
                             ],
                           ),
                           subtitle: Text(
-                            'Mapel: $subject • ${isActive ? 'Aktif' : 'Selesai'}',
+                            tr('Mapel: $subject • ${isActive ? 'Aktif' : 'Selesai'}', 'Subject: $subject • ${isActive ? 'Active' : 'Finished'}'),
                             style: TextStyle(
                               fontSize: 11,
                               color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -972,7 +995,10 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Belum ada penugasan mengawas atau pembuatan ujian aktif.',
+                            tr(
+                              'Belum ada penugasan mengawas atau pembuatan ujian aktif.',
+                              'No active proctoring or exam creation assignments yet.',
+                            ),
                             style: TextStyle(
                               fontSize: 12,
                               color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -988,36 +1014,48 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
           ] else ...[
             // Admin: System Authority & Privileges
             _buildCompactSection(
-              title: 'Hak Akses & Otoritas Sistem',
+              title: tr('Hak Akses & Otoritas Sistem', 'System Access & Authority'),
               icon: Icons.security_rounded,
               isDark: isDark,
               children: [
                 _buildAuthorityItem(
                   icon: Icons.lock_reset_rounded,
                   color: const Color(0xFF8B5CF6),
-                  title: 'Manajemen Ujian & Token Keamanan',
-                  desc: 'Rotasi dynamic token kiosk, reset darurat, dan supervisi anti-curang.',
+                  title: tr('Manajemen Ujian & Token Keamanan', 'Exam & Security Token Management'),
+                  desc: tr(
+                    'Rotasi dynamic token kiosk, reset darurat, dan supervisi anti-curang.',
+                    'Dynamic kiosk token rotation, emergency reset, and anti-cheating supervision.',
+                  ),
                   isDark: isDark,
                 ),
                 _buildAuthorityItem(
                   icon: Icons.phonelink_lock_rounded,
                   color: const Color(0xFF3B82F6),
-                  title: 'Binding Perangkat & Hardware Kiosk',
-                  desc: 'Membuka kunci HP siswa, reset serial binding, dan proteksi multi-device.',
+                  title: tr('Binding Perangkat & Hardware Kiosk', 'Device Binding & Kiosk Hardware'),
+                  desc: tr(
+                    'Membuka kunci HP siswa, reset serial binding, dan proteksi multi-device.',
+                    'Unlock student devices, reset hardware serial binding, and multi-device protection.',
+                  ),
                   isDark: isDark,
                 ),
                 _buildAuthorityItem(
                   icon: Icons.school_rounded,
                   color: const Color(0xFF10B981),
-                  title: 'Pengelolaan Siswa, Guru & Kelas',
-                  desc: 'Membuat akun, mutasi kelas siswa, dan penugasan Wali Kelas.',
+                  title: tr('Pengelolaan Siswa, Guru & Kelas', 'Student, Teacher & Class Management'),
+                  desc: tr(
+                    'Membuat akun, mutasi kelas siswa, dan penugasan Wali Kelas.',
+                    'Create accounts, transfer students between classes, and assign homeroom teachers.',
+                  ),
                   isDark: isDark,
                 ),
                 _buildAuthorityItem(
                   icon: Icons.verified_user_rounded,
                   color: const Color(0xFFF59E0B),
-                  title: 'Konfigurasi Lisensi Sekolah SHIEI',
-                  desc: 'Supervisi hak cipta, sinkronisasi offline-first, dan lisensi instansi.',
+                  title: tr('Konfigurasi Lisensi Sekolah SHIEI', 'SHIEI School License Configuration'),
+                  desc: tr(
+                    'Supervisi hak cipta, sinkronisasi offline-first, dan lisensi instansi.',
+                    'License supervision, offline-first synchronization, and institutional licensing.',
+                  ),
                   isDark: isDark,
                   showDivider: false,
                 ),
@@ -1027,7 +1065,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
 
             // Admin: Quick School Statistics Overview
             _buildCompactSection(
-              title: 'Ringkasan Data Sekolah Saat Ini',
+              title: tr('Ringkasan Data Sekolah Saat Ini', 'Current School Data Overview'),
               icon: Icons.analytics_outlined,
               isDark: isDark,
               children: [
@@ -1037,7 +1075,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                     children: [
                       Expanded(
                         child: _buildMiniStat(
-                          label: 'Total Siswa',
+                          label: tr('Total Siswa', 'Total Students'),
                           value: '${widget.controller.students.length}',
                           color: const Color(0xFF8B5CF6),
                           icon: Icons.people_outline_rounded,
@@ -1047,7 +1085,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: _buildMiniStat(
-                          label: 'Guru & Staf',
+                          label: tr('Guru & Staf', 'Teachers & Staff'),
                           value: '${widget.controller.teachers.length}',
                           color: const Color(0xFF10B981),
                           icon: Icons.badge_outlined,
@@ -1057,7 +1095,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: _buildMiniStat(
-                          label: 'Kelas',
+                          label: tr('Kelas', 'Classes'),
                           value: '${widget.controller.classes.length}',
                           color: const Color(0xFF3B82F6),
                           icon: Icons.meeting_room_outlined,
@@ -1067,7 +1105,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: _buildMiniStat(
-                          label: 'Ujian Aktif',
+                          label: tr('Ujian Aktif', 'Active Exams'),
                           value: '${widget.controller.activeExams.length}',
                           color: const Color(0xFFF59E0B),
                           icon: Icons.fact_check_outlined,
@@ -1097,7 +1135,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                     ),
                     icon: const Icon(Icons.edit_outlined, size: 16),
                     label: Text(
-                      isAdmin ? 'Edit Akun Admin' : 'Edit Profil Guru',
+                      isAdmin ? tr('Edit Akun Admin', 'Edit Admin Account') : tr('Edit Profil Guru', 'Edit Teacher Profile'),
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     ),
                     onPressed: () async {
@@ -1124,14 +1162,19 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 13),
                       ),
                       icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                      label: const Text('Hapus Akun', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                      label: Text(tr('Hapus Akun', 'Delete Account'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                       onPressed: () async {
                         final deleted = await ConfirmDeleteDialog.show(
                           context: context,
-                          title: isAdmin ? 'Hapus Akun Administrator?' : 'Hapus Akun Guru & Staf?',
-                          itemType: 'Nama Akun',
+                          title: isAdmin
+                              ? tr('Hapus Akun Administrator?', 'Delete Administrator Account?')
+                              : tr('Hapus Akun Guru & Staf?', 'Delete Teacher/Staff Account?'),
+                          itemType: tr('Nama Akun', 'Account Name'),
                           itemName: name,
-                          message: 'Akun ini beserta seluruh data penugasan terkait akan dihapus secara permanen dari server sekolah.',
+                          message: tr(
+                            'Akun ini beserta seluruh data penugasan terkait akan dihapus secara permanen dari server sekolah.',
+                            'This account and all associated assignment records will be permanently deleted from the school server.',
+                          ),
                           onConfirm: () => widget.controller.deleteUser(_currentStaff['id']),
                         );
                         if (!context.mounted) return;
@@ -1157,7 +1200,9 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                   ),
                   icon: const Icon(Icons.link_rounded, size: 17),
                   label: Text(
-                    assignedClass != null ? 'Ganti Penugasan Wali Kelas' : 'Tautkan Sebagai Wali Kelas',
+                    assignedClass != null
+                        ? tr('Ganti Penugasan Wali Kelas', 'Change Homeroom Assignment')
+                        : tr('Tautkan Sebagai Wali Kelas', 'Assign as Homeroom Teacher'),
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                   onPressed: () => _openClassAssignSheet(context, isDark),

@@ -7,6 +7,7 @@ import 'config/app_config.dart';
 import 'config/routes.dart';
 import 'core/api/api_client.dart';
 import 'core/auth/token_storage.dart';
+import 'core/i18n/locale_controller.dart';
 import 'core/lockdown/lockdown_service.dart';
 import 'core/lockdown/volume_lock_service.dart';
 import 'core/theme/theme_controller.dart';
@@ -31,10 +32,12 @@ void main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await initializeDateFormatting('id_ID', null);
+  await initializeDateFormatting('en_US', null);
   Intl.defaultLocale = 'id_ID';
   await AppConfig.init();
   await AppUpdateService.initPackageInfo();
   await ThemeController.instance.init();
+  await LocaleController.instance.init();
 
   // Handle single active session revocation globally
   ApiClient.onSessionTerminated = () {
@@ -62,13 +65,16 @@ class ShieiExamApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: ThemeController.instance,
+      listenable: Listenable.merge([
+        ThemeController.instance,
+        LocaleController.instance,
+      ]),
       builder: (context, _) {
         return MaterialApp(
           navigatorKey: appNavigatorKey,
           title: 'Shiei Exam',
           debugShowCheckedModeBanner: false,
-          locale: const Locale('id', 'ID'),
+          locale: LocaleController.instance.locale,
           supportedLocales: const [
             Locale('id', 'ID'),
             Locale('en', 'US'),
@@ -278,9 +284,12 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Menjaga Integritas, Mengawal Kejujuran Ujian',
-              style: TextStyle(fontSize: 12, color: AppTheme.primaryGlow),
+            Text(
+              tr(
+                'Menjaga Integritas, Mengawal Kejujuran Ujian',
+                'Guarding Integrity, Upholding Exam Honesty',
+              ),
+              style: const TextStyle(fontSize: 12, color: AppTheme.primaryGlow),
             ),
             const SizedBox(height: 26),
             const SizedBox(

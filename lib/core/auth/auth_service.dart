@@ -3,6 +3,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
 import '../api/api_client.dart';
 import '../api/endpoints.dart';
+import '../i18n/locale_controller.dart';
 import 'token_storage.dart';
 
 import '../lockdown/volume_lock_service.dart';
@@ -114,7 +115,13 @@ class AuthService {
         }
         return data;
       }
-      return {'status': 'error', 'message': 'Respons verifikasi perangkat tidak valid.'};
+      return {
+        'status': 'error',
+        'message': tr(
+          'Respons verifikasi perangkat tidak valid.',
+          'Invalid device verification response.',
+        ),
+      };
     } catch (e) {
       if (e is DioException) {
         final code = e.response?.statusCode;

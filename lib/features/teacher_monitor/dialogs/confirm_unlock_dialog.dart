@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 
 class ConfirmUnlockDialog extends StatelessWidget {
@@ -48,10 +49,9 @@ class ConfirmUnlockDialog extends StatelessWidget {
     if (raw.contains('WIB')) return raw;
     try {
       final dt = DateTime.parse(raw).toLocal();
-      const months = [
-        'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-        'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
-      ];
+      final months = LocaleController.instance.isEn
+          ? const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+          : const ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
       final day = dt.day;
       final month = months[dt.month - 1];
       final year = dt.year;
@@ -65,28 +65,28 @@ class ConfirmUnlockDialog extends StatelessWidget {
   }
 
   String _formatReason(String? reason) {
-    if (reason == null || reason.isEmpty) return 'Indikasi Pelanggaran Keamanan';
+    if (reason == null || reason.isEmpty) return tr('Indikasi Pelanggaran Keamanan', 'Security Violation Detected');
     final lower = reason.toLowerCase();
     if (lower.contains('proctor_kick') || lower.contains('kicked')) {
-      return 'Dikeluarkan Pengawas';
+      return tr('Dikeluarkan Pengawas', 'Removed by Proctor');
     } else if (lower.contains('split') || lower.contains('multi_window')) {
-      return 'Layar Terbelah (Split Screen)';
+      return tr('Layar Terbelah (Split Screen)', 'Split Screen');
     } else if (lower.contains('minimize')) {
-      return 'Keluar dari Aplikasi (Minimize)';
+      return tr('Keluar dari Aplikasi (Minimize)', 'App Minimized');
     } else if (lower.contains('app_switch') || lower.contains('switch')) {
-      return 'Pindah Aplikasi';
+      return tr('Pindah Aplikasi', 'App Switch');
     } else if (lower.contains('screenshot') || lower.contains('capture')) {
-      return 'Percobaan Screenshot Layar';
+      return tr('Percobaan Screenshot Layar', 'Screenshot Attempt');
     } else if (lower.contains('phone_call') || lower.contains('call')) {
-      return 'Panggilan Suara / Telepon Masuk';
+      return tr('Panggilan Suara / Telepon Masuk', 'Incoming Voice Call');
     } else if (lower.contains('bluetooth')) {
-      return 'Koneksi Bluetooth Aktif';
+      return tr('Koneksi Bluetooth Aktif', 'Bluetooth Enabled');
     } else if (lower.contains('external_display') || lower.contains('hdmi') || lower.contains('mirroring')) {
-      return 'Layar Eksternal / HDMI';
+      return tr('Layar Eksternal / HDMI', 'External Display / HDMI');
     } else if (lower.contains('overlay') || lower.contains('floating')) {
-      return 'Jendela Mengambang (Floating Window)';
+      return tr('Jendela Mengambang (Floating Window)', 'Floating Window');
     } else if (lower.contains('notification') || lower.contains('pulldown')) {
-      return 'Buka Bar Notifikasi';
+      return tr('Buka Bar Notifikasi', 'Notification Shade Opened');
     }
     return reason;
   }
@@ -138,7 +138,7 @@ class ConfirmUnlockDialog extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Buka Kunci Siswa?',
+                          tr('Buka Kunci Siswa?', 'Unlock Student?'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
@@ -147,7 +147,7 @@ class ConfirmUnlockDialog extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Konfirmasi Izin Melanjutkan Ujian',
+                          tr('Konfirmasi Izin Melanjutkan Ujian', 'Confirm Permission to Resume Exam'),
                           style: TextStyle(
                             fontSize: 11.5,
                             color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -278,7 +278,7 @@ class ConfirmUnlockDialog extends StatelessWidget {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              'Waktu Kejadian: ${formatTimestamp(timestamp)}',
+                              tr('Waktu Kejadian: ${formatTimestamp(timestamp)}', 'Incident Time: ${formatTimestamp(timestamp)}'),
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
@@ -318,9 +318,9 @@ class ConfirmUnlockDialog extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Peringatan Pengawas Ujian',
-                            style: TextStyle(
+                          Text(
+                            tr('Peringatan Pengawas Ujian', 'Exam Proctor Warning'),
+                            style: const TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w800,
                               color: Color(0xFFF59E0B),
@@ -328,7 +328,10 @@ class ConfirmUnlockDialog extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            'Pastikan Anda telah memeriksa keadaan fisik dan layar perangkat siswa secara langsung di ruangan sebelum mengizinkan siswa melanjutkan ujian.',
+                            tr(
+                              'Pastikan Anda telah memeriksa keadaan fisik dan layar perangkat siswa secara langsung di ruangan sebelum mengizinkan siswa melanjutkan ujian.',
+                              'Make sure you have physically inspected the student\'s device screen in the room before allowing them to resume the exam.',
+                            ),
                             style: TextStyle(
                               fontSize: 11,
                               height: 1.35,
@@ -356,9 +359,9 @@ class ConfirmUnlockDialog extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       foregroundColor: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
                     ),
-                    child: const Text(
-                      'Batal',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    child: Text(
+                      tr('Batal', 'Cancel'),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     ),
                   ),
                   ElevatedButton.icon(
@@ -373,9 +376,9 @@ class ConfirmUnlockDialog extends StatelessWidget {
                       ),
                     ),
                     icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
-                    label: const Text(
-                      'Ya, Buka Kunci',
-                      style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+                    label: Text(
+                      tr('Ya, Buka Kunci', 'Yes, Unlock'),
+                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
                     ),
                   ),
                 ],

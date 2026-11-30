@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import '../../config/app_config.dart';
 import '../../core/auth/token_storage.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../shared/theme/app_theme.dart';
 import '../exam_player/url_exam_player.dart';
 
@@ -112,10 +113,10 @@ class _BrowserLoginConnectScreenState extends State<BrowserLoginConnectScreen> {
       return widget.providerLabel!.trim();
     }
     if (_isGoogleFlow || _isGoogleHost(loadedUrl)) {
-      return 'Akun Google';
+      return tr('Akun Google', 'Google Account');
     }
     final host = Uri.tryParse(loadedUrl)?.host ?? '';
-    return host.isNotEmpty ? host : 'Portal Browser';
+    return host.isNotEmpty ? host : tr('Portal Browser', 'Browser Portal');
   }
 
   Future<void> _maybeAutofillGoogleEmail(
@@ -312,7 +313,7 @@ class _BrowserLoginConnectScreenState extends State<BrowserLoginConnectScreen> {
         backgroundColor: surface,
         elevation: 0,
         leading: IconButton(
-          tooltip: 'Tutup',
+          tooltip: tr('Tutup', 'Close'),
           icon: Icon(Icons.close_rounded, color: titleColor),
           onPressed: () => Navigator.of(context).pop(false),
         ),
@@ -332,7 +333,9 @@ class _BrowserLoginConnectScreenState extends State<BrowserLoginConnectScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _isGoogleFlow ? 'Hubungkan Akun Google' : 'Login Portal Ujian',
+                    _isGoogleFlow
+                        ? tr('Hubungkan Akun Google', 'Connect Google Account')
+                        : tr('Login Portal Ujian', 'Exam Portal Login'),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
@@ -342,7 +345,7 @@ class _BrowserLoginConnectScreenState extends State<BrowserLoginConnectScreen> {
                   Text(
                     widget.prefillEmail?.isNotEmpty == true
                         ? widget.prefillEmail!
-                        : (Uri.tryParse(_currentUrl)?.host ?? 'Autentikasi aman'),
+                        : (Uri.tryParse(_currentUrl)?.host ?? tr('Autentikasi aman', 'Secure authentication')),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 11, color: subColor),
@@ -354,7 +357,7 @@ class _BrowserLoginConnectScreenState extends State<BrowserLoginConnectScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Muat Ulang',
+            tooltip: tr('Muat Ulang', 'Reload'),
             icon: Icon(Icons.refresh_rounded, color: titleColor, size: 20),
             onPressed: () => _webController?.reload(),
           ),
@@ -371,9 +374,9 @@ class _BrowserLoginConnectScreenState extends State<BrowserLoginConnectScreen> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                child: const Text(
-                  'Selesai',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                child: Text(
+                  tr('Selesai', 'Done'),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                 ),
               ),
             ),

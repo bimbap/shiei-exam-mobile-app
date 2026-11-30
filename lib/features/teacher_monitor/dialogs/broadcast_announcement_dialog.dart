@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/app_notification.dart';
 import '../../../shared/widgets/shiei_select_sheet.dart';
@@ -47,12 +48,12 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
   bool _isLoadingAnnouncements = false;
   List<Map<String, dynamic>> _activeAnnouncements = [];
 
-  final List<String> _quickPresets = [
-    'Waktu ujian sisa 15 menit lagi.',
-    'Waktu ujian sisa 5 menit, segera kumpulkan.',
-    'Ada ralat pada soal nomor: ',
-    'Periksa kembali seluruh jawaban sebelum dikumpulkan.',
-  ];
+  List<String> get _quickPresets => [
+        tr('Waktu ujian sisa 15 menit lagi.', '15 minutes remaining in the exam.'),
+        tr('Waktu ujian sisa 5 menit, segera kumpulkan.', '5 minutes remaining, please submit soon.'),
+        tr('Ada ralat pada soal nomor: ', 'Correction on question number: '),
+        tr('Periksa kembali seluruh jawaban sebelum dikumpulkan.', 'Double-check all your answers before submitting.'),
+      ];
 
   @override
   void initState() {
@@ -195,25 +196,25 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
     if (_isSelectedExamEnded) {
       AppNotification.showError(
         context,
-        'Ujian Sudah Berakhir',
-        subtitle: 'Pengiriman pengumuman dinonaktifkan untuk ujian yang sudah selesai.',
+        tr('Ujian Sudah Berakhir', 'Exam Has Ended'),
+        subtitle: tr('Pengiriman pengumuman dinonaktifkan untuk ujian yang sudah selesai.', 'Broadcasting is disabled for finished exams.'),
       );
       return;
     }
 
     final text = _messageController.text.trim();
     if (text.isEmpty) {
-      AppNotification.showError(context, 'Pesan Kosong', subtitle: 'Ketik isi pengumuman terlebih dahulu.');
+      AppNotification.showError(context, tr('Pesan Kosong', 'Empty Message'), subtitle: tr('Ketik isi pengumuman terlebih dahulu.', 'Please type an announcement message first.'));
       return;
     }
 
     if (_selectedExamId == null) {
-      AppNotification.showError(context, 'Pilih Ujian', subtitle: 'Tentukan jadwal ujian tujuan siaran.');
+      AppNotification.showError(context, tr('Pilih Ujian', 'Select Exam'), subtitle: tr('Tentukan jadwal ujian tujuan siaran.', 'Select a target exam schedule for the broadcast.'));
       return;
     }
 
     if (_targetScope == 'selected' && _selectedStudentIds.isEmpty) {
-      AppNotification.showError(context, 'Pilih Murid Tujuan', subtitle: 'Pilih minimal 1 murid yang sedang ujian.');
+      AppNotification.showError(context, tr('Pilih Murid Tujuan', 'Select Target Students'), subtitle: tr('Pilih minimal 1 murid yang sedang ujian.', 'Select at least 1 student currently in the exam.'));
       return;
     }
 
@@ -234,14 +235,14 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
       _messageController.clear();
       AppNotification.showSuccess(
         context,
-        'Pengumuman Terkirim!',
+        tr('Pengumuman Terkirim!', 'Announcement Sent!'),
         subtitle: _targetScope == 'selected'
-            ? 'Pesan khusus dikirim ke ${_selectedStudentIds.length} murid terpilih.'
-            : 'Pesan telah disiarkan ke seluruh layar ujian siswa.',
+            ? tr('Pesan khusus dikirim ke ${_selectedStudentIds.length} murid terpilih.', 'Direct message sent to ${_selectedStudentIds.length} selected students.')
+            : tr('Pesan telah disiarkan ke seluruh layar ujian siswa.', 'Message broadcast to all student exam screens.'),
       );
       _loadAnnouncements();
     } else {
-      AppNotification.showError(context, 'Gagal Menyiarkan', subtitle: error);
+      AppNotification.showError(context, tr('Gagal Menyiarkan', 'Failed to Broadcast'), subtitle: error);
     }
   }
 
@@ -252,9 +253,9 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
 
     if (error == null) {
       _loadAnnouncements();
-      AppNotification.showSuccess(context, 'Pengumuman Dihapus');
+      AppNotification.showSuccess(context, tr('Pengumuman Dihapus', 'Announcement Deleted'));
     } else {
-      AppNotification.showError(context, 'Gagal Menghapus', subtitle: error);
+      AppNotification.showError(context, tr('Gagal Menghapus', 'Failed to Delete'), subtitle: error);
     }
   }
 
@@ -318,7 +319,7 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Siarkan Pengumuman',
+                        tr('Siarkan Pengumuman', 'Broadcast Announcement'),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -327,7 +328,7 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Pesan mengambang langsung di layar ujian siswa',
+                        tr('Pesan mengambang langsung di layar ujian siswa', 'Floating alert displayed live on student exam screens'),
                         style: TextStyle(
                           fontSize: 11.5,
                           color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -347,36 +348,36 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
 
             // 1. Target Exam Custom Modern Selector
             ShieiSelectorField(
-              label: 'Target Ujian *',
+              label: tr('Target Ujian *', 'Target Exam *'),
               isDark: isDark,
-              placeholder: 'Pilih Jadwal Ujian Aktif',
+              placeholder: tr('Pilih Jadwal Ujian Aktif', 'Select Active Exam Schedule'),
               prefixIcon: Icons.menu_book_rounded,
               valueText: () {
                 if (selectedExam == null) return null;
-                final t = selectedExam['title']?.toString() ?? 'Ujian';
+                final t = selectedExam['title']?.toString() ?? tr('Ujian', 'Exam');
                 final s = selectedExam['subject']?.toString() ?? '';
                 final base = s.isNotEmpty ? '$t • $s' : t;
-                return _isSelectedExamEnded ? '$base (Selesai)' : base;
+                return _isSelectedExamEnded ? '$base (${tr('Selesai', 'Ended')})' : base;
               }(),
               onTap: () async {
                 FocusScope.of(context).unfocus();
                 if (exams.isEmpty) {
                   AppNotification.showInfo(
                     context,
-                    'Tidak Ada Ujian Aktif',
-                    subtitle: 'Siaran pengumuman hanya dapat dikirim ke jadwal ujian yang sedang aktif.',
+                    tr('Tidak Ada Ujian Aktif', 'No Active Exams'),
+                    subtitle: tr('Siaran pengumuman hanya dapat dikirim ke jadwal ujian yang sedang aktif.', 'Announcements can only be broadcast to currently active exam schedules.'),
                   );
                   return;
                 }
                 final selected = await ShieiSelectSheet.show<int>(
                   context: context,
-                  title: 'Pilih Jadwal Ujian Aktif',
-                  subtitle: 'Tentukan ujian sasaran siaran pengumuman',
+                  title: tr('Pilih Jadwal Ujian Aktif', 'Select Active Exam Schedule'),
+                  subtitle: tr('Tentukan ujian sasaran siaran pengumuman', 'Choose the target exam for this announcement'),
                   selectedValue: _selectedExamId,
-                  searchHint: 'Cari judul ujian atau mapel...',
+                  searchHint: tr('Cari judul ujian atau mapel...', 'Search exam title or subject...'),
                   items: exams.map((e) {
                     final id = e['id'] as int;
-                    final title = e['title']?.toString() ?? 'Ujian';
+                    final title = e['title']?.toString() ?? tr('Ujian', 'Exam');
                     final subject = e['subject']?.toString() ?? '';
                     final code = e['token']?.toString() ?? '';
                     return ShieiSelectItem<int>(
@@ -423,8 +424,8 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
                     Expanded(
                       child: Text(
                         _selectedExamId != null
-                            ? 'Jadwal ujian ini telah selesai atau nonaktif. Pengiriman pengumuman dinonaktifkan.'
-                            : 'Tidak ada jadwal ujian yang sedang aktif saat ini.',
+                            ? tr('Jadwal ujian ini telah selesai atau nonaktif. Pengiriman pengumuman dinonaktifkan.', 'This exam schedule has ended or is inactive. Broadcasting is disabled.')
+                            : tr('Tidak ada jadwal ujian yang sedang aktif saat ini.', 'There are no currently active exam schedules.'),
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
@@ -446,7 +447,7 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
                   children: [
             // 1.5 Target Recipient Mode (All vs Selected Working Students)
             Text(
-              'Sasaran Penerima',
+              tr('Sasaran Penerima', 'Target Recipients'),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
@@ -458,7 +459,7 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
               children: [
                 _buildScopeChip(
                   scope: 'all',
-                  label: 'Semua Peserta',
+                  label: tr('Semua Peserta', 'All Participants'),
                   icon: Icons.groups_rounded,
                   color: const Color(0xFFF59E0B),
                   isDark: isDark,
@@ -466,7 +467,7 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
                 const SizedBox(width: 8),
                 _buildScopeChip(
                   scope: 'selected',
-                  label: 'Pilih Murid (${_activeParticipants.length})',
+                  label: tr('Pilih Murid (${_activeParticipants.length})', 'Select Students (${_activeParticipants.length})'),
                   icon: Icons.person_search_rounded,
                   color: const Color(0xFF6366F1),
                   isDark: isDark,
@@ -481,7 +482,7 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
 
             // 2. Priority Type Selector
             Text(
-              'Tingkat Urgensi',
+              tr('Tingkat Urgensi', 'Urgency Level'),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
@@ -491,18 +492,18 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
             const SizedBox(height: 6),
             Row(
               children: [
-                _buildTypeChip('info', 'Info (Biru)', const Color(0xFF3B82F6), isDark),
+                _buildTypeChip('info', tr('Info (Biru)', 'Info (Blue)'), const Color(0xFF3B82F6), isDark),
                 const SizedBox(width: 8),
-                _buildTypeChip('warning', 'Ralat / Peringatan', const Color(0xFFF59E0B), isDark),
+                _buildTypeChip('warning', tr('Ralat / Peringatan', 'Notice / Warning'), const Color(0xFFF59E0B), isDark),
                 const SizedBox(width: 8),
-                _buildTypeChip('urgent', 'Mendesak (Merah)', const Color(0xFFEF4444), isDark),
+                _buildTypeChip('urgent', tr('Mendesak (Merah)', 'Urgent (Red)'), const Color(0xFFEF4444), isDark),
               ],
             ),
             const SizedBox(height: 14),
 
             // 3. Quick Preset Chips
             Text(
-              'Pilihan Cepat',
+              tr('Pilihan Cepat', 'Quick Presets'),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
@@ -539,7 +540,7 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
             const SizedBox(height: 14),
 
             // 4. Message Input
-            _buildLabel('Isi Pesan Pengumuman *', isDark),
+            _buildLabel(tr('Isi Pesan Pengumuman *', 'Announcement Message *'), isDark),
             TextField(
               controller: _messageController,
               enabled: !isComposerDisabled,
@@ -551,8 +552,8 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
               style: TextStyle(fontSize: 13, color: isDark ? Colors.white : const Color(0xFF0F172A)),
               decoration: InputDecoration(
                 hintText: isComposerDisabled
-                    ? 'Ujian telah selesai. Pengiriman dinonaktifkan.'
-                    : 'Ketik pesan pengumuman atau ralat soal di sini...',
+                    ? tr('Ujian telah selesai. Pengiriman dinonaktifkan.', 'Exam has ended. Sending is disabled.')
+                    : tr('Ketik pesan pengumuman atau ralat soal di sini...', 'Type an announcement or question correction here...'),
                 hintStyle: TextStyle(fontSize: 12.5, color: isDark ? AppTheme.textSecondary : const Color(0xFF94A3B8)),
                 filled: true,
                 fillColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
@@ -604,12 +605,12 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
                         : const Icon(Icons.send_rounded, size: 18),
                     label: Text(
                       isComposerDisabled
-                          ? 'Ujian Telah Selesai'
+                          ? tr('Ujian Telah Selesai', 'Exam Has Ended')
                           : (_isSending
-                              ? 'Menyiarkan...'
+                              ? tr('Menyiarkan...', 'Broadcasting...')
                               : (_targetScope == 'selected'
-                                  ? 'Kirim ke ${_selectedStudentIds.length} Murid Terpilih'
-                                  : 'Siarkan ke Semua Peserta')),
+                                  ? tr('Kirim ke ${_selectedStudentIds.length} Murid Terpilih', 'Send to ${_selectedStudentIds.length} Selected Students')
+                                  : tr('Siarkan ke Semua Peserta', 'Broadcast to All Participants'))),
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
                     ),
                     onPressed: canSubmit ? _handleSend : null,
@@ -634,7 +635,7 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Pengumuman Aktif (${_activeAnnouncements.length})',
+                    tr('Pengumuman Aktif (${_activeAnnouncements.length})', 'Active Announcements (${_activeAnnouncements.length})'),
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
@@ -654,7 +655,7 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
                 final id = ann['id'] as int;
                 final msg = ann['message']?.toString() ?? '';
                 final type = ann['type']?.toString() ?? 'info';
-                final proctor = ann['proctor']?.toString() ?? 'Pengawas';
+                final proctor = ann['proctor']?.toString() ?? tr('Pengawas', 'Proctor');
                 final targetLabel = _formatTargetLabel(ann);
                 final isPersonal = ann['target_scope']?.toString() == 'selected';
 
@@ -696,7 +697,7 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '$targetLabel • Oleh: $proctor',
+                              '$targetLabel • ${tr('Oleh', 'By')}: $proctor',
                               style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: isPersonal ? FontWeight.w600 : FontWeight.normal,
@@ -710,7 +711,7 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
                       ),
                       IconButton(
                         icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFEF4444)),
-                        tooltip: 'Hapus Siaran',
+                        tooltip: tr('Hapus Siaran', 'Delete Broadcast'),
                         onPressed: () => _handleDelete(id),
                       ),
                     ],
@@ -727,7 +728,7 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
 
   String _formatTargetLabel(Map<String, dynamic> ann) {
     if (ann['target_scope']?.toString() != 'selected') {
-      return 'Semua Peserta';
+      return tr('Semua Peserta', 'All Participants');
     }
     final names = (ann['target_user_names'] as List<dynamic>?)
             ?.map((e) => e.toString())
@@ -739,10 +740,10 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
     if (names.isNotEmpty) {
       final preview = names.take(2).join(', ');
       return names.length > 2
-          ? 'Khusus $count Murid ($preview +${names.length - 2})'
-          : 'Khusus $count Murid ($preview)';
+          ? tr('Khusus $count Murid ($preview +${names.length - 2})', '$count Students ($preview +${names.length - 2})')
+          : tr('Khusus $count Murid ($preview)', '$count Students ($preview)');
     }
-    return count > 0 ? 'Khusus $count Murid' : 'Murid Terpilih';
+    return count > 0 ? tr('Khusus $count Murid', '$count Students') : tr('Murid Terpilih', 'Selected Students');
   }
 
   Widget _buildScopeChip({
@@ -832,7 +833,7 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Murid Sedang Ujian (${_selectedStudentIds.length} dipilih)',
+                tr('Murid Sedang Ujian (${_selectedStudentIds.length} dipilih)', 'Students In Exam (${_selectedStudentIds.length} selected)'),
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.bold,
@@ -852,9 +853,9 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
                           }
                         });
                       },
-                      child: const Text(
-                        'Pilih Semua',
-                        style: TextStyle(
+                      child: Text(
+                        tr('Pilih Semua', 'Select All'),
+                        style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: Color(0xFF6366F1),
@@ -865,9 +866,9 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
                     const SizedBox(width: 10),
                     GestureDetector(
                       onTap: () => setState(() => _selectedStudentIds.clear()),
-                      child: const Text(
-                        'Reset',
-                        style: TextStyle(
+                      child: Text(
+                        tr('Reset', 'Reset'),
+                        style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: Color(0xFFEF4444),
@@ -889,7 +890,7 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
             ),
             decoration: InputDecoration(
               isDense: true,
-              hintText: 'Cari nama, NISN, atau kelas murid...',
+              hintText: tr('Cari nama, NISN, atau kelas murid...', 'Search student name, NISN, or class...'),
               hintStyle: TextStyle(
                 fontSize: 11.5,
                 color: isDark ? AppTheme.textSecondary : const Color(0xFF94A3B8),
@@ -933,8 +934,8 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
               child: Center(
                 child: Text(
                   _activeParticipants.isEmpty
-                      ? 'Belum ada murid yang sedang mengerjakan ujian ini.'
-                      : 'Tidak ada murid aktif yang cocok dengan pencarian.',
+                      ? tr('Belum ada murid yang sedang mengerjakan ujian ini.', 'No students are currently taking this exam.')
+                      : tr('Tidak ada murid aktif yang cocok dengan pencarian.', 'No active students match your search.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 11.5,
@@ -955,15 +956,15 @@ class _BroadcastAnnouncementDialogState extends State<BroadcastAnnouncementDialo
                   final uid = _extractParticipantUserId(s);
                   if (uid == null) return const SizedBox.shrink();
                   final isChecked = _selectedStudentIds.contains(uid);
-                  final name = (s['user']?['name'] ?? 'Siswa #$uid').toString();
+                  final name = (s['user']?['name'] ?? tr('Siswa #$uid', 'Student #$uid')).toString();
                   final cls = (s['user']?['class_major']?['name'] ?? '').toString();
                   final nisn = (s['user']?['nisn'] ?? '').toString();
                   final isLocked = s['is_locked'] == true ||
                       s['status']?.toString() == 'locked' ||
                       s['status']?.toString() == 'split_screen';
                   final statusLabel = isLocked
-                      ? 'Terkunci'
-                      : (s['status']?.toString() == 'pending' ? 'Menunggu' : 'Sedang Ujian');
+                      ? tr('Terkunci', 'Locked')
+                      : (s['status']?.toString() == 'pending' ? tr('Menunggu', 'Waiting') : tr('Sedang Ujian', 'In Exam'));
                   final statusColor = isLocked
                       ? const Color(0xFFEF4444)
                       : (s['status']?.toString() == 'pending'

@@ -8,6 +8,7 @@ import '../../config/routes.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/endpoints.dart';
 import '../../core/auth/token_storage.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/lockdown/alarm_player_service.dart';
 import '../../core/lockdown/lockdown_service.dart';
 import '../../core/lockdown/volume_lock_service.dart';
@@ -89,7 +90,7 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
         setState(() {
           _currentUser = user;
           final studentId = user['id'];
-          final studentName = user['name'] ?? 'Siswa';
+          final studentName = user['name'] ?? tr('Siswa', 'Student');
           final nisn = user['nisn'] ?? user['username'] ?? '-';
           _qrPayload = jsonEncode({
             'app': 'shiei',
@@ -199,8 +200,11 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
       } else if (mounted) {
         AppNotification.showError(
           context,
-          'Ujian Masih Terkunci',
-          subtitle: 'Silakan temui pengawas di ruang ujian untuk membuka sesi.',
+          tr('Ujian Masih Terkunci', 'Exam Still Locked'),
+          subtitle: tr(
+            'Silakan temui pengawas di ruang ujian untuk membuka sesi.',
+            'Please see the proctor in the exam room to unlock your session.',
+          ),
         );
       }
     } catch (_) {
@@ -208,8 +212,11 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
       if (mounted) {
         AppNotification.showError(
           context,
-          'Pemeriksaan Gagal',
-          subtitle: 'Periksa koneksi ke server ujian.',
+          tr('Pemeriksaan Gagal', 'Check Failed'),
+          subtitle: tr(
+            'Periksa koneksi ke server ujian.',
+            'Check your connection to the exam server.',
+          ),
         );
       }
     }
@@ -239,12 +246,18 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
             const Icon(Icons.check_circle_rounded, color: AppTheme.accentGreen, size: 24),
             const SizedBox(width: 10),
             Expanded(
-              child: Text('Kunci Telah Dibuka!', style: TextStyle(color: titleColor, fontSize: 17, fontWeight: FontWeight.bold)),
+              child: Text(
+                tr('Kunci Telah Dibuka!', 'Session Unlocked!'),
+                style: TextStyle(color: titleColor, fontSize: 17, fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),
         content: Text(
-          'Pengawas telah membuka kunci sesi ujian Anda. Anda sekarang dapat memulai kembali ujian.',
+          tr(
+            'Pengawas telah membuka kunci sesi ujian Anda. Anda sekarang dapat memulai kembali ujian.',
+            'The proctor has unlocked your exam session. You can now resume the exam.',
+          ),
           style: TextStyle(color: contentColor, fontSize: 13, height: 1.4),
         ),
         actions: [
@@ -258,7 +271,7 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
               Navigator.pop(ctx);
               _returnToExamList();
             },
-            child: const Text('Kembali ke Daftar Ujian'),
+            child: Text(tr('Kembali ke Daftar Ujian', 'Back to Exam List')),
           ),
         ],
       ),
@@ -283,61 +296,96 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
     final rawEventType = widget.arguments?['event_type'] ?? 'other';
     final rawDetails = widget.arguments?['details'] ??
         widget.arguments?['lock_reason'] ??
-        'Aplikasi kehilangan fokus atau terjadi pelanggaran sistem.';
+        tr(
+          'Aplikasi kehilangan fokus atau terjadi pelanggaran sistem.',
+          'The app lost focus or a system violation occurred.',
+        );
 
     String formatViolationTitle(String type) {
       switch (type) {
         case 'screenshot_attempt':
-          return 'Percobaan Tangkapan Layar (Screenshot)';
+          return tr('Percobaan Tangkapan Layar (Screenshot)', 'Screenshot Attempt Detected');
         case 'app_minimize':
-          return 'Keluar dari Aplikasi Ujian';
+          return tr('Keluar dari Aplikasi Ujian', 'Left Exam Application');
         case 'tab_switch':
         case 'loss_of_focus':
-          return 'Peralihan Aplikasi / Kehilangan Fokus';
+          return tr('Peralihan Aplikasi / Kehilangan Fokus', 'App Switch / Loss of Focus');
         case 'split_screen':
-          return 'Layar Terbelah (Split Screen)';
+          return tr('Layar Terbelah (Split Screen)', 'Split Screen Detected');
         case 'bluetooth_enabled':
-          return 'Koneksi Bluetooth Aktif';
+          return tr('Koneksi Bluetooth Aktif', 'Bluetooth Connection Active');
         case 'external_display':
-          return 'Layar Eksternal / Screen Mirroring Tersambung';
+          return tr('Layar Eksternal / Screen Mirroring Tersambung', 'External Display / Screen Mirroring Connected');
         case 'overlay_detected':
-          return 'Aplikasi Overlay / Tirai Notifikasi';
+          return tr('Aplikasi Overlay / Tirai Notifikasi', 'Overlay App / Notification Shade');
         case 'notification_pulldown':
-          return 'Membuka Notifikasi Sistem';
+          return tr('Membuka Notifikasi Sistem', 'System Notification Pulldown');
         case 'volume_tamper':
-          return 'Manipulasi Volume Suara';
+          return tr('Manipulasi Volume Suara', 'Audio Volume Tampering');
         case 'phone_call_detected':
-          return 'Panggilan Suara / Telepon Aktif';
+          return tr('Panggilan Suara / Telepon Aktif', 'Active Voice / Phone Call');
         case 'proctor_kick':
-          return 'Dikeluarkan oleh Pengawas Ujian';
+          return tr('Dikeluarkan oleh Pengawas Ujian', 'Removed by Exam Proctor');
         default:
-          return 'Pelanggaran Keamanan Kiosk';
+          return tr('Pelanggaran Keamanan Kiosk', 'Kiosk Security Violation');
       }
     }
 
     String formatViolationDescription(String type, String details) {
       switch (type) {
         case 'proctor_kick':
-          return details.isNotEmpty ? details : 'Sesi ujian Anda telah dihentikan secara langsung oleh Pengawas Ujian di ruang monitoring.';
+          return details.isNotEmpty
+              ? details
+              : tr(
+                  'Sesi ujian Anda telah dihentikan secara langsung oleh Pengawas Ujian di ruang monitoring.',
+                  'Your exam session has been terminated directly by the Exam Proctor in the monitoring room.',
+                );
         case 'phone_call_detected':
-          return 'Sistem mendeteksi adanya panggilan suara atau telepon yang aktif saat ujian berlangsung.';
+          return tr(
+            'Sistem mendeteksi adanya panggilan suara atau telepon yang aktif saat ujian berlangsung.',
+            'The system detected an active voice or phone call during the exam.',
+          );
         case 'screenshot_attempt':
-          return 'Sistem mendeteksi upaya pengambilan tangkapan layar (screenshot/screen recording). Demi integritas ujian, tindakan ini dilarang keras.';
+          return tr(
+            'Sistem mendeteksi upaya pengambilan tangkapan layar (screenshot/screen recording). Demi integritas ujian, tindakan ini dilarang keras.',
+            'The system detected a screenshot or screen recording attempt. For exam integrity, this action is strictly prohibited.',
+          );
         case 'app_minimize':
-          return 'Siswa meminimalkan atau keluar dari aplikasi ujian ke menu beranda HP.';
+          return tr(
+            'Siswa meminimalkan atau keluar dari aplikasi ujian ke menu beranda HP.',
+            'The student minimized or exited the exam app to the home screen.',
+          );
         case 'tab_switch':
         case 'loss_of_focus':
-          return 'Aplikasi ujian kehilangan fokus utama karena beralih ke aplikasi lain, menekan tombol recent apps, atau membuka jendela lain.';
+          return tr(
+            'Aplikasi ujian kehilangan fokus utama karena beralih ke aplikasi lain, menekan tombol recent apps, atau membuka jendela lain.',
+            'The exam app lost primary focus by switching to another app, pressing recent apps, or opening another window.',
+          );
         case 'split_screen':
-          return 'Sistem mendeteksi pembagian layar (split-screen / multi-window) saat ujian berlangsung.';
+          return tr(
+            'Sistem mendeteksi pembagian layar (split-screen / multi-window) saat ujian berlangsung.',
+            'The system detected split-screen or multi-window mode during the exam.',
+          );
         case 'bluetooth_enabled':
-          return 'Koneksi Bluetooth terdeteksi aktif saat ujian berjalan.';
+          return tr(
+            'Koneksi Bluetooth terdeteksi aktif saat ujian berjalan.',
+            'Bluetooth was detected active during the exam.',
+          );
         case 'external_display':
-          return 'Kabel HDMI, adapter display, atau screen mirroring nirkabel terdeteksi tersambung ke perangkat.';
+          return tr(
+            'Kabel HDMI, adapter display, atau screen mirroring nirkabel terdeteksi tersambung ke perangkat.',
+            'An HDMI cable, display adapter, or wireless screen mirroring was detected connected to the device.',
+          );
         case 'overlay_detected':
-          return 'Aplikasi overlay atau tirai notifikasi terdeteksi di atas layar ujian. Pastikan tidak ada aplikasi mengambang (floating app, bubble chat, atau translation overlay) yang aktif.';
+          return tr(
+            'Aplikasi overlay atau tirai notifikasi terdeteksi di atas layar ujian. Pastikan tidak ada aplikasi mengambang (floating app, bubble chat, atau translation overlay) yang aktif.',
+            'An overlay app or notification shade was detected over the exam screen. Make sure no floating apps, chat bubbles, or translation overlays are active.',
+          );
         case 'notification_pulldown':
-          return 'Bilah status atau panel notifikasi ditarik ke bawah saat ujian sedang berlangsung.';
+          return tr(
+            'Bilah status atau panel notifikasi ditarik ke bawah saat ujian sedang berlangsung.',
+            'The status bar or notification panel was pulled down during the exam.',
+          );
         default:
           return details;
       }
@@ -391,7 +439,9 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
 
                       // Title
                       Text(
-                        rawEventType == 'proctor_kick' ? 'SESI UJIAN DIHENTIKAN' : 'UJIAN TERKUNCI!',
+                        rawEventType == 'proctor_kick'
+                            ? tr('SESI UJIAN DIHENTIKAN', 'EXAM SESSION TERMINATED')
+                            : tr('UJIAN TERKUNCI!', 'EXAM LOCKED!'),
                         style: const TextStyle(
                           fontSize: 23,
                           fontWeight: FontWeight.w800,
@@ -404,8 +454,14 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
                       // Subtitle
                       Text(
                         rawEventType == 'proctor_kick'
-                            ? 'Pengawas ujian telah mengeluarkan Anda dari sesi ujian ini. Akses pengerjaan soal dihentikan.'
-                            : 'Sistem mendeteksi aktivitas mencurigakan saat ujian berlangsung. Sesi ujian Anda telah dihentikan otomatis.',
+                            ? tr(
+                                'Pengawas ujian telah mengeluarkan Anda dari sesi ujian ini. Akses pengerjaan soal dihentikan.',
+                                'The exam proctor has removed you from this exam session. Access to the exam sheet has been stopped.',
+                              )
+                            : tr(
+                                'Sistem mendeteksi aktivitas mencurigakan saat ujian berlangsung. Sesi ujian Anda telah dihentikan otomatis.',
+                                'The system detected suspicious activity during the exam. Your exam session has been automatically locked.',
+                              ),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 12.5,
@@ -493,8 +549,14 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
                             Expanded(
                               child: Text(
                                 rawEventType == 'proctor_kick'
-                                    ? 'Silakan temui Pengawas Ujian di meja pengawas untuk konfirmasi dan arahan lebih lanjut.'
-                                    : 'Silakan bawa HP ini ke Pengawas Ujian untuk membuka status kunci ujian Anda.',
+                                    ? tr(
+                                        'Silakan temui Pengawas Ujian di meja pengawas untuk konfirmasi dan arahan lebih lanjut.',
+                                        'Please see the Exam Proctor at the proctor desk for confirmation and further instructions.',
+                                      )
+                                    : tr(
+                                        'Silakan bawa HP ini ke Pengawas Ujian untuk membuka status kunci ujian Anda.',
+                                        'Please bring this phone to the Exam Proctor to unlock your exam session.',
+                                      ),
                                 style: TextStyle(
                                   color: isDark ? Colors.white : const Color(0xFF9A3412),
                                   fontSize: 12,
@@ -557,9 +619,9 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
                                           child: const Icon(Icons.qr_code_2_rounded, color: Color(0xFF8B5CF6), size: 19),
                                         ),
                                         const SizedBox(width: 8),
-                                        const Text(
-                                          'QR Buka Kunci Pengawas',
-                                          style: TextStyle(
+                                        Text(
+                                          tr('QR Buka Kunci Pengawas', 'Proctor Unlock QR'),
+                                          style: const TextStyle(
                                             fontSize: 13.5,
                                             fontWeight: FontWeight.bold,
                                           ),
@@ -568,7 +630,10 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
                                     ),
                                     const SizedBox(height: 5),
                                     Text(
-                                      'Tunjukkan QR ini ke Pengawas untuk scan buka kunci instan',
+                                      tr(
+                                        'Tunjukkan QR ini ke Pengawas untuk scan buka kunci instan',
+                                        'Show this QR code to the Proctor for instant unlock scan',
+                                      ),
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontSize: 11.5,
@@ -599,7 +664,9 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
                                           ),
                                           const SizedBox(width: 6),
                                           Text(
-                                            _isQrExpanded ? 'Sembunyikan QR' : 'Tampilkan QR',
+                                            _isQrExpanded
+                                                ? tr('Sembunyikan QR', 'Hide QR')
+                                                : tr('Tampilkan QR', 'Show QR'),
                                             style: const TextStyle(
                                               fontSize: 11.5,
                                               fontWeight: FontWeight.w600,
@@ -662,7 +729,7 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
                                                   const SizedBox(height: 12),
                                                   Builder(
                                                     builder: (context) {
-                                                      final String studentName = (_currentUser?['name'] ?? 'Siswa').toString().trim();
+                                                      final String studentName = (_currentUser?['name'] ?? tr('Siswa', 'Student')).toString().trim();
                                                       final String rawNisn = (_currentUser?['nisn'] ?? '').toString().trim();
                                                       final bool hasNisn = rawNisn.isNotEmpty && rawNisn != '-';
 
@@ -736,7 +803,7 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                           ),
                           icon: const Icon(Icons.home_rounded, size: 20),
-                          label: const Text('Kembali ke Beranda Ujian'),
+                          label: Text(tr('Kembali ke Beranda Ujian', 'Back to Exam Home')),
                           onPressed: _returnToExamList,
                         ),
                       ] else ...[  
@@ -754,7 +821,7 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
                                   child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                                 )
                               : const Icon(Icons.refresh_rounded, size: 20),
-                          label: const Text('Cek Status Buka Kunci dari Pengawas'),
+                          label: Text(tr('Cek Status Buka Kunci dari Pengawas', 'Check Proctor Unlock Status')),
                           onPressed: _isChecking ? null : _checkUnlockStatus,
                         ),
                       ],
@@ -789,7 +856,9 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
                                 : (isDark ? AppTheme.dangerRed : const Color(0xFFDC2626)),
                           ),
                           label: Text(
-                            _isAlarmMuted ? 'Bunyikan Sirine Kembali' : 'Matikan Suara Alarm Sirine',
+                            _isAlarmMuted
+                                ? tr('Bunyikan Sirine Kembali', 'Resume Alert Siren')
+                                : tr('Matikan Suara Alarm Sirine', 'Mute Alert Siren'),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -805,8 +874,11 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
                               setState(() => _isAlarmMuted = false);
                               AppNotification.showWarning(
                                 context,
-                                'Sirine Dinyalakan',
-                                subtitle: 'Suara sirine peringatan kembali aktif.',
+                                tr('Sirine Dinyalakan', 'Siren Resumed'),
+                                subtitle: tr(
+                                  'Suara sirine peringatan kembali aktif.',
+                                  'The alert siren is active again.',
+                                ),
                               );
                             } else {
                               await AlarmPlayerService.stopSiren();
@@ -814,8 +886,11 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
                               setState(() => _isAlarmMuted = true);
                               AppNotification.showInfo(
                                 context,
-                                'Sirine Dimatikan',
-                                subtitle: 'Suara sirine peringatan telah dimatikan.',
+                                tr('Sirine Dimatikan', 'Siren Muted'),
+                                subtitle: tr(
+                                  'Suara sirine peringatan telah dimatikan.',
+                                  'The alert siren has been muted.',
+                                ),
                               );
                             }
                           },
@@ -840,7 +915,10 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
                               const Icon(Icons.volume_off_rounded, size: 14, color: Color(0xFFDC2626)),
                               const SizedBox(width: 6),
                               Text(
-                                'DEBUG: Anti-Alarm Aktif (Sirine Dibisukan Otomatis)',
+                                tr(
+                                  'DEBUG: Anti-Alarm Aktif (Sirine Dibisukan Otomatis)',
+                                  'DEBUG: Anti-Alarm Active (Siren Auto-Muted)',
+                                ),
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
@@ -853,7 +931,10 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
                       ],
                       const SizedBox(height: 6),
                       Text(
-                        'Tip: Kamu juga bisa mengecilkan suara sirine langsung lewat tombol volume HP.',
+                        tr(
+                          'Tip: Kamu juga bisa mengecilkan suara sirine langsung lewat tombol volume HP.',
+                          'Tip: You can also lower the siren volume using your phone\'s volume buttons.',
+                        ),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: isDark ? AppTheme.textSecondary.withOpacity(0.7) : const Color(0xFF94A3B8),
@@ -871,7 +952,7 @@ class _LockedScreenState extends State<LockedScreen> with WidgetsBindingObserver
                           color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
                         ),
                         label: Text(
-                          'Kembali ke Beranda Ujian',
+                          tr('Kembali ke Beranda Ujian', 'Back to Exam Home'),
                           style: TextStyle(
                             color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
                             fontSize: 13,

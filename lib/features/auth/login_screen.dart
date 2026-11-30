@@ -4,10 +4,12 @@ import '../../config/app_config.dart';
 import '../../config/routes.dart';
 import '../../core/api/api_client.dart';
 import '../../core/auth/token_storage.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/update/app_update_service.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../shared/widgets/app_exit_dialog.dart';
 import '../../shared/widgets/app_notification.dart';
+import '../../shared/widgets/language_selector_sheet.dart';
 import '../../shared/widgets/shiei_brand_logo.dart';
 import '../update/app_update_dialog.dart';
 import 'login_controller.dart';
@@ -83,7 +85,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Pengaturan Server',
+                  tr('Pengaturan Server', 'Server Settings'),
                   style: TextStyle(
                     color: isDark ? Colors.white : AppTheme.textPrimaryLight,
                     fontSize: 17,
@@ -98,7 +100,10 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Tentukan URL backend Shiei Core / Shiei Panel sekolah Anda:',
+                tr(
+                  'Tentukan URL backend Shiei Core / Shiei Panel sekolah Anda:',
+                  'Enter your school Shiei Core / Shiei Panel backend URL:',
+                ),
                 style: TextStyle(
                   color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
                   fontSize: 12.5,
@@ -112,9 +117,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   color: isDark ? Colors.white : AppTheme.textPrimaryLight,
                   fontSize: 13,
                 ),
-                decoration: const InputDecoration(
-                  hintText: 'Contoh: 192.168.1.100:8000 atau exam.sekolah.sch.id',
-                  prefixIcon: Icon(Icons.link_rounded, color: AppTheme.primaryGlow, size: 20),
+                decoration: InputDecoration(
+                  hintText: tr(
+                    'Contoh: 192.168.1.100:8000 atau exam.sekolah.sch.id',
+                    'e.g. 192.168.1.100:8000 or exam.school.edu',
+                  ),
+                  prefixIcon: const Icon(Icons.link_rounded, color: AppTheme.primaryGlow, size: 20),
                 ),
               ),
             ],
@@ -123,7 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
             TextButton(
               onPressed: () => Navigator.pop(ctx),
               child: Text(
-                'Batal',
+                tr('Batal', 'Cancel'),
                 style: TextStyle(
                   color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
                 ),
@@ -150,8 +158,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (context.mounted) {
                     AppNotification.show(
                       context,
-                      title: 'Pengaturan Database Gagal Tersimpan',
-                      subtitle: 'Alamat URL server database tidak boleh kosong.',
+                      title: tr('Pengaturan Database Gagal Tersimpan', 'Failed to Save Server Settings'),
+                      subtitle: tr('Alamat URL server database tidak boleh kosong.', 'Server URL cannot be empty.'),
                       type: NotificationType.error,
                       duration: const Duration(milliseconds: 3200),
                     );
@@ -164,8 +172,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (context.mounted) {
                     AppNotification.show(
                       context,
-                      title: 'Alamat Server Ditolak',
-                      subtitle: 'Koneksi HTTP polos hanya diizinkan untuk IP jaringan lokal sekolah. Domain publik wajib HTTPS.',
+                      title: tr('Alamat Server Ditolak', 'Server Address Rejected'),
+                      subtitle: tr(
+                        'Koneksi HTTP polos hanya diizinkan untuk IP jaringan lokal sekolah. Domain publik wajib HTTPS.',
+                        'Plain HTTP is only allowed for local school network IPs. Public domains must use HTTPS.',
+                      ),
                       type: NotificationType.error,
                       duration: const Duration(milliseconds: 4000),
                     );
@@ -179,11 +190,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   }
                   AppConfig.setCustomBaseUrl(normalizedUrl);
 
-                  // 1. Notifikasi pertama: Pengaturan database berhasil tersimpan
+                  // 1. First notification: server settings saved
                   if (context.mounted) {
                     AppNotification.show(
                       context,
-                      title: 'Pengaturan Database Berhasil Disimpan',
+                      title: tr('Pengaturan Database Berhasil Disimpan', 'Server Settings Saved'),
                       subtitle: AppConfig.baseUrl,
                       type: NotificationType.success,
                       duration: const Duration(milliseconds: 2500),
@@ -193,8 +204,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (context.mounted) {
                     AppNotification.show(
                       context,
-                      title: 'Pengaturan Database Gagal Tersimpan',
-                      subtitle: 'Terjadi kegagalan saat menyimpan konfigurasi ke memori.',
+                      title: tr('Pengaturan Database Gagal Tersimpan', 'Failed to Save Server Settings'),
+                      subtitle: tr(
+                        'Terjadi kegagalan saat menyimpan konfigurasi ke memori.',
+                        'An error occurred while saving configuration to storage.',
+                      ),
                       type: NotificationType.error,
                       duration: const Duration(milliseconds: 3200),
                     );
@@ -202,10 +216,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   return;
                 }
 
-                // Jeda waktu yang cukup agar pengguna dapat membaca notifikasi pertama
+                // Wait briefly so user can read the first notification
                 await Future.delayed(const Duration(milliseconds: 1800));
 
-                // 2. Verifikasi koneksi aktif ke server backend & database (Push Notif ke-2)
+                // 2. Verify active connection to backend server & database
                 try {
                   final res = await ApiClient().dio.get(
                     '/health',
@@ -218,8 +232,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (context.mounted) {
                       AppNotification.show(
                         context,
-                        title: 'Koneksi Berhasil Tersambung',
-                        subtitle: 'Database & backend terhubung aktif (${AppConfig.baseUrl})',
+                        title: tr('Koneksi Berhasil Tersambung', 'Connection Established'),
+                        subtitle: tr(
+                          'Database & backend terhubung aktif (${AppConfig.baseUrl})',
+                          'Database & backend actively connected (${AppConfig.baseUrl})',
+                        ),
                         type: NotificationType.success,
                         duration: const Duration(milliseconds: 3500),
                       );
@@ -231,15 +248,18 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (context.mounted) {
                     AppNotification.show(
                       context,
-                      title: 'Koneksi Gagal Tersambung',
-                      subtitle: 'Pengaturan tersimpan, tapi server backend tidak merespons.',
+                      title: tr('Koneksi Gagal Tersambung', 'Connection Failed'),
+                      subtitle: tr(
+                        'Pengaturan tersimpan, tapi server backend tidak merespons.',
+                        'Settings saved, but the backend server did not respond.',
+                      ),
                       type: NotificationType.error,
                       duration: const Duration(milliseconds: 3500),
                     );
                   }
                 }
               },
-                  child: const Text('Simpan'),
+                  child: Text(tr('Simpan', 'Save')),
                 );
               },
             ),
@@ -268,7 +288,7 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Bantuan Masuk',
+                tr('Bantuan Masuk', 'Sign-In Help'),
                 style: TextStyle(
                   color: isDark ? Colors.white : AppTheme.textPrimaryLight,
                   fontSize: 17,
@@ -283,7 +303,10 @@ class _LoginScreenState extends State<LoginScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Panduan masuk ke sistem ujian Shiei Exam:',
+              tr(
+                'Panduan masuk ke sistem ujian Shiei Exam:',
+                'Guide to signing in to Shiei Exam:',
+              ),
               style: TextStyle(
                 color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
                 fontSize: 12.5,
@@ -292,22 +315,31 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 14),
             _buildLoginHelpItem(
               icon: Icons.school_outlined,
-              title: 'Siswa / Peserta Ujian',
-              desc: 'Gunakan NISN atau nama pengguna yang diberikan oleh operator sekolah.',
+              title: tr('Siswa / Peserta Ujian', 'Student / Examinee'),
+              desc: tr(
+                'Gunakan NISN atau nama pengguna yang diberikan oleh operator sekolah.',
+                'Use the Student ID (NISN) or username provided by your school operator.',
+              ),
               isDark: isDark,
             ),
             const SizedBox(height: 10),
             _buildLoginHelpItem(
               icon: Icons.badge_outlined,
-              title: 'Guru / Pengawas',
-              desc: 'Gunakan NIP atau nama pengguna guru yang terdaftar di Shiei Panel.',
+              title: tr('Guru / Pengawas', 'Teacher / Proctor'),
+              desc: tr(
+                'Gunakan NIP atau nama pengguna guru yang terdaftar di Shiei Panel.',
+                'Use the Staff ID (NIP) or teacher username registered on Shiei Panel.',
+              ),
               isDark: isDark,
             ),
             const SizedBox(height: 10),
             _buildLoginHelpItem(
               icon: Icons.vpn_key_outlined,
-              title: 'Lupa Kata Sandi?',
-              desc: 'Hubungi pengawas atau operator sekolah untuk melakukan atur ulang kata sandi.',
+              title: tr('Lupa Kata Sandi?', 'Forgot Password?'),
+              desc: tr(
+                'Hubungi pengawas atau operator sekolah untuk melakukan atur ulang kata sandi.',
+                'Contact your exam proctor or school operator to reset your password.',
+              ),
               isDark: isDark,
             ),
           ],
@@ -315,7 +347,7 @@ class _LoginScreenState extends State<LoginScreen> {
         actions: [
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Mengerti'),
+            child: Text(tr('Mengerti', 'Got It')),
           ),
         ],
       ),
@@ -376,21 +408,31 @@ class _LoginScreenState extends State<LoginScreen> {
     final password = _passwordController.text;
 
     if (name.isEmpty || password.isEmpty) {
-      _controller.setError('Silakan masukkan nama/username dan kata sandi.');
+      final msg = tr(
+        'Silakan masukkan nama/username dan kata sandi.',
+        'Please enter your username and password.',
+      );
+      _controller.setError(msg);
       AppNotification.showWarning(
         context,
-        'Validasi Login',
-        subtitle: 'Silakan masukkan nama/username dan kata sandi.',
+        tr('Validasi Login', 'Sign-In Validation'),
+        subtitle: msg,
       );
       return;
     }
 
     if (!AppConfig.hasCustomServerUrl) {
-      _controller.setError('Server ujian belum diatur. Silakan atur server terlebih dahulu.');
+      _controller.setError(tr(
+        'Server ujian belum diatur. Silakan atur server terlebih dahulu.',
+        'Exam server is not configured yet. Please set the server URL first.',
+      ));
       AppNotification.showWarning(
         context,
-        'Server Belum Dikonfigurasi',
-        subtitle: 'Silakan klik ikon server di pojok kanan atas untuk mengatur alamat server ujian.',
+        tr('Server Belum Dikonfigurasi', 'Server Not Configured'),
+        subtitle: tr(
+          'Silakan klik ikon server di pojok kanan atas untuk mengatur alamat server ujian.',
+          'Tap the server icon in the top-right corner to configure the exam server URL.',
+        ),
       );
       return;
     }
@@ -410,8 +452,9 @@ class _LoginScreenState extends State<LoginScreen> {
     } else if (!success && mounted) {
       AppNotification.showError(
         context,
-        'Gagal Masuk',
-        subtitle: _controller.errorMessage ?? 'Nama pengguna atau kata sandi salah.',
+        tr('Gagal Masuk', 'Sign-In Failed'),
+        subtitle: _controller.errorMessage ??
+            tr('Nama pengguna atau kata sandi salah.', 'Incorrect username or password.'),
       );
     }
   }
@@ -432,14 +475,16 @@ class _LoginScreenState extends State<LoginScreen> {
             backgroundColor: AppTheme.background(context),
           appBar: AppBar(
             actions: [
+              const Center(child: LanguageSwitchPill()),
+              const SizedBox(width: 4),
               IconButton(
                 icon: Icon(Icons.dns_outlined, color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight),
-                tooltip: 'Pengaturan Server',
+                tooltip: tr('Pengaturan Server', 'Server Settings'),
                 onPressed: _showServerSettingsDialog,
               ),
               IconButton(
                 icon: Icon(Icons.settings_outlined, color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight),
-                tooltip: 'Pengaturan Kiosk',
+                tooltip: tr('Pengaturan Kiosk', 'Kiosk Settings'),
                 onPressed: () => Navigator.of(context).pushNamed(AppRoutes.settings),
               ),
               const SizedBox(width: 8),
@@ -465,9 +510,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                       ),
                       const SizedBox(height: 10),
-                      const Text(
-                        'Menjaga Integritas, Mengawal Kejujuran Ujian',
-                        style: TextStyle(
+                      Text(
+                        tr(
+                          'Menjaga Integritas, Mengawal Kejujuran Ujian',
+                          'Guarding Integrity, Upholding Exam Honesty',
+                        ),
+                        style: const TextStyle(
                           fontSize: 12,
                           color: AppTheme.primaryGlow,
                           fontWeight: FontWeight.w600,
@@ -544,16 +592,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                 color: isDark ? Colors.white : AppTheme.textPrimaryLight,
                                 fontSize: 14,
                               ),
-                              decoration: const InputDecoration(
-                                labelText: 'Nama / NISN / NIP',
-                                hintText: 'Ketik identitas akun Anda',
-                                prefixIcon: Icon(Icons.person_outline_rounded,
+                              decoration: InputDecoration(
+                                labelText: tr('Nama / NISN / NIP', 'Name / Student ID / Staff ID'),
+                                hintText: tr('Ketik identitas akun Anda', 'Enter your account ID'),
+                                prefixIcon: const Icon(Icons.person_outline_rounded,
                                     color: AppTheme.textSecondary, size: 20),
                               ),
                             ),
                             const SizedBox(height: 14),
 
-                            // Field: Kata Sandi
+                            // Field: Password
                             TextField(
                               controller: _passwordController,
                               obscureText: _obscurePassword,
@@ -565,7 +613,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 fontSize: 14,
                               ),
                               decoration: InputDecoration(
-                                labelText: 'Kata Sandi',
+                                labelText: tr('Kata Sandi', 'Password'),
                                 hintText: '••••••••',
                                 prefixIcon: const Icon(Icons.lock_outline_rounded,
                                     color: AppTheme.textSecondary, size: 20),
@@ -597,12 +645,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                         strokeWidth: 2.2,
                                       ),
                                     )
-                                  : const Row(
+                                  : Row(
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
-                                        Text('Masuk'),
-                                        SizedBox(width: 8),
-                                        Icon(Icons.arrow_forward_rounded, size: 18),
+                                        Text(tr('Masuk', 'Sign In')),
+                                        const SizedBox(width: 8),
+                                        const Icon(Icons.arrow_forward_rounded, size: 18),
                                       ],
                                     ),
                             ),
@@ -613,21 +661,21 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: InkWell(
                                 onTap: _showLoginHelpDialog,
                                 borderRadius: BorderRadius.circular(8),
-                                child: const Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                   child: Wrap(
                                     alignment: WrapAlignment.center,
                                     crossAxisAlignment: WrapCrossAlignment.center,
                                     children: [
-                                      Icon(Icons.info_outline_rounded, size: 14, color: AppTheme.textSecondary),
-                                      SizedBox(width: 6),
+                                      const Icon(Icons.info_outline_rounded, size: 14, color: AppTheme.textSecondary),
+                                      const SizedBox(width: 6),
                                       Text(
-                                        'Mengalami kendala? ',
-                                        style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                                        tr('Mengalami kendala? ', 'Having trouble? '),
+                                        style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                                       ),
                                       Text(
-                                        'Buka Panduan Login',
-                                        style: TextStyle(
+                                        tr('Buka Panduan Login', 'Open Sign-In Guide'),
+                                        style: const TextStyle(
                                           fontSize: 12,
                                           color: AppTheme.primaryGlow,
                                           fontWeight: FontWeight.w600,
@@ -647,7 +695,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
                       // Official Tagline
                       Text(
-                        'Menjaga Integritas, Mengawal Kejujuran Ujian',
+                        tr(
+                          'Menjaga Integritas, Mengawal Kejujuran Ujian',
+                          'Guarding Integrity, Upholding Exam Honesty',
+                        ),
                         style: TextStyle(
                           fontSize: 11,
                           color: isDark ? AppTheme.textMuted : AppTheme.textMutedLight,

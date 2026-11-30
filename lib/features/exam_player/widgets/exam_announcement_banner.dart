@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 
 /// Floating glassmorphic toast banner for real-time exam announcements/revisions.
@@ -96,7 +97,7 @@ class _ExamAnnouncementBannerState extends State<ExamAnnouncementBanner>
     final isDark = AppTheme.isDark(context);
     final String type = (widget.announcement['type'] ?? 'warning').toString();
     final String message = (widget.announcement['message'] ?? '').toString();
-    final String proctor = (widget.announcement['proctor'] ?? 'Pengawas Ruangan').toString();
+    final String proctor = (widget.announcement['proctor'] ?? tr('Pengawas Ruangan', 'Room Proctor')).toString();
     final bool isPersonalTarget =
         widget.announcement['target_scope']?.toString() == 'selected';
 
@@ -108,18 +109,18 @@ class _ExamAnnouncementBannerState extends State<ExamAnnouncementBanner>
       case 'urgent':
         accentColor = AppTheme.dangerRed;
         icon = Icons.error_rounded;
-        badgeText = 'PERINGATAN MENDESAK';
+        badgeText = tr('PERINGATAN MENDESAK', 'URGENT WARNING');
         break;
       case 'info':
         accentColor = const Color(0xFF38BDF8);
         icon = Icons.info_rounded;
-        badgeText = 'INFO PENGAWAS';
+        badgeText = tr('INFO PENGAWAS', 'PROCTOR INFO');
         break;
       case 'warning':
       default:
         accentColor = const Color(0xFFF59E0B);
         icon = Icons.campaign_rounded;
-        badgeText = 'PENGUMUMAN';
+        badgeText = tr('PENGUMUMAN', 'ANNOUNCEMENT');
         break;
     }
 
@@ -224,9 +225,9 @@ class _ExamAnnouncementBannerState extends State<ExamAnnouncementBanner>
                                           color: const Color(0xFF6366F1).withValues(alpha: 0.45),
                                         ),
                                       ),
-                                      child: const Text(
-                                        'KHUSUS ANDA',
-                                        style: TextStyle(
+                                      child: Text(
+                                        tr('KHUSUS ANDA', 'FOR YOU'),
+                                        style: const TextStyle(
                                           color: Color(0xFF6366F1),
                                           fontSize: 9.8,
                                           fontWeight: FontWeight.w800,
@@ -303,7 +304,7 @@ class _ExamAnnouncementBannerState extends State<ExamAnnouncementBanner>
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 child: Text(
-                                  'Semua Ralat',
+                                  tr('Semua Ralat', 'All Notices'),
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
@@ -325,9 +326,9 @@ class _ExamAnnouncementBannerState extends State<ExamAnnouncementBanner>
                                 ),
                                 elevation: 2,
                               ),
-                              child: const Text(
-                                'Saya Mengerti',
-                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                              child: Text(
+                                tr('Saya Mengerti', 'Got It'),
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                               ),
                             ),
                           ],
@@ -410,7 +411,7 @@ class ExamAnnouncementsSheet {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Papan Pengumuman Pengawas',
+                          tr('Papan Pengumuman Pengawas', 'Proctor Announcement Board'),
                           style: TextStyle(
                             color: titleColor,
                             fontSize: 16,
@@ -418,7 +419,10 @@ class ExamAnnouncementsSheet {
                           ),
                         ),
                         Text(
-                          'Ralat soal dan informasi resmi selama ujian berlangsung',
+                          tr(
+                            'Ralat soal dan informasi resmi selama ujian berlangsung',
+                            'Question errata and official notices during the exam',
+                          ),
                           style: TextStyle(
                             color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
                             fontSize: 11.5,
@@ -442,7 +446,7 @@ class ExamAnnouncementsSheet {
                       Icon(Icons.mark_chat_read_rounded, size: 48, color: emptyColor),
                       const SizedBox(height: 12),
                       Text(
-                        'Belum Ada Pengumuman',
+                        tr('Belum Ada Pengumuman', 'No Announcements Yet'),
                         style: TextStyle(
                           color: titleColor,
                           fontWeight: FontWeight.bold,
@@ -451,7 +455,10 @@ class ExamAnnouncementsSheet {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Jika ada ralat soal dari guru pengawas, informasi akan muncul seketika di sini.',
+                        tr(
+                          'Jika ada ralat soal dari guru pengawas, informasi akan muncul seketika di sini.',
+                          'If the proctor posts any question errata or notice, it will appear here immediately.',
+                        ),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: emptyColor, fontSize: 12),
                       ),
@@ -468,7 +475,7 @@ class ExamAnnouncementsSheet {
                       final item = announcements[i];
                       final type = (item['type'] ?? 'warning').toString();
                       final message = (item['message'] ?? '').toString();
-                      final proctor = (item['proctor'] ?? 'Pengawas').toString();
+                      final proctor = (item['proctor'] ?? tr('Pengawas', 'Proctor')).toString();
                       final time = (item['created_at'] ?? '').toString();
 
                       Color itemColor = const Color(0xFFF59E0B);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../theme/app_theme.dart';
 
 enum _DatePickerView { day, month, year }
@@ -12,18 +13,18 @@ class ShieiDatePicker extends StatefulWidget {
   final DateTime initialDate;
   final DateTime firstDate;
   final DateTime lastDate;
-  final String title;
-  final String cancelText;
-  final String confirmText;
+  final String? title;
+  final String? cancelText;
+  final String? confirmText;
 
   const ShieiDatePicker({
     super.key,
     required this.initialDate,
     required this.firstDate,
     required this.lastDate,
-    this.title = 'PILIH TANGGAL UJIAN',
-    this.cancelText = 'Batal',
-    this.confirmText = 'Pilih',
+    this.title,
+    this.cancelText,
+    this.confirmText,
   });
 
   /// Opens the ShieiDatePicker modal dialog.
@@ -32,9 +33,9 @@ class ShieiDatePicker extends StatefulWidget {
     required DateTime initialDate,
     DateTime? firstDate,
     DateTime? lastDate,
-    String title = 'PILIH TANGGAL UJIAN',
-    String cancelText = 'Batal',
-    String confirmText = 'Pilih',
+    String? title,
+    String? cancelText,
+    String? confirmText,
   }) {
     final effectiveFirstDate = firstDate ?? DateTime(2020);
     final effectiveLastDate = lastDate ?? DateTime(2040);
@@ -66,19 +67,29 @@ class _ShieiDatePickerState extends State<ShieiDatePicker> {
   _DatePickerView _viewMode = _DatePickerView.day;
   ScrollController? _yearScrollController;
 
-  static const List<String> _monthNames = [
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-  ];
+  List<String> get _monthNames => LocaleController.instance.isEn
+      ? const [
+          'January', 'February', 'March', 'April', 'May', 'June',
+          'July', 'August', 'September', 'October', 'November', 'December',
+        ]
+      : const [
+          'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+          'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+        ];
 
-  static const List<String> _monthShortNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
-  ];
+  List<String> get _monthShortNames => LocaleController.instance.isEn
+      ? const [
+          'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+        ]
+      : const [
+          'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+          'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+        ];
 
-  static const List<String> _weekDays = [
-    'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'
-  ];
+  List<String> get _weekDays => LocaleController.instance.isEn
+      ? const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+      : const ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
   @override
   void initState() {
@@ -233,10 +244,11 @@ class _ShieiDatePickerState extends State<ShieiDatePicker> {
     String formattedDayName = '';
     String formattedDate = '';
     try {
-      formattedDayName = DateFormat('EEEE', 'id_ID').format(_selectedDate);
-      formattedDate = DateFormat('d MMMM yyyy', 'id_ID').format(_selectedDate);
+      final locale = LocaleController.instance.intlLocale;
+      formattedDayName = DateFormat('EEEE', locale).format(_selectedDate);
+      formattedDate = DateFormat('d MMMM yyyy', locale).format(_selectedDate);
     } catch (_) {
-      formattedDayName = 'Tanggal';
+      formattedDayName = tr('Tanggal', 'Date');
       formattedDate = '${_selectedDate.day} ${_monthNames[_selectedDate.month - 1]} ${_selectedDate.year}';
     }
 
@@ -259,7 +271,7 @@ class _ShieiDatePickerState extends State<ShieiDatePicker> {
               Icon(Icons.event_note_rounded, size: 14, color: accentColor),
               const SizedBox(width: 6),
               Text(
-                widget.title.toUpperCase(),
+                (widget.title ?? tr('PILIH TANGGAL UJIAN', 'SELECT EXAM DATE')).toUpperCase(),
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
@@ -430,7 +442,7 @@ class _ShieiDatePickerState extends State<ShieiDatePicker> {
                 ? (isDark ? Colors.white70 : const Color(0xFF475569))
                 : (isDark ? Colors.white24 : const Color(0xFFCBD5E1)),
             onPressed: canGoPrev ? _prevMonth : null,
-            tooltip: 'Bulan Sebelumnya',
+            tooltip: tr('Bulan Sebelumnya', 'Previous Month'),
           ),
           IconButton(
             icon: const Icon(Icons.chevron_right_rounded, size: 22),
@@ -440,7 +452,7 @@ class _ShieiDatePickerState extends State<ShieiDatePicker> {
                 ? (isDark ? Colors.white70 : const Color(0xFF475569))
                 : (isDark ? Colors.white24 : const Color(0xFFCBD5E1)),
             onPressed: canGoNext ? _nextMonth : null,
-            tooltip: 'Bulan Berikutnya',
+            tooltip: tr('Bulan Berikutnya', 'Next Month'),
           ),
         ],
       ),
@@ -485,8 +497,9 @@ class _ShieiDatePickerState extends State<ShieiDatePicker> {
           // Weekday header row (Sen, Sel, Rab, Kam, Jum, Sab, Min)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: _weekDays.map((dayName) {
-              final isWeekend = dayName == 'Sab' || dayName == 'Min';
+            children: _weekDays.asMap().entries.map((entry) {
+              final isWeekend = entry.key >= 5;
+              final dayName = entry.value;
               return Expanded(
                 child: Center(
                   child: Text(
@@ -645,7 +658,7 @@ class _ShieiDatePickerState extends State<ShieiDatePicker> {
               Icon(Icons.calendar_view_month_rounded, size: 14, color: accentColor),
               const SizedBox(width: 6),
               Text(
-                'Pilih Bulan (${_displayedDate.year})',
+                tr('Pilih Bulan (${_displayedDate.year})', 'Select Month (${_displayedDate.year})'),
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
@@ -752,7 +765,7 @@ class _ShieiDatePickerState extends State<ShieiDatePicker> {
               Icon(Icons.date_range_rounded, size: 14, color: accentColor),
               const SizedBox(width: 6),
               Text(
-                'Pilih Tahun',
+                tr('Pilih Tahun', 'Select Year'),
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
@@ -840,7 +853,7 @@ class _ShieiDatePickerState extends State<ShieiDatePicker> {
             ),
             onPressed: () => Navigator.of(context).pop(null),
             child: Text(
-              widget.cancelText,
+              widget.cancelText ?? tr('Batal', 'Cancel'),
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
             ),
           ),
@@ -858,7 +871,7 @@ class _ShieiDatePickerState extends State<ShieiDatePicker> {
               Navigator.of(context).pop(_selectedDate);
             },
             child: Text(
-              widget.confirmText,
+              widget.confirmText ?? tr('Pilih', 'Select'),
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
           ),

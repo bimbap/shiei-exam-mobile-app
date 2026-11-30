@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/update/app_update_service.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../shared/widgets/app_notification.dart';
@@ -54,15 +55,21 @@ class _ChangelogScreenState extends State<ChangelogScreen> {
     } else if (info != null && !info.hasUpdate) {
       AppNotification.show(
         context,
-        title: 'Aplikasi Mutakhir',
-        subtitle: 'Aplikasi Anda sudah memakai rilis terbaru (v${AppUpdateService.displayAppVersion}).',
+        title: tr('Aplikasi Mutakhir', 'App Up to Date'),
+        subtitle: tr(
+          'Aplikasi Anda sudah memakai rilis terbaru (v${AppUpdateService.displayAppVersion}).',
+          'Your app is already running the latest release (v${AppUpdateService.displayAppVersion}).',
+        ),
         type: NotificationType.success,
       );
     } else {
       AppNotification.show(
         context,
-        title: 'Pemeriksaan Selesai',
-        subtitle: 'Tidak ada pembaruan wajib. Versi saat ini berjalan stabil.',
+        title: tr('Pemeriksaan Selesai', 'Check Complete'),
+        subtitle: tr(
+          'Tidak ada pembaruan wajib. Versi saat ini berjalan stabil.',
+          'No mandatory updates required. Current version is running stably.',
+        ),
         type: NotificationType.info,
       );
     }
@@ -75,7 +82,7 @@ class _ChangelogScreenState extends State<ChangelogScreen> {
     return Scaffold(
       backgroundColor: AppTheme.background(context),
       appBar: AppBar(
-        title: const Text('Catatan Rilis & Pembaruan'),
+        title: Text(tr('Catatan Rilis & Pembaruan', 'Release Notes & Updates')),
         elevation: 0,
       ),
       body: _isLoading
@@ -133,7 +140,7 @@ class _ChangelogScreenState extends State<ChangelogScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Versi Aplikasi Terpasang',
+                              tr('Versi Aplikasi Terpasang', 'Installed App Version'),
                               style: TextStyle(
                                 fontSize: 11,
                                 color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -167,7 +174,7 @@ class _ChangelogScreenState extends State<ChangelogScreen> {
                           ),
                         ),
                         child: Text(
-                          AppUpdateService.isDebugBuild ? 'DEBUG' : 'AKTIF',
+                          AppUpdateService.isDebugBuild ? 'DEBUG' : tr('AKTIF', 'ACTIVE'),
                           style: TextStyle(
                             color: AppUpdateService.isDebugBuild
                                 ? const Color(0xFFF59E0B)
@@ -206,14 +213,16 @@ class _ChangelogScreenState extends State<ChangelogScreen> {
                         )
                       : const Icon(Icons.sync_rounded, size: 18),
                   label: Text(
-                    _isCheckingUpdate ? 'Memeriksa Server...' : 'Periksa Pembaruan Sistem (OTA)',
+                    _isCheckingUpdate
+                        ? tr('Memeriksa Server...', 'Checking Server...')
+                        : tr('Periksa Pembaruan Sistem (OTA)', 'Check for System Updates (OTA)'),
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                 ),
                 const SizedBox(height: 20),
 
                 Text(
-                  'Daftar Riwayat Rilis',
+                  tr('Daftar Riwayat Rilis', 'Release History'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -316,15 +325,15 @@ class _ChangelogCardState extends State<_ChangelogCard> with SingleTickerProvide
 
   IconData _getCategoryIcon(String category) {
     final lower = category.toLowerCase();
-    if (lower.contains('fitur')) return Icons.rocket_launch_rounded;
-    if (lower.contains('keamanan') || lower.contains('kiosk')) return Icons.shield_rounded;
+    if (lower.contains('fitur') || lower.contains('feature')) return Icons.rocket_launch_rounded;
+    if (lower.contains('keamanan') || lower.contains('kiosk') || lower.contains('security') || lower.contains('protection')) return Icons.shield_rounded;
     return Icons.bolt_rounded;
   }
 
   Color _getCategoryColor(String category, bool isDark) {
     final lower = category.toLowerCase();
-    if (lower.contains('fitur')) return isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C);
-    if (lower.contains('keamanan') || lower.contains('kiosk')) return isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7);
+    if (lower.contains('fitur') || lower.contains('feature')) return isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C);
+    if (lower.contains('keamanan') || lower.contains('kiosk') || lower.contains('security') || lower.contains('protection')) return isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7);
     return isDark ? const Color(0xFFFACC15) : const Color(0xFFD97706);
   }
 
@@ -435,7 +444,7 @@ class _ChangelogCardState extends State<_ChangelogCard> with SingleTickerProvide
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Build ${widget.log.buildNumber} • ${widget.isLatest ? "Rilis Terbaru" : "Arsip Riwayat"}',
+                              'Build ${widget.log.buildNumber} • ${widget.isLatest ? tr("Rilis Terbaru", "Latest Release") : tr("Arsip Riwayat", "Archive")}',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),

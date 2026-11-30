@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../config/routes.dart';
 import '../../core/auth/token_storage.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/update/app_update_service.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../shared/widgets/app_exit_dialog.dart';
@@ -123,20 +124,20 @@ class _MonitorScreenState extends State<MonitorScreen> with WidgetsBindingObserv
       case 0:
         return const ShieiBrandLogo(logoSize: 26, fontSize: 17);
       case 1:
-        return const Text(
-          'Ujian & Live Monitor',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        return Text(
+          tr('Ujian & Live Monitor', 'Exams & Live Monitor'),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         );
       case 2:
-        return const Text(
-          'Data Sekolah',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        return Text(
+          tr('Data Sekolah', 'School Data'),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         );
       case 3:
       default:
-        return const Text(
-          'Profil Pengawas',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        return Text(
+          tr('Profil Pengawas', 'Proctor Profile'),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         );
     }
   }
@@ -151,12 +152,15 @@ class _MonitorScreenState extends State<MonitorScreen> with WidgetsBindingObserv
           borderRadius: BorderRadius.circular(18),
           side: BorderSide(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
         ),
-        title: const Text(
-          'Keluar dari Portal?',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        title: Text(
+          tr('Keluar dari Portal?', 'Sign Out of Portal?'),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         content: Text(
-          'Apakah Anda yakin ingin keluar dari sesi pengawas ujian sekolah?',
+          tr(
+            'Apakah Anda yakin ingin keluar dari sesi pengawas ujian sekolah?',
+            'Are you sure you want to sign out of the school exam proctor session?',
+          ),
           style: TextStyle(
             fontSize: 12.5,
             color: isDark ? AppTheme.textSecondary : const Color(0xFF475569),
@@ -166,7 +170,7 @@ class _MonitorScreenState extends State<MonitorScreen> with WidgetsBindingObserv
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'Batal',
+              tr('Batal', 'Cancel'),
               style: TextStyle(color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B)),
             ),
           ),
@@ -184,7 +188,7 @@ class _MonitorScreenState extends State<MonitorScreen> with WidgetsBindingObserv
                 Navigator.of(context).pushReplacementNamed(AppRoutes.login);
               }
             },
-            child: const Text('Keluar Akun'),
+            child: Text(tr('Keluar Akun', 'Sign Out')),
           ),
         ],
       ),
@@ -195,7 +199,7 @@ class _MonitorScreenState extends State<MonitorScreen> with WidgetsBindingObserv
     return [
       IconButton(
         icon: const Icon(Icons.refresh_rounded),
-        tooltip: 'Muat Ulang',
+        tooltip: tr('Muat Ulang', 'Refresh'),
         onPressed: () {
           if (_currentTabIndex == 0) {
             _controller.refreshDashboard(clearPrevious: true);
@@ -217,14 +221,14 @@ class _MonitorScreenState extends State<MonitorScreen> with WidgetsBindingObserv
       // Settings button at top-right (matching student layout)
       IconButton(
         icon: const Icon(Icons.settings_outlined),
-        tooltip: 'Pengaturan Kiosk',
+        tooltip: tr('Pengaturan Kiosk', 'Kiosk Settings'),
         onPressed: () => Navigator.of(context).pushNamed(AppRoutes.settings),
       ),
       // Alternative logout button at top-right navbar when on profile tab (matching student layout)
       if (_currentTabIndex == 3)
         IconButton(
           icon: const Icon(Icons.logout_rounded, color: AppTheme.dangerRed),
-          tooltip: 'Keluar Akun',
+          tooltip: tr('Keluar Akun', 'Sign Out'),
           onPressed: _confirmLogout,
         ),
     ];
@@ -299,26 +303,26 @@ class _MonitorScreenState extends State<MonitorScreen> with WidgetsBindingObserv
           activeColor: AppTheme.primaryGlow,
           inactiveColor: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
           borderColor: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
-          items: const [
+          items: [
             FluidNavItem(
               icon: Icons.dashboard_rounded,
               activeIcon: Icons.dashboard_rounded,
-              label: 'Dashboard',
+              label: tr('Dashboard', 'Dashboard'),
             ),
             FluidNavItem(
               icon: Icons.assignment_rounded,
               activeIcon: Icons.assignment_rounded,
-              label: 'Ujian',
+              label: tr('Ujian', 'Exams'),
             ),
             FluidNavItem(
               icon: Icons.school_rounded,
               activeIcon: Icons.school_rounded,
-              label: 'Data',
+              label: tr('Data', 'Data'),
             ),
             FluidNavItem(
               icon: Icons.person_rounded,
               activeIcon: Icons.person_rounded,
-              label: 'Profil',
+              label: tr('Profil', 'Profile'),
             ),
           ],
           onTap: (index) {

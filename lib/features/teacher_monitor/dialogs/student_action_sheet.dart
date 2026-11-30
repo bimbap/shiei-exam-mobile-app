@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/app_notification.dart';
 import '../detail/student_detail_screen.dart';
@@ -27,9 +28,9 @@ class StudentActionSheet {
     final int? linkId = effectiveLinkId is int ? effectiveLinkId : int.tryParse(effectiveLinkId?.toString() ?? '');
     final int? userId = effectiveUserId is int ? effectiveUserId : int.tryParse(effectiveUserId?.toString() ?? '');
 
-    final String studentName = user['name']?.toString() ?? 'Siswa';
+    final String studentName = user['name']?.toString() ?? tr('Siswa', 'Student');
     final String nisn = user['nisn']?.toString() ?? user['username']?.toString() ?? '-';
-    final String effectiveExamTitle = examTitle ?? link['title']?.toString() ?? 'Ujian';
+    final String effectiveExamTitle = examTitle ?? link['title']?.toString() ?? tr('Ujian', 'Exam');
 
     final String rawStatus = (record['status'] ?? 'pending').toString().toLowerCase();
     final String? lockReason = record['lock_reason']?.toString();
@@ -51,27 +52,27 @@ class StudentActionSheet {
     final IconData statusIcon;
 
     if (isKicked) {
-      statusLabel = 'DIKELUARKAN';
+      statusLabel = tr('DIKELUARKAN', 'KICKED');
       statusColor = const Color(0xFFEF4444);
       statusIcon = Icons.person_off_rounded;
     } else if (isLocked) {
-      statusLabel = 'TERKUNCI';
+      statusLabel = tr('TERKUNCI', 'LOCKED');
       statusColor = const Color(0xFFEF4444);
       statusIcon = Icons.lock_rounded;
     } else if (isCompleted) {
-      statusLabel = 'SELESAI';
+      statusLabel = tr('SELESAI', 'DONE');
       statusColor = const Color(0xFF10B981);
       statusIcon = Icons.check_circle_rounded;
     } else if (isEnded) {
-      statusLabel = 'BERAKHIR';
+      statusLabel = tr('BERAKHIR', 'ENDED');
       statusColor = const Color(0xFF64748B);
       statusIcon = Icons.event_busy_rounded;
     } else if (isInProgress) {
-      statusLabel = 'SEDANG UJIAN';
+      statusLabel = tr('SEDANG UJIAN', 'IN EXAM');
       statusColor = const Color(0xFF10B981);
       statusIcon = Icons.play_circle_fill_rounded;
     } else {
-      statusLabel = 'BELUM MULAI';
+      statusLabel = tr('BELUM MULAI', 'NOT STARTED');
       statusColor = const Color(0xFF64748B);
       statusIcon = Icons.schedule_rounded;
     }
@@ -220,8 +221,8 @@ class StudentActionSheet {
                 isDark: isDark,
                 icon: Icons.person_pin_rounded,
                 iconColor: const Color(0xFF8B5CF6),
-                title: 'Buka Profil & Device Siswa',
-                subtitle: 'Periksa detail hardware HP dan riwayat sesi lengkap',
+                title: tr('Buka Profil & Device Siswa', 'Open Student Profile & Device'),
+                subtitle: tr('Periksa detail hardware HP dan riwayat sesi lengkap', 'Inspect phone hardware details and full session history'),
                 isEnabled: true,
                 onTap: () {
                   Navigator.pop(ctx);
@@ -241,18 +242,18 @@ class StudentActionSheet {
                 isDark: isDark,
                 icon: Icons.lock_open_rounded,
                 iconColor: const Color(0xFF10B981),
-                title: 'Buka Kunci Ujian',
+                title: tr('Buka Kunci Ujian', 'Unlock Exam Session'),
                 subtitle: !canManageStudent
-                    ? 'Hanya pengawas atau pembuat ujian ini yang berwenang membuka kunci'
+                    ? tr('Hanya pengawas atau pembuat ujian ini yang berwenang membuka kunci', 'Only proctors or the creator of this exam can unlock')
                     : canUnlock
-                        ? 'Izinkan siswa melanjutkan kembali sesi ujian'
+                        ? tr('Izinkan siswa melanjutkan kembali sesi ujian', 'Allow student to resume the exam session')
                         : isCompleted
-                            ? 'Siswa sudah menyelesaikan ujian'
+                            ? tr('Siswa sudah menyelesaikan ujian', 'Student has already finished the exam')
                             : isEnded
-                                ? 'Sesi ujian telah berakhir'
-                                : 'Siswa tidak dalam kondisi terkunci',
+                                ? tr('Sesi ujian telah berakhir', 'Exam session has ended')
+                                : tr('Siswa tidak dalam kondisi terkunci', 'Student is not currently locked'),
                 isEnabled: canUnlock,
-                disabledBadgeText: !canManageStudent ? 'TERBATAS' : (!canUnlock ? 'NONAKTIF' : null),
+                disabledBadgeText: !canManageStudent ? tr('TERBATAS', 'RESTRICTED') : (!canUnlock ? tr('NONAKTIF', 'DISABLED') : null),
                 onTap: canUnlock
                     ? () async {
                         Navigator.pop(ctx);
@@ -271,15 +272,15 @@ class StudentActionSheet {
                               if (ok) {
                                 AppNotification.showSuccess(
                                   context,
-                                  'Kunci Dibuka',
-                                  subtitle: '$studentName dapat melanjutkan ujian.',
+                                  tr('Kunci Dibuka', 'Unlocked'),
+                                  subtitle: tr('$studentName dapat melanjutkan ujian.', '$studentName can resume the exam.'),
                                 );
                                 if (onRefresh != null) await onRefresh();
                               } else {
                                 AppNotification.showError(
                                   context,
-                                  'Gagal Membuka Kunci',
-                                  subtitle: 'Tidak dapat membuka kunci sesi siswa. Periksa koneksi server.',
+                                  tr('Gagal Membuka Kunci', 'Failed to Unlock'),
+                                  subtitle: tr('Tidak dapat membuka kunci sesi siswa. Periksa koneksi server.', 'Unable to unlock student session. Check server connection.'),
                                 );
                               }
                             }
@@ -294,14 +295,14 @@ class StudentActionSheet {
                 isDark: isDark,
                 icon: Icons.more_time_rounded,
                 iconColor: const Color(0xFF3B82F6),
-                title: 'Sesuaikan Waktu Ujian',
+                title: tr('Sesuaikan Waktu Ujian', 'Adjust Exam Time'),
                 subtitle: !canManageStudent
-                    ? 'Hanya pengawas atau pembuat ujian ini yang berwenang'
+                    ? tr('Hanya pengawas atau pembuat ujian ini yang berwenang', 'Only proctors or the creator of this exam are authorized')
                     : canAdjustTime
-                        ? 'Tambah durasi kompensasi (+) atau potong penalti (-)'
-                        : 'Ujian telah selesai / berakhir',
+                        ? tr('Tambah durasi kompensasi (+) atau potong penalti (-)', 'Add extra time (+) or deduct penalty (-)')
+                        : tr('Ujian telah selesai / berakhir', 'Exam has finished / ended'),
                 isEnabled: canAdjustTime,
-                disabledBadgeText: !canManageStudent ? 'TERBATAS' : (!canAdjustTime ? 'NONAKTIF' : null),
+                disabledBadgeText: !canManageStudent ? tr('TERBATAS', 'RESTRICTED') : (!canAdjustTime ? tr('NONAKTIF', 'DISABLED') : null),
                 trailingBadge: currentExtraMins != 0
                     ? Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
@@ -338,17 +339,17 @@ class StudentActionSheet {
                                 final bool isAdd = deltaMinutes > 0;
                                 AppNotification.showSuccess(
                                   context,
-                                  isAdd ? 'Waktu Ditambahkan' : 'Waktu Dipotong',
+                                  isAdd ? tr('Waktu Ditambahkan', 'Time Added') : tr('Waktu Dipotong', 'Time Reduced'),
                                   subtitle: isAdd
-                                      ? '+$deltaMinutes menit berhasil diberikan kepada $studentName.'
-                                      : '$deltaMinutes menit berhasil dipotong dari sesi $studentName.',
+                                      ? tr('+$deltaMinutes menit berhasil diberikan kepada $studentName.', '+$deltaMinutes minutes granted to $studentName.')
+                                      : tr('$deltaMinutes menit berhasil dipotong dari sesi $studentName.', '$deltaMinutes minutes deducted from $studentName\'s session.'),
                                 );
                                 if (onRefresh != null) await onRefresh();
                               } else {
                                 AppNotification.showError(
                                   context,
-                                  'Gagal Menyesuaikan Waktu',
-                                  subtitle: 'Penyesuaian waktu ujian tidak dapat disimpan ke server.',
+                                  tr('Gagal Menyesuaikan Waktu', 'Failed to Adjust Time'),
+                                  subtitle: tr('Penyesuaian waktu ujian tidak dapat disimpan ke server.', 'Unable to save exam time adjustment to server.'),
                                 );
                               }
                             }
@@ -363,18 +364,18 @@ class StudentActionSheet {
                 isDark: isDark,
                 icon: Icons.person_remove_rounded,
                 iconColor: const Color(0xFFEF4444),
-                title: 'Keluarkan Sesi Ujian',
+                title: tr('Keluarkan Sesi Ujian', 'Remove from Exam'),
                 subtitle: !canManageStudent
-                    ? 'Hanya pengawas atau pembuat ujian ini yang berwenang'
+                    ? tr('Hanya pengawas atau pembuat ujian ini yang berwenang', 'Only proctors or the creator of this exam are authorized')
                     : canKick
-                        ? 'Paksa reset sesi dan keluarkan siswa dari ujian ini'
+                        ? tr('Paksa reset sesi dan keluarkan siswa dari ujian ini', 'Force-reset session and remove student from this exam')
                         : isKicked
-                            ? 'Siswa sudah dikeluarkan dari ujian'
+                            ? tr('Siswa sudah dikeluarkan dari ujian', 'Student has already been removed')
                             : isCompleted
-                                ? 'Siswa sudah menyelesaikan ujian'
-                                : 'Sesi ujian telah berakhir',
+                                ? tr('Siswa sudah menyelesaikan ujian', 'Student has already finished the exam')
+                                : tr('Sesi ujian telah berakhir', 'Exam session has ended'),
                 isEnabled: canKick,
-                disabledBadgeText: !canManageStudent ? 'TERBATAS' : (!canKick ? 'NONAKTIF' : null),
+                disabledBadgeText: !canManageStudent ? tr('TERBATAS', 'RESTRICTED') : (!canKick ? tr('NONAKTIF', 'DISABLED') : null),
                 isDanger: canKick,
                 onTap: canKick
                     ? () async {
@@ -393,16 +394,16 @@ class StudentActionSheet {
                               if (ok) {
                                 AppNotification.show(
                                   context,
-                                  title: 'Siswa Dikeluarkan',
-                                  subtitle: 'Sesi $studentName berhasil dihentikan.',
+                                  title: tr('Siswa Dikeluarkan', 'Student Removed'),
+                                  subtitle: tr('Sesi $studentName berhasil dihentikan.', '$studentName\'s session has been terminated.'),
                                   type: NotificationType.warning,
                                 );
                                 if (onRefresh != null) await onRefresh();
                               } else {
                                 AppNotification.showError(
                                   context,
-                                  'Gagal Mengeluarkan Siswa',
-                                  subtitle: 'Tidak dapat menghentikan sesi ujian siswa saat ini.',
+                                  tr('Gagal Mengeluarkan Siswa', 'Failed to Remove Student'),
+                                  subtitle: tr('Tidak dapat menghentikan sesi ujian siswa saat ini.', 'Unable to terminate student\'s exam session right now.'),
                                 );
                               }
                             }
@@ -418,8 +419,8 @@ class StudentActionSheet {
                   isDark: isDark,
                   icon: Icons.info_outline_rounded,
                   iconColor: const Color(0xFF0EA5E9),
-                  title: 'Informasi Detail & Log Audit',
-                  subtitle: 'Lihat status sesi mendalam, perangkat, dan riwayat audit',
+                  title: tr('Informasi Detail & Log Audit', 'Detailed Info & Audit Log'),
+                  subtitle: tr('Lihat status sesi mendalam, perangkat, dan riwayat audit', 'View detailed session status, device info, and audit log'),
                   isEnabled: true,
                   onTap: () {
                     Navigator.pop(ctx);

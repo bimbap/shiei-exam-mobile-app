@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/app_notification.dart';
 import '../detail/student_detail_screen.dart';
@@ -12,26 +13,26 @@ class StudentDetailModal {
   static String formatViolationReason(String? reason) {
     switch (reason) {
       case 'proctor_kick':
-        return 'Dikeluarkan Pengawas';
+        return tr('Dikeluarkan Pengawas', 'Removed by Proctor');
       case 'split_screen':
-        return 'Layar Terbelah';
+        return tr('Layar Terbelah', 'Split Screen');
       case 'app_switch':
       case 'app_minimize':
-        return 'Pindah Aplikasi';
+        return tr('Pindah Aplikasi', 'App Switch');
       case 'screenshot_attempt':
-        return 'Percobaan Screenshot';
+        return tr('Percobaan Screenshot', 'Screenshot Attempt');
       case 'phone_call_detected':
-        return 'Panggilan Suara';
+        return tr('Panggilan Suara', 'Voice Call');
       case 'bluetooth_enabled':
-        return 'Bluetooth Aktif';
+        return tr('Bluetooth Aktif', 'Bluetooth Enabled');
       case 'external_display':
-        return 'Layar Eksternal';
+        return tr('Layar Eksternal', 'External Display');
       case 'overlay_detected':
-        return 'Jendela Mengambang';
+        return tr('Jendela Mengambang', 'Floating Window');
       case 'notification_pulldown':
-        return 'Buka Notifikasi';
+        return tr('Buka Notifikasi', 'Notification Shade');
       default:
-        return reason ?? 'Pelanggaran Keamanan';
+        return reason ?? tr('Pelanggaran Keamanan', 'Security Violation');
     }
   }
 
@@ -51,7 +52,7 @@ class StudentDetailModal {
     final link = item['link'] as Map<String, dynamic>? ?? {};
 
     final dynamic effectiveExamId = examId ?? item['link_id'] ?? link['id'];
-    final String effectiveExamTitle = examTitle ?? link['title']?.toString() ?? 'Detail Ujian';
+    final String effectiveExamTitle = examTitle ?? link['title']?.toString() ?? tr('Detail Ujian', 'Exam Details');
     final String effectiveDefaultClass = defaultClassName ?? '';
 
     final String status = item['status']?.toString().toLowerCase() ?? 'pending';
@@ -71,11 +72,11 @@ class StudentDetailModal {
         item['lock_time'] ??
         item['created_at'] ??
         item['updated_at'];
-    String incidentTimeFormatted = 'Terekam saat sesi aktif';
+    String incidentTimeFormatted = tr('Terekam saat sesi aktif', 'Recorded during active session');
     if (rawIncidentTime != null) {
       try {
         final dt = DateTime.parse(rawIncidentTime.toString()).toLocal();
-        incidentTimeFormatted = '${DateFormat('d MMM yyyy, HH:mm:ss', 'id_ID').format(dt)} WIB';
+        incidentTimeFormatted = '${DateFormat('d MMM yyyy, HH:mm:ss', LocaleController.instance.intlLocale).format(dt)} WIB';
       } catch (_) {
         incidentTimeFormatted = rawIncidentTime.toString();
       }
@@ -85,13 +86,13 @@ class StudentDetailModal {
     if (item['unlocked_at'] != null) {
       try {
         final uDt = DateTime.parse(item['unlocked_at'].toString()).toLocal();
-        unlockTimeFormatted = '${DateFormat('d MMM yyyy, HH:mm:ss', 'id_ID').format(uDt)} WIB';
+        unlockTimeFormatted = '${DateFormat('d MMM yyyy, HH:mm:ss', LocaleController.instance.intlLocale).format(uDt)} WIB';
       } catch (_) {
         unlockTimeFormatted = item['unlocked_at'].toString();
       }
     }
 
-    final studentName = user['name']?.toString() ?? 'Peserta #${item['user_id'] ?? ''}';
+    final studentName = user['name']?.toString() ?? tr('Peserta #${item['user_id'] ?? ''}', 'Participant #${item['user_id'] ?? ''}');
     final rawNisn = user['nisn']?.toString().trim();
     final rawUsername = user['username']?.toString().trim();
     final nisn = (rawNisn != null && rawNisn.isNotEmpty && rawNisn != '-')
@@ -99,7 +100,7 @@ class StudentDetailModal {
         : '-';
     final username = (rawUsername != null && rawUsername.isNotEmpty && rawUsername != '-')
         ? rawUsername
-        : (studentName.isNotEmpty && !studentName.startsWith('Peserta #') ? studentName : 'siswa');
+        : (user['name'] != null && user['name'].toString().trim().isNotEmpty ? studentName : tr('siswa', 'student'));
     final email = user['email']?.toString() ?? '';
     final userId = user['id'] ?? item['user_id'];
     final userClass = user['class_major']?['name']?.toString() ??
@@ -125,8 +126,8 @@ class StudentDetailModal {
     final String networkLabel = isWifi
         ? 'Wi-Fi'
         : isCellular
-            ? 'Data Seluler'
-            : (networkType.isNotEmpty ? networkType.toUpperCase() : 'Tidak Terdeteksi');
+            ? tr('Data Seluler', 'Cellular Data')
+            : (networkType.isNotEmpty ? networkType.toUpperCase() : tr('Tidak Terdeteksi', 'Not Detected'));
 
     final dynamic rawCall = item['is_on_call'] ?? (item['metadata'] is Map ? item['metadata']['is_on_call'] : null);
     final bool isOnCall = rawCall == true || rawCall == 1 || rawCall == '1' || rawCall?.toString().toLowerCase() == 'true';
@@ -203,8 +204,8 @@ class StudentDetailModal {
                         const SizedBox(width: 5),
                         Text(
                           modalType == 'violation'
-                              ? 'AUDIT PELANGGARAN SISWA'
-                              : 'DETAIL PROGRES PESERTA',
+                              ? tr('AUDIT PELANGGARAN SISWA', 'STUDENT VIOLATION AUDIT')
+                              : tr('DETAIL PROGRES PESERTA', 'PARTICIPANT PROGRESS DETAILS'),
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w800,
@@ -226,14 +227,14 @@ class StudentDetailModal {
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(color: const Color(0xFF64748B).withValues(alpha: 0.3)),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.lock_clock_rounded, size: 12, color: Color(0xFF64748B)),
-                          SizedBox(width: 4),
+                          const Icon(Icons.lock_clock_rounded, size: 12, color: Color(0xFF64748B)),
+                          const SizedBox(width: 4),
                           Text(
-                            'UJIAN SELESAI',
-                            style: TextStyle(
+                            tr('UJIAN SELESAI', 'EXAM ENDED'),
+                            style: const TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                               color: Color(0xFF64748B),
@@ -323,9 +324,9 @@ class StudentDetailModal {
                         children: [
                           const Icon(Icons.warning_amber_rounded, size: 18, color: Color(0xFFEF4444)),
                           const SizedBox(width: 8),
-                          const Text(
-                            'TEMUAN PELANGGARAN KEAMANAN',
-                            style: TextStyle(
+                          Text(
+                            tr('TEMUAN PELANGGARAN KEAMANAN', 'SECURITY VIOLATION FINDINGS'),
+                            style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w900,
                               color: Color(0xFFEF4444),
@@ -346,10 +347,10 @@ class StudentDetailModal {
                             ),
                             child: Text(
                               isKicked
-                                  ? 'DIKELUARKAN'
+                                  ? tr('DIKELUARKAN', 'KICKED')
                                   : isLocked
-                                      ? (isExamEnded ? 'DIBEKUKAN' : 'TERKUNCI')
-                                      : (wasUnlocked ? 'SUDAH DIBUKA' : 'BEBAS'),
+                                      ? (isExamEnded ? tr('DIBEKUKAN', 'FROZEN') : tr('TERKUNCI', 'LOCKED'))
+                                      : (wasUnlocked ? tr('SUDAH DIBUKA', 'UNLOCKED') : tr('BEBAS', 'CLEAR')),
                               style: TextStyle(
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w800,
@@ -365,7 +366,7 @@ class StudentDetailModal {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'Indikasi: ${formatViolationReason(lockReason)}',
+                        tr('Indikasi: ${formatViolationReason(lockReason)}', 'Indication: ${formatViolationReason(lockReason)}'),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -386,7 +387,7 @@ class StudentDetailModal {
                             const Icon(Icons.access_time_filled_rounded, size: 12, color: Color(0xFFEF4444)),
                             const SizedBox(width: 5),
                             Text(
-                              'Waktu Kejadian: $incidentTimeFormatted',
+                              tr('Waktu Kejadian: $incidentTimeFormatted', 'Incident Time: $incidentTimeFormatted'),
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -399,12 +400,24 @@ class StudentDetailModal {
                       const SizedBox(height: 8),
                       Text(
                         isKicked
-                            ? 'Peserta telah dikeluarkan dari sesi ujian oleh pengawas karena pelanggaran berat.'
+                            ? tr(
+                                'Peserta telah dikeluarkan dari sesi ujian oleh pengawas karena pelanggaran berat.',
+                                'Participant was removed from the exam session by the proctor due to a severe violation.',
+                              )
                             : isExamEnded && isLocked
-                                ? 'Sistem Shiei Kiosk mendeteksi insiden selama ujian berlangsung. Karena jadwal ujian telah selesai, status sesi telah dibekukan permanen dan diarsipkan ke laporan pengawas.'
+                                ? tr(
+                                    'Sistem Shiei Kiosk mendeteksi insiden selama ujian berlangsung. Karena jadwal ujian telah selesai, status sesi telah dibekukan permanen dan diarsipkan ke laporan pengawas.',
+                                    'Shiei Kiosk detected an incident during the exam. Since the exam has ended, the session status is permanently frozen and archived in the proctor report.',
+                                  )
                                 : isLocked
-                                    ? 'Sistem Shiei Kiosk mendeteksi aktivitas mencurigakan saat ujian berlangsung. Sesi peserta dibekukan demi integritas evaluasi dan belum dibuka oleh pengawas.'
-                                    : 'Kunci sesi peserta telah dibuka kembali oleh pengawas${unlockTimeFormatted.isNotEmpty ? ' pada $unlockTimeFormatted' : ''}. Peserta diizinkan melanjutkan ujian.',
+                                    ? tr(
+                                        'Sistem Shiei Kiosk mendeteksi aktivitas mencurigakan saat ujian berlangsung. Sesi peserta dibekukan demi integritas evaluasi dan belum dibuka oleh pengawas.',
+                                        'Shiei Kiosk detected suspicious activity during the exam. The session is locked to preserve exam integrity and has not yet been unlocked by a proctor.',
+                                      )
+                                    : tr(
+                                        'Kunci sesi peserta telah dibuka kembali oleh pengawas${unlockTimeFormatted.isNotEmpty ? ' pada $unlockTimeFormatted' : ''}. Peserta diizinkan melanjutkan ujian.',
+                                        'The participant\'s session was unlocked by the proctor${unlockTimeFormatted.isNotEmpty ? ' at $unlockTimeFormatted' : ''}. The participant is allowed to resume.',
+                                      ),
                         style: TextStyle(
                           fontSize: 11.5,
                           height: 1.45,
@@ -418,13 +431,13 @@ class StudentDetailModal {
 
                 // Section 2: Informasi Profil Siswa
                 buildCompactSection(
-                  title: 'Informasi Profil Siswa',
+                  title: tr('Informasi Profil Siswa', 'Student Profile Info'),
                   icon: Icons.person_outline_rounded,
                   isDark: isDark,
                   children: [
                     buildCompactRow(
                       icon: Icons.badge_outlined,
-                      label: 'Nama Lengkap',
+                      label: tr('Nama Lengkap', 'Full Name'),
                       isDark: isDark,
                       valueWidget: Text(
                         studentName,
@@ -437,7 +450,7 @@ class StudentDetailModal {
                     ),
                     buildCompactRow(
                       icon: Icons.tag_rounded,
-                      label: 'NISN Siswa',
+                      label: tr('NISN Siswa', 'Student NISN'),
                       isDark: isDark,
                       valueWidget: Text(
                         nisn,
@@ -450,7 +463,7 @@ class StudentDetailModal {
                     ),
                     buildCompactRow(
                       icon: Icons.alternate_email_rounded,
-                      label: 'Akun / Username',
+                      label: tr('Akun / Username', 'Account / Username'),
                       isDark: isDark,
                       valueWidget: Text(
                         '@$username',
@@ -463,7 +476,7 @@ class StudentDetailModal {
                     ),
                     buildCompactRow(
                       icon: Icons.school_outlined,
-                      label: 'Kelas',
+                      label: tr('Kelas', 'Class'),
                       isDark: isDark,
                       valueWidget: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
@@ -472,7 +485,7 @@ class StudentDetailModal {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          'Kelas $userClass',
+                          tr('Kelas $userClass', 'Class $userClass'),
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -484,7 +497,7 @@ class StudentDetailModal {
                     if (email.isNotEmpty && email != '-')
                       buildCompactRow(
                         icon: Icons.email_outlined,
-                        label: 'Alamat Email',
+                        label: tr('Alamat Email', 'Email Address'),
                         isDark: isDark,
                         valueWidget: Text(
                           email,
@@ -497,7 +510,7 @@ class StudentDetailModal {
                       ),
                     buildCompactRow(
                       icon: Icons.phone_android_rounded,
-                      label: 'Perangkat Ujian',
+                      label: tr('Perangkat Ujian', 'Exam Device'),
                       isDark: isDark,
                       valueWidget: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -509,7 +522,7 @@ class StudentDetailModal {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            hasBoundDevice ? '${deviceName ?? serial}' : 'Belum Terikat',
+                            hasBoundDevice ? '${deviceName ?? serial}' : tr('Belum Terikat', 'Not Bound'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -526,7 +539,7 @@ class StudentDetailModal {
                         icon: androidVersion.toLowerCase().contains('ios')
                             ? Icons.apple
                             : Icons.android_rounded,
-                        label: 'Versi OS',
+                        label: tr('Versi OS', 'OS Version'),
                         isDark: isDark,
                         valueWidget: Text(
                           androidVersion,
@@ -543,7 +556,7 @@ class StudentDetailModal {
                           : batteryLevel != null && batteryLevel <= 20
                               ? Icons.battery_alert_rounded
                               : Icons.battery_full_rounded,
-                      label: 'Baterai HP',
+                      label: tr('Baterai HP', 'Device Battery'),
                       isDark: isDark,
                       valueWidget: batteryLevel != null
                           ? Container(
@@ -574,7 +587,7 @@ class StudentDetailModal {
                               ),
                             )
                           : Text(
-                              'Tidak terbaca',
+                              tr('Tidak terbaca', 'Unavailable'),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
@@ -588,7 +601,7 @@ class StudentDetailModal {
                           : isCellular
                               ? Icons.signal_cellular_alt_rounded
                               : Icons.wifi_off_rounded,
-                      label: 'Jaringan Internet',
+                      label: tr('Jaringan Internet', 'Internet Network'),
                       isDark: isDark,
                       valueWidget: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -616,7 +629,7 @@ class StudentDetailModal {
                     ),
                     buildCompactRow(
                       icon: isOnCall ? Icons.phone_in_talk_rounded : Icons.phone_disabled_rounded,
-                      label: 'Status Panggilan',
+                      label: tr('Status Panggilan', 'Call Status'),
                       showDivider: false,
                       isDark: isDark,
                       valueWidget: Container(
@@ -634,8 +647,8 @@ class StudentDetailModal {
                         ),
                         child: Text(
                           isOnCall
-                              ? 'SEDANG TELPONAN$callDurationLabel'
-                              : (callLogs.isNotEmpty ? '${callLogs.length}x Panggilan' : 'Tidak Ada'),
+                              ? '${tr('SEDANG TELPONAN', 'ON CALL')}$callDurationLabel'
+                              : (callLogs.isNotEmpty ? tr('${callLogs.length}x Panggilan', '${callLogs.length}x Calls') : tr('Tidak Ada', 'None')),
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.bold,
@@ -653,13 +666,13 @@ class StudentDetailModal {
 
                 // Section 3: Informasi Status Audit & Akses Sesi
                 buildCompactSection(
-                  title: 'Informasi Status Audit & Sesi',
+                  title: tr('Informasi Status Audit & Sesi', 'Audit & Session Status'),
                   icon: Icons.phonelink_lock_rounded,
                   isDark: isDark,
                   children: [
                     buildCompactRow(
                       icon: Icons.security_rounded,
-                      label: 'Kondisi Akses Sesi',
+                      label: tr('Kondisi Akses Sesi', 'Session Access State'),
                       isDark: isDark,
                       valueWidget: _buildAccessConditionBadge(
                         isKicked: isKicked,
@@ -673,7 +686,7 @@ class StudentDetailModal {
                     ),
                     buildCompactRow(
                       icon: Icons.access_time_rounded,
-                      label: 'Waktu Pelanggaran',
+                      label: tr('Waktu Pelanggaran', 'Violation Time'),
                       isDark: isDark,
                       valueWidget: Text(
                         incidentTimeFormatted,
@@ -687,7 +700,7 @@ class StudentDetailModal {
                     if (unlockTimeFormatted.isNotEmpty)
                       buildCompactRow(
                         icon: Icons.lock_open_rounded,
-                        label: 'Waktu Buka Kunci',
+                        label: tr('Waktu Buka Kunci', 'Unlocked Time'),
                         isDark: isDark,
                         valueWidget: Text(
                           unlockTimeFormatted,
@@ -701,7 +714,7 @@ class StudentDetailModal {
                     if (score != null)
                       buildCompactRow(
                         icon: Icons.grade_rounded,
-                        label: 'Skor Akhir',
+                        label: tr('Skor Akhir', 'Final Score'),
                         isDark: isDark,
                         showDivider: false,
                         valueWidget: Text(
@@ -714,13 +727,13 @@ class StudentDetailModal {
               ] else ...[
                 // Section 1: Informasi Profil Lengkap Siswa
                 buildCompactSection(
-                  title: 'Informasi Profil Siswa',
+                  title: tr('Informasi Profil Siswa', 'Student Profile Info'),
                   icon: Icons.person_outline_rounded,
                   isDark: isDark,
                   children: [
                     buildCompactRow(
                       icon: Icons.badge_outlined,
-                      label: 'Nama Lengkap',
+                      label: tr('Nama Lengkap', 'Full Name'),
                       isDark: isDark,
                       valueWidget: Text(
                         studentName,
@@ -733,7 +746,7 @@ class StudentDetailModal {
                     ),
                     buildCompactRow(
                       icon: Icons.tag_rounded,
-                      label: 'NISN Siswa',
+                      label: tr('NISN Siswa', 'Student NISN'),
                       isDark: isDark,
                       valueWidget: Text(
                         nisn,
@@ -746,7 +759,7 @@ class StudentDetailModal {
                     ),
                     buildCompactRow(
                       icon: Icons.alternate_email_rounded,
-                      label: 'Akun / Username',
+                      label: tr('Akun / Username', 'Account / Username'),
                       isDark: isDark,
                       valueWidget: Text(
                         '@$username',
@@ -759,7 +772,7 @@ class StudentDetailModal {
                     ),
                     buildCompactRow(
                       icon: Icons.school_outlined,
-                      label: 'Kelas',
+                      label: tr('Kelas', 'Class'),
                       isDark: isDark,
                       valueWidget: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
@@ -768,7 +781,7 @@ class StudentDetailModal {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          'Kelas $userClass',
+                          tr('Kelas $userClass', 'Class $userClass'),
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -780,7 +793,7 @@ class StudentDetailModal {
                     if (email.isNotEmpty && email != '-')
                       buildCompactRow(
                         icon: Icons.email_outlined,
-                        label: 'Alamat Email',
+                        label: tr('Alamat Email', 'Email Address'),
                         isDark: isDark,
                         valueWidget: Text(
                           email,
@@ -793,7 +806,7 @@ class StudentDetailModal {
                       ),
                     buildCompactRow(
                       icon: Icons.phone_android_rounded,
-                      label: 'Perangkat Ujian',
+                      label: tr('Perangkat Ujian', 'Exam Device'),
                       isDark: isDark,
                       valueWidget: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -805,7 +818,7 @@ class StudentDetailModal {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            hasBoundDevice ? '${deviceName ?? serial}' : 'Belum Terikat',
+                            hasBoundDevice ? '${deviceName ?? serial}' : tr('Belum Terikat', 'Not Bound'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -822,7 +835,7 @@ class StudentDetailModal {
                         icon: androidVersion.toLowerCase().contains('ios')
                             ? Icons.apple
                             : Icons.android_rounded,
-                        label: 'Versi OS',
+                        label: tr('Versi OS', 'OS Version'),
                         isDark: isDark,
                         valueWidget: Text(
                           androidVersion,
@@ -839,7 +852,7 @@ class StudentDetailModal {
                           : batteryLevel != null && batteryLevel <= 20
                               ? Icons.battery_alert_rounded
                               : Icons.battery_full_rounded,
-                      label: 'Baterai HP',
+                      label: tr('Baterai HP', 'Device Battery'),
                       isDark: isDark,
                       valueWidget: batteryLevel != null
                           ? Container(
@@ -870,7 +883,7 @@ class StudentDetailModal {
                               ),
                             )
                           : Text(
-                              'Tidak terbaca',
+                              tr('Tidak terbaca', 'Unavailable'),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
@@ -884,7 +897,7 @@ class StudentDetailModal {
                           : isCellular
                               ? Icons.signal_cellular_alt_rounded
                               : Icons.wifi_off_rounded,
-                      label: 'Jaringan Internet',
+                      label: tr('Jaringan Internet', 'Internet Network'),
                       isDark: isDark,
                       valueWidget: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -912,7 +925,7 @@ class StudentDetailModal {
                     ),
                     buildCompactRow(
                       icon: isOnCall ? Icons.phone_in_talk_rounded : Icons.phone_disabled_rounded,
-                      label: 'Status Panggilan',
+                      label: tr('Status Panggilan', 'Call Status'),
                       showDivider: false,
                       isDark: isDark,
                       valueWidget: Container(
@@ -930,8 +943,8 @@ class StudentDetailModal {
                         ),
                         child: Text(
                           isOnCall
-                              ? 'SEDANG TELPONAN$callDurationLabel'
-                              : (callLogs.isNotEmpty ? '${callLogs.length}x Panggilan' : 'Tidak Ada'),
+                              ? '${tr('SEDANG TELPONAN', 'ON CALL')}$callDurationLabel'
+                              : (callLogs.isNotEmpty ? tr('${callLogs.length}x Panggilan', '${callLogs.length}x Calls') : tr('Tidak Ada', 'None')),
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.bold,
@@ -949,26 +962,26 @@ class StudentDetailModal {
 
                 // Section 2: Informasi Sesi Ujian & Hasil Evaluasi
                 buildCompactSection(
-                  title: 'Informasi Sesi Ujian',
+                  title: tr('Informasi Sesi Ujian', 'Exam Session Info'),
                   icon: Icons.access_time_rounded,
                   isDark: isDark,
                   children: [
                     buildCompactRow(
                       icon: Icons.info_outline_rounded,
-                      label: 'Status Siswa',
+                      label: tr('Status Siswa', 'Student Status'),
                       isDark: isDark,
                       valueWidget: Text(
                         isLocked
-                            ? 'TERKUNCI'
+                            ? tr('TERKUNCI', 'LOCKED')
                             : isCompleted
-                                ? (score != null ? 'SELESAI ($score)' : 'SELESAI')
+                                ? (score != null ? '${tr('SELESAI', 'DONE')} ($score)' : tr('SELESAI', 'DONE'))
                                 : isKicked
-                                    ? 'DIKELUARKAN'
+                                    ? tr('DIKELUARKAN', 'KICKED')
                                     : isExpired
-                                        ? 'WAKTU HABIS'
+                                        ? tr('WAKTU HABIS', 'TIME UP')
                                         : status == 'pending'
-                                            ? 'MENUNGGU SISWA'
-                                            : 'SEDANG UJIAN',
+                                            ? tr('MENUNGGU SISWA', 'WAITING STUDENT')
+                                            : tr('SEDANG UJIAN', 'IN EXAM'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -989,7 +1002,7 @@ class StudentDetailModal {
                     if (score != null)
                       buildCompactRow(
                         icon: Icons.grade_rounded,
-                        label: 'Nilai / Skor Akhir',
+                        label: tr('Nilai / Skor Akhir', 'Final Score'),
                         isDark: isDark,
                         valueWidget: Text(
                           '$score',
@@ -1003,10 +1016,10 @@ class StudentDetailModal {
                     if (extraMins != 0)
                       buildCompactRow(
                         icon: Icons.more_time_rounded,
-                        label: 'Kompensasi Waktu',
+                        label: tr('Kompensasi Waktu', 'Time Adjustment'),
                         isDark: isDark,
                         valueWidget: Text(
-                          extraMins > 0 ? '+$extraMins Menit' : '$extraMins Menit',
+                          extraMins > 0 ? tr('+$extraMins Menit', '+$extraMins Min') : tr('$extraMins Menit', '$extraMins Min'),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -1016,17 +1029,17 @@ class StudentDetailModal {
                       ),
                     buildCompactRow(
                       icon: Icons.security_rounded,
-                      label: 'Status Akses Sesi',
+                      label: tr('Status Akses Sesi', 'Session Access Status'),
                       showDivider: false,
                       isDark: isDark,
                       valueWidget: Text(
                         isExamEnded
-                            ? 'SESI BERAKHIR'
+                            ? tr('SESI BERAKHIR', 'SESSION ENDED')
                             : isLocked
-                                ? 'TERBLOKIR'
+                                ? tr('TERBLOKIR', 'BLOCKED')
                                 : (status == 'pending' || wasUnlocked)
-                                    ? 'MENUNGGU SISWA'
-                                    : 'DIIZINKAN',
+                                    ? tr('MENUNGGU SISWA', 'WAITING STUDENT')
+                                    : tr('DIIZINKAN', 'ALLOWED'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -1057,13 +1070,13 @@ class StudentDetailModal {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Row(
+                        Row(
                           children: [
-                            Icon(Icons.warning_amber_rounded, size: 16, color: Color(0xFFEF4444)),
-                            SizedBox(width: 6),
+                            const Icon(Icons.warning_amber_rounded, size: 16, color: Color(0xFFEF4444)),
+                            const SizedBox(width: 6),
                             Text(
-                              'CATATAN PELANGGARAN KEAMANAN',
-                              style: TextStyle(
+                              tr('CATATAN PELANGGARAN KEAMANAN', 'SECURITY VIOLATION LOG'),
+                              style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w900,
                                 color: Color(0xFFEF4444),
@@ -1074,7 +1087,7 @@ class StudentDetailModal {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Indikasi: ${formatViolationReason(lockReason)}',
+                          tr('Indikasi: ${formatViolationReason(lockReason)}', 'Indication: ${formatViolationReason(lockReason)}'),
                           style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
@@ -1083,7 +1096,7 @@ class StudentDetailModal {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Sistem mendeteksi aktivitas mencurigakan saat ujian berlangsung.',
+                          tr('Sistem mendeteksi aktivitas mencurigakan saat ujian berlangsung.', 'System detected suspicious activity during the exam.'),
                           style: TextStyle(
                             fontSize: 11,
                             color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF475569),
@@ -1111,9 +1124,9 @@ class StudentDetailModal {
                         elevation: 0,
                       ),
                       icon: const Icon(Icons.lock_open_rounded, size: 18),
-                      label: const Text(
-                        'Buka Kunci Sesi Siswa',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+                      label: Text(
+                        tr('Buka Kunci Sesi Siswa', 'Unlock Student Session'),
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
                       ),
                       onPressed: () async {
                         final confirmed = await ConfirmUnlockDialog.show(
@@ -1123,7 +1136,7 @@ class StudentDetailModal {
                           violationReason: lockReason,
                           examTitle: effectiveExamTitle,
                           deviceName: deviceName,
-                          timestamp: incidentTimeFormatted != 'Terekam saat sesi aktif' ? incidentTimeFormatted : null,
+                          timestamp: rawIncidentTime != null ? incidentTimeFormatted : null,
                         );
 
                         if (confirmed && context.mounted) {
@@ -1133,15 +1146,15 @@ class StudentDetailModal {
                             if (ok) {
                               AppNotification.showSuccess(
                                 context,
-                                'Kunci Berhasil Dibuka',
-                                subtitle: '$studentName sekarang dapat melanjutkan ujian.',
+                                tr('Kunci Berhasil Dibuka', 'Unlocked Successfully'),
+                                subtitle: tr('$studentName sekarang dapat melanjutkan ujian.', '$studentName can now resume the exam.'),
                               );
                               if (onRefresh != null) await onRefresh();
                             } else {
                               AppNotification.showError(
                                 context,
-                                'Gagal Membuka Kunci',
-                                subtitle: 'Tidak dapat membuka kunci sesi siswa. Periksa koneksi ke server.',
+                                tr('Gagal Membuka Kunci', 'Failed to Unlock'),
+                                subtitle: tr('Tidak dapat membuka kunci sesi siswa. Periksa koneksi ke server.', 'Unable to unlock student session. Check server connection.'),
                               );
                             }
                           }
@@ -1171,7 +1184,7 @@ class StudentDetailModal {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Hanya pengawas atau pembuat ujian ini yang berwenang membuka kunci sesi.',
+                            tr('Hanya pengawas atau pembuat ujian ini yang berwenang membuka kunci sesi.', 'Only proctors or the creator of this exam are authorized to unlock sessions.'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -1198,7 +1211,7 @@ class StudentDetailModal {
                       padding: const EdgeInsets.symmetric(vertical: 11),
                     ),
                     icon: const Icon(Icons.person_pin_rounded, size: 16),
-                    label: const Text('Profil Siswa', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+                    label: Text(tr('Profil Siswa', 'Student Profile'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
                     onPressed: () {
                       Navigator.pop(modalCtx);
                       Navigator.of(context).push(
@@ -1224,7 +1237,7 @@ class StudentDetailModal {
                           padding: const EdgeInsets.symmetric(vertical: 10),
                         ),
                         icon: const Icon(Icons.more_time_rounded, size: 16),
-                        label: const Text('Atur Waktu', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                        label: Text(tr('Atur Waktu', 'Adjust Time'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                         onPressed: () async {
                           if (effectiveExamId != null && userId != null) {
                             final deltaMinutes = await AdjustTimeDialog.show(
@@ -1242,17 +1255,17 @@ class StudentDetailModal {
                                   final bool isAdd = deltaMinutes > 0;
                                   AppNotification.showSuccess(
                                     context,
-                                    isAdd ? 'Waktu Ditambahkan' : 'Waktu Dipotong',
+                                    isAdd ? tr('Waktu Ditambahkan', 'Time Added') : tr('Waktu Dipotong', 'Time Reduced'),
                                     subtitle: isAdd
-                                        ? '+$deltaMinutes menit berhasil diberikan kepada $studentName.'
-                                        : '$deltaMinutes menit berhasil dipotong dari sesi $studentName.',
+                                        ? tr('+$deltaMinutes menit berhasil diberikan kepada $studentName.', '+$deltaMinutes minutes granted to $studentName.')
+                                        : tr('$deltaMinutes menit berhasil dipotong dari sesi $studentName.', '$deltaMinutes minutes deducted from $studentName\'s session.'),
                                   );
                                   if (onRefresh != null) await onRefresh();
                                 } else {
                                   AppNotification.showError(
                                     context,
-                                    'Gagal Menyesuaikan Waktu',
-                                    subtitle: 'Penyesuaian waktu ujian tidak dapat disimpan ke server.',
+                                    tr('Gagal Menyesuaikan Waktu', 'Failed to Adjust Time'),
+                                    subtitle: tr('Penyesuaian waktu ujian tidak dapat disimpan ke server.', 'Unable to save exam time adjustment to server.'),
                                   );
                                 }
                               }
@@ -1271,7 +1284,7 @@ class StudentDetailModal {
                           padding: const EdgeInsets.symmetric(vertical: 10),
                         ),
                         icon: const Icon(Icons.person_pin_rounded, size: 16),
-                        label: const Text('Profil Siswa', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                        label: Text(tr('Profil Siswa', 'Student Profile'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                         onPressed: () {
                           Navigator.pop(modalCtx);
                           Navigator.of(context).push(
@@ -1300,7 +1313,7 @@ class StudentDetailModal {
                         padding: const EdgeInsets.symmetric(vertical: 10),
                       ),
                       icon: const Icon(Icons.person_remove_rounded, size: 16),
-                      label: const Text('Keluarkan Siswa dari Ujian', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      label: Text(tr('Keluarkan Siswa dari Ujian', 'Remove Student from Exam'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                       onPressed: () async {
                         final confirmed = await ConfirmKickDialog.show(
                           context: context,
@@ -1315,16 +1328,16 @@ class StudentDetailModal {
                             if (ok) {
                               AppNotification.show(
                                 context,
-                                title: 'Siswa Dikeluarkan',
-                                subtitle: 'Sesi $studentName berhasil dihentikan.',
+                                title: tr('Siswa Dikeluarkan', 'Student Removed'),
+                                subtitle: tr('Sesi $studentName berhasil dihentikan.', '$studentName\'s session has been terminated.'),
                                 type: NotificationType.warning,
                               );
                               if (onRefresh != null) await onRefresh();
                             } else {
                               AppNotification.showError(
                                 context,
-                                'Gagal Mengeluarkan Siswa',
-                                subtitle: 'Terjadi kesalahan saat mengakhiri sesi ujian siswa.',
+                                tr('Gagal Mengeluarkan Siswa', 'Failed to Remove Student'),
+                                subtitle: tr('Terjadi kesalahan saat mengakhiri sesi ujian siswa.', 'An error occurred while ending the student\'s exam session.'),
                               );
                             }
                           }
@@ -1492,29 +1505,29 @@ class StudentDetailModal {
     final Color color;
 
     if (isKicked) {
-      label = 'Dikeluarkan';
+      label = tr('Dikeluarkan', 'Kicked');
       icon = Icons.person_off_rounded;
       color = const Color(0xFFBE123C);
     } else if (isExamEnded) {
       if (isLocked) {
-        label = 'Sesi Berakhir';
+        label = tr('Sesi Berakhir', 'Session Ended');
         icon = Icons.lock_clock_rounded;
         color = const Color(0xFF64748B);
       } else {
-        label = 'Selesai';
+        label = tr('Selesai', 'Done');
         icon = Icons.check_circle_outline_rounded;
         color = const Color(0xFF10B981);
       }
     } else if (isLocked) {
-      label = 'Terkunci';
+      label = tr('Terkunci', 'Locked');
       icon = Icons.lock_rounded;
       color = const Color(0xFFEF4444);
     } else if (isWaiting) {
-      label = 'Menunggu Siswa';
+      label = tr('Menunggu Siswa', 'Waiting Student');
       icon = Icons.hourglass_top_rounded;
       color = const Color(0xFFF59E0B);
     } else {
-      label = 'Akses Terbuka';
+      label = tr('Akses Terbuka', 'Access Open');
       icon = Icons.lock_open_rounded;
       color = const Color(0xFF10B981);
     }

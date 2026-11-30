@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/utils/format_utils.dart';
 import '../../../shared/widgets/app_notification.dart';
@@ -63,27 +64,27 @@ class _ExamAutoStatus {
 
 _ExamAutoStatus _getExamAutoStatus(dynamic startTimeRaw, dynamic endTimeRaw, bool isActive) {
   if (!isActive) {
-    return const _ExamAutoStatus(
+    return _ExamAutoStatus(
       status: 'inactive',
-      label: 'NONAKTIF',
-      badgeColor: Color(0x1F64748B),
-      textColor: Color(0xFF94A3B8),
-      borderColor: Color(0x3364748B),
-      dotColor: Color(0xFF64748B),
-      helperText: 'Dinonaktifkan manual oleh pengawas',
+      label: tr('NONAKTIF', 'INACTIVE'),
+      badgeColor: const Color(0x1F64748B),
+      textColor: const Color(0xFF94A3B8),
+      borderColor: const Color(0x3364748B),
+      dotColor: const Color(0xFF64748B),
+      helperText: tr('Dinonaktifkan manual oleh pengawas', 'Manually disabled by proctor'),
       isLive: false,
     );
   }
 
   if (startTimeRaw == null || endTimeRaw == null) {
-    return const _ExamAutoStatus(
+    return _ExamAutoStatus(
       status: 'ongoing',
-      label: 'AKTIF',
-      badgeColor: Color(0x2410B981),
-      textColor: Color(0xFF10B981),
-      borderColor: Color(0x4D10B981),
-      dotColor: Color(0xFF10B981),
-      helperText: 'Aktif tanpa batasan waktu',
+      label: tr('AKTIF', 'ACTIVE'),
+      badgeColor: const Color(0x2410B981),
+      textColor: const Color(0xFF10B981),
+      borderColor: const Color(0x4D10B981),
+      dotColor: const Color(0xFF10B981),
+      helperText: tr('Aktif tanpa batasan waktu', 'Active with no time limit'),
       isLive: true,
     );
   }
@@ -94,14 +95,14 @@ _ExamAutoStatus _getExamAutoStatus(dynamic startTimeRaw, dynamic endTimeRaw, boo
   DateTime? end = DateTime.tryParse(endStr)?.toLocal();
 
   if (start == null || end == null) {
-    return const _ExamAutoStatus(
+    return _ExamAutoStatus(
       status: 'ongoing',
-      label: 'AKTIF',
-      badgeColor: Color(0x2410B981),
-      textColor: Color(0xFF10B981),
-      borderColor: Color(0x4D10B981),
-      dotColor: Color(0xFF10B981),
-      helperText: 'Aktif',
+      label: tr('AKTIF', 'ACTIVE'),
+      badgeColor: const Color(0x2410B981),
+      textColor: const Color(0xFF10B981),
+      borderColor: const Color(0x4D10B981),
+      dotColor: const Color(0xFF10B981),
+      helperText: tr('Aktif', 'Active'),
       isLive: true,
     );
   }
@@ -109,39 +110,39 @@ _ExamAutoStatus _getExamAutoStatus(dynamic startTimeRaw, dynamic endTimeRaw, boo
   final now = DateTime.now();
 
   if (now.isBefore(start)) {
-    return const _ExamAutoStatus(
+    return _ExamAutoStatus(
       status: 'upcoming',
-      label: 'TERJADWAL',
-      badgeColor: Color(0x240284C7),
-      textColor: Color(0xFF38BDF8),
-      borderColor: Color(0x4D0284C7),
-      dotColor: Color(0xFF0284C7),
-      helperText: 'Otomatis aktif sesuai jadwal waktu',
+      label: tr('TERJADWAL', 'SCHEDULED'),
+      badgeColor: const Color(0x240284C7),
+      textColor: const Color(0xFF38BDF8),
+      borderColor: const Color(0x4D0284C7),
+      dotColor: const Color(0xFF0284C7),
+      helperText: tr('Otomatis aktif sesuai jadwal waktu', 'Auto-activates at scheduled time'),
       isLive: false,
     );
   }
 
   if (now.isAfter(start) && now.isBefore(end)) {
-    return const _ExamAutoStatus(
+    return _ExamAutoStatus(
       status: 'ongoing',
-      label: 'AKTIF (BERLANGSUNG)',
-      badgeColor: Color(0x2610B981),
-      textColor: Color(0xFF10B981),
-      borderColor: Color(0x5910B981),
-      dotColor: Color(0xFF10B981),
-      helperText: 'Sedang berlangsung, siswa dapat ujian',
+      label: tr('AKTIF (BERLANGSUNG)', 'ACTIVE (ONGOING)'),
+      badgeColor: const Color(0x2610B981),
+      textColor: const Color(0xFF10B981),
+      borderColor: const Color(0x5910B981),
+      dotColor: const Color(0xFF10B981),
+      helperText: tr('Sedang berlangsung, siswa dapat ujian', 'In progress, students can take exam'),
       isLive: true,
     );
   }
 
-  return const _ExamAutoStatus(
+  return _ExamAutoStatus(
     status: 'finished',
-    label: 'SELESAI',
-    badgeColor: Color(0x1F64748B),
-    textColor: Color(0xFF94A3B8),
-    borderColor: Color(0x3364748B),
-    dotColor: Color(0xFF64748B),
-    helperText: 'Waktu ujian telah berakhir',
+    label: tr('SELESAI', 'FINISHED'),
+    badgeColor: const Color(0x1F64748B),
+    textColor: const Color(0xFF94A3B8),
+    borderColor: const Color(0x3364748B),
+    dotColor: const Color(0xFF64748B),
+    helperText: tr('Waktu ujian telah berakhir', 'Exam time has ended'),
     isLive: false,
   );
 }
@@ -263,11 +264,14 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
     final count = _selectedExamIds.length;
     final confirmed = await ConfirmDeleteDialog.show(
       context: context,
-      title: 'Hapus $count Jadwal Ujian Terpilih?',
-      itemType: 'Jadwal Ujian',
-      itemName: '$count jadwal ujian terpilih',
-      message: 'Semua jadwal ujian yang dipilih beserta rekaman sesi peserta terkait akan dihapus secara permanen dari server.',
-      confirmLabel: 'Hapus Massal',
+      title: tr('Hapus $count Jadwal Ujian Terpilih?', 'Delete $count Selected Exam Schedules?'),
+      itemType: tr('Jadwal Ujian', 'Exam Schedule'),
+      itemName: tr('$count jadwal ujian terpilih', '$count selected exam schedules'),
+      message: tr(
+        'Semua jadwal ujian yang dipilih beserta rekaman sesi peserta terkait akan dihapus secara permanen dari server.',
+        'All selected exam schedules and their associated student session records will be permanently deleted from the server.',
+      ),
+      confirmLabel: tr('Hapus Massal', 'Bulk Delete'),
       onConfirm: () async {
         final idsList = _selectedExamIds.toList();
         return await widget.controller.bulkDeleteExams(idsList);
@@ -279,8 +283,8 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
       if (context.mounted) {
         AppNotification.showSuccess(
           context,
-          'Berhasil Menghapus Jadwal Ujian',
-          subtitle: '$count jadwal ujian berhasil dihapus sekaligus.',
+          tr('Berhasil Menghapus Jadwal Ujian', 'Exam Schedules Deleted'),
+          subtitle: tr('$count jadwal ujian berhasil dihapus sekaligus.', '$count exam schedules deleted successfully.'),
         );
       }
     }
@@ -345,7 +349,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
   List<_ExamSpeedDialItem> _getSpeedDialItems(bool isDark) {
     return [
       _ExamSpeedDialItem(
-        label: 'Buat Jadwal Ujian Baru',
+        label: tr('Buat Jadwal Ujian Baru', 'Create New Exam Schedule'),
         icon: Icons.add_task_rounded,
         color: const Color(0xFFEA580C),
         onTap: () async {
@@ -461,7 +465,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
     final link = record['link'] as Map<String, dynamic>? ?? {};
 
     final dynamic examId = record['link_id'] ?? link['id'];
-    final String examTitle = link['title']?.toString() ?? 'Ujian';
+    final String examTitle = link['title']?.toString() ?? tr('Ujian', 'Exam');
     final bool isExamEnded = (link['status']?.toString() == 'inactive') || (record['is_exam_ended'] == true);
     final String userClass = user['class_major']?['name']?.toString() ??
         user['classes']?['name']?.toString() ??
@@ -557,7 +561,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                       children: [
                         Expanded(
                           child: _buildSegmentButton(
-                            title: 'Live Monitor',
+                            title: tr('Live Monitor', 'Live Monitor'),
                             count: widget.controller.totalMonitoringStudents,
                             isSelected: _activeSegment == 0,
                             isDark: isDark,
@@ -575,7 +579,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                         ),
                         Expanded(
                           child: _buildSegmentButton(
-                            title: 'Jadwal Ujian',
+                            title: tr('Jadwal Ujian', 'Schedules'),
                             count: exams.length,
                             isSelected: _activeSegment == 1,
                             isDark: isDark,
@@ -592,7 +596,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                         ),
                         Expanded(
                           child: _buildSegmentButton(
-                            title: 'Pelanggaran',
+                            title: tr('Pelanggaran', 'Violations'),
                             count: widget.controller.lockedCount,
                             isSelected: _activeSegment == 2,
                             isDark: isDark,
@@ -717,8 +721,11 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
           )
         : violations.isEmpty
         ? ShieiEmptyState(
-            title: 'Tidak Ada Pelanggaran Aktif',
-            message: 'Semua sesi peserta yang sedang berjalan tertib dan tidak ada status terkunci.',
+            title: tr('Tidak Ada Pelanggaran Aktif', 'No Active Violations'),
+            message: tr(
+              'Semua sesi peserta yang sedang berjalan tertib dan tidak ada status terkunci.',
+              'All active student sessions are orderly with no locked statuses.',
+            ),
             icon: Icons.verified_user_rounded,
             accentColor: const Color(0xFF10B981),
             isDark: isDark,
@@ -731,7 +738,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                 final record = violations[index];
                 final user = record['user'] as Map<String, dynamic>? ?? {};
                 final link = record['link'] as Map<String, dynamic>? ?? {};
-                final studentName = user['name']?.toString() ?? 'Siswa';
+                final studentName = user['name']?.toString() ?? tr('Siswa', 'Student');
                 final rawNisn = user['nisn']?.toString().trim();
                 final rawUsername = user['username']?.toString().trim();
                 final nisn = (rawNisn != null && rawNisn.isNotEmpty && rawNisn != '-')
@@ -739,7 +746,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                     : (rawUsername != null && rawUsername.isNotEmpty && rawUsername != '-')
                         ? rawUsername
                         : '-';
-                final examTitle = link['title']?.toString() ?? 'Ujian';
+                final examTitle = link['title']?.toString() ?? tr('Ujian', 'Exam');
                 final lockReason = record['lock_reason']?.toString();
                 final userClass = user['class_major']?['name']?.toString() ??
                     user['classes']?['name']?.toString() ??
@@ -775,7 +782,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                 if (rawIncidentTime != null) {
                   try {
                     final dt = DateTime.parse(rawIncidentTime.toString()).toLocal();
-                    incidentTimeFormatted = '${DateFormat('d MMM, HH:mm', 'id_ID').format(dt)} WIB';
+                    incidentTimeFormatted = '${DateFormat('d MMM, HH:mm', LocaleController.instance.intlLocale).format(dt)} WIB';
                   } catch (_) {
                     incidentTimeFormatted = rawIncidentTime.toString();
                   }
@@ -842,12 +849,12 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                                       ),
                                       child: Text(
                                         isKicked
-                                            ? 'DIKELUARKAN'
+                                            ? tr('DIKELUARKAN', 'REMOVED')
                                             : isLocked
-                                                ? 'TERKUNCI'
+                                                ? tr('TERKUNCI', 'LOCKED')
                                                 : isWaiting
-                                                    ? 'MENUNGGU'
-                                                    : 'SUDAH DIBUKA',
+                                                    ? tr('MENUNGGU', 'WAITING')
+                                                    : tr('SUDAH DIBUKA', 'UNLOCKED'),
                                         style: TextStyle(
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.w800,
@@ -880,7 +887,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                                             const Icon(Icons.school_outlined, size: 10, color: Color(0xFF8B5CF6)),
                                             const SizedBox(width: 3),
                                             Text(
-                                              'Kelas $userClass',
+                                              tr('Kelas $userClass', 'Class $userClass'),
                                               style: const TextStyle(
                                                 fontSize: 10,
                                                 fontWeight: FontWeight.bold,
@@ -894,7 +901,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                                     ],
                                     Expanded(
                                       child: Text(
-                                        examTitle.isNotEmpty && examTitle != 'Ujian'
+                                        examTitle.isNotEmpty && examTitle != tr('Ujian', 'Exam')
                                             ? 'NISN: $nisn • $examTitle'
                                             : 'NISN: $nisn',
                                         maxLines: 1,
@@ -920,7 +927,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                                     const SizedBox(width: 4),
                                     Expanded(
                                       child: Text(
-                                        hasBoundDevice ? '${deviceName ?? serial}' : 'Belum terikat ke perangkat',
+                                        hasBoundDevice ? '${deviceName ?? serial}' : tr('Belum terikat ke perangkat', 'Not bound to a device'),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -958,7 +965,10 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
-                                    'Pelanggaran: ${StudentDetailModal.formatViolationReason(lockReason)}',
+                                    tr(
+                                      'Pelanggaran: ${StudentDetailModal.formatViolationReason(lockReason)}',
+                                      'Violation: ${StudentDetailModal.formatViolationReason(lockReason)}',
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -977,7 +987,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                                   const Icon(Icons.access_time_rounded, size: 11, color: Color(0xFFEF4444)),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'Kejadian: $incidentTimeFormatted',
+                                    tr('Kejadian: $incidentTimeFormatted', 'Incident: $incidentTimeFormatted'),
                                     style: const TextStyle(
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.w600,
@@ -988,9 +998,9 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                                     const SizedBox(width: 8),
                                     const Icon(Icons.lock_open_rounded, size: 11, color: Color(0xFF10B981)),
                                     const SizedBox(width: 3),
-                                    const Text(
-                                      'Kunci sudah dibuka',
-                                      style: TextStyle(
+                                    Text(
+                                      tr('Kunci sudah dibuka', 'Already unlocked'),
+                                      style: const TextStyle(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.bold,
                                         color: Color(0xFF10B981),
@@ -1026,8 +1036,8 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                           ),
                           label: Text(
                             isLocked && !isExamEnded
-                                ? (canManageStudent ? 'Periksa & Buka Kunci' : 'Periksa')
-                                : 'Lihat Detail Audit',
+                                ? (canManageStudent ? tr('Periksa & Buka Kunci', 'Inspect & Unlock') : tr('Periksa', 'Inspect'))
+                                : tr('Lihat Detail Audit', 'View Audit Details'),
                             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                           ),
                           onPressed: () => _showStudentActionSheet(context, record, modalType: 'violation'),
@@ -1134,9 +1144,9 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
             if (isDisconnected) ...[
               const Icon(Icons.wifi_off_rounded, size: 13, color: Color(0xFFEF4444)),
               const SizedBox(width: 6),
-              const Text(
-                'Koneksi Terputus',
-                style: TextStyle(
+              Text(
+                tr('Koneksi Terputus', 'Connection Lost'),
+                style: const TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFFEF4444),
@@ -1156,9 +1166,9 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text(
-                              'Data Terakhir: ',
-                              style: TextStyle(
+                            Text(
+                              tr('Data Terakhir: ', 'Last Sync: '),
+                              style: const TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w500,
                                 color: Color(0xFFEF4444),
@@ -1168,9 +1178,9 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                           ],
                         ),
                       )
-                    : const Text(
-                        'Tidak dapat terhubung ke server',
-                        style: TextStyle(
+                    : Text(
+                        tr('Tidak dapat terhubung ke server', 'Cannot connect to server'),
+                        style: const TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w500,
                           color: Color(0xFFEF4444),
@@ -1181,11 +1191,11 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
               InkWell(
                 onTap: () => widget.controller.loadMonitoringData(clearPrevious: false),
                 borderRadius: BorderRadius.circular(4),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   child: Text(
-                    'Coba Lagi',
-                    style: TextStyle(
+                    tr('Coba Lagi', 'Retry'),
+                    style: const TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFFEF4444),
@@ -1211,7 +1221,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        isAutoRefresh ? 'Live Sync (' : 'Sync Dijeda',
+                        isAutoRefresh ? 'Live Sync (' : tr('Sync Dijeda', 'Sync Paused'),
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w600,
@@ -1259,7 +1269,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Pembaruan: ',
+                              tr('Pembaruan: ', 'Updated: '),
                               style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w500,
@@ -1271,7 +1281,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                         ),
                       )
                     : Text(
-                        'Menghubungkan ke server...',
+                        tr('Menghubungkan ke server...', 'Connecting to server...'),
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w500,
@@ -1286,7 +1296,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   child: Text(
-                    isAutoRefresh ? 'Jeda' : 'Aktifkan',
+                    isAutoRefresh ? tr('Jeda', 'Pause') : tr('Aktifkan', 'Enable'),
                     style: TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.bold,
@@ -1320,7 +1330,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
             },
             style: TextStyle(fontSize: 13, color: isDark ? Colors.white : const Color(0xFF0F172A)),
             decoration: InputDecoration(
-              hintText: 'Cari nama siswa, NISN, atau ujian...',
+              hintText: tr('Cari nama siswa, NISN, atau ujian...', 'Search student name, NISN, or exam...'),
               hintStyle: TextStyle(fontSize: 12, color: isDark ? AppTheme.textSecondary : const Color(0xFF94A3B8)),
               prefixIcon: const Icon(Icons.search_rounded, size: 18),
               suffixIcon: ValueListenableBuilder<TextEditingValue>(
@@ -1330,7 +1340,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                   return IconButton(
                     icon: const Icon(Icons.cancel_rounded, size: 18, color: Color(0xFF94A3B8)),
                     splashRadius: 18,
-                    tooltip: 'Hapus Teks Pencarian',
+                    tooltip: tr('Hapus Teks Pencarian', 'Clear Search'),
                     onPressed: () {
                       _searchController.clear();
                       widget.controller.setMonitorSearch('');
@@ -1370,14 +1380,14 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.3)),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.qr_code_scanner_rounded, size: 16, color: Color(0xFF8B5CF6)),
-                        SizedBox(width: 6),
+                        const Icon(Icons.qr_code_scanner_rounded, size: 16, color: Color(0xFF8B5CF6)),
+                        const SizedBox(width: 6),
                         Text(
-                          'Scan QR Siswa',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF8B5CF6)),
+                          tr('Scan QR Siswa', 'Scan Student QR'),
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF8B5CF6)),
                         ),
                       ],
                     ),
@@ -1394,8 +1404,11 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                           ? () => BroadcastAnnouncementDialog.show(context: context, controller: widget.controller)
                           : () => AppNotification.showInfo(
                                 context,
-                                'Tidak Ada Ujian Aktif',
-                                subtitle: 'Siaran pengumuman hanya tersedia ketika ada ujian yang sedang berlangsung.',
+                                tr('Tidak Ada Ujian Aktif', 'No Active Exams'),
+                                subtitle: tr(
+                                  'Siaran pengumuman hanya tersedia ketika ada ujian yang sedang berlangsung.',
+                                  'Announcements can only be broadcast while an exam is ongoing.',
+                                ),
                               ),
                       borderRadius: BorderRadius.circular(10),
                       child: Opacity(
@@ -1407,14 +1420,14 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.campaign_rounded, size: 16, color: Color(0xFFF59E0B)),
-                              SizedBox(width: 6),
+                              const Icon(Icons.campaign_rounded, size: 16, color: Color(0xFFF59E0B)),
+                              const SizedBox(width: 6),
                               Text(
-                                'Siarkan Ralat',
-                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFF59E0B)),
+                                tr('Siarkan Ralat', 'Broadcast Alert'),
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFF59E0B)),
                               ),
                             ],
                           ),
@@ -1434,13 +1447,13 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Row(
             children: [
-              _buildFilterChip('Semua', null, isDark),
+              _buildFilterChip(tr('Semua', 'All'), null, isDark),
               const SizedBox(width: 8),
-              _buildFilterChip('Sedang Ujian', 'in_progress', isDark, count: widget.controller.inProgressCount),
+              _buildFilterChip(tr('Sedang Ujian', 'In Progress'), 'in_progress', isDark, count: widget.controller.inProgressCount),
               const SizedBox(width: 8),
-              _buildFilterChip('Terkunci / Curang', 'locked', isDark, count: widget.controller.lockedCount, isAlert: true),
+              _buildFilterChip(tr('Terkunci / Curang', 'Locked / Alert'), 'locked', isDark, count: widget.controller.lockedCount, isAlert: true),
               const SizedBox(width: 8),
-              _buildFilterChip('Selesai', 'completed', isDark, count: widget.controller.completedCount),
+              _buildFilterChip(tr('Selesai', 'Completed'), 'completed', isDark, count: widget.controller.completedCount),
             ],
           ),
         ),
@@ -1505,7 +1518,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Area Monitoring Sesi Peserta',
+                                        tr('Area Monitoring Sesi Peserta', 'Student Session Monitoring Area'),
                                         style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.bold,
@@ -1514,7 +1527,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        'Buka Kunci • Reset Sesi • Baterai & PIN',
+                                        tr('Buka Kunci • Reset Sesi • Baterai & PIN', 'Unlock • Reset Session • Battery & PIN'),
                                         style: TextStyle(
                                           fontSize: 11,
                                           color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -1527,7 +1540,10 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              'Saat jadwal ujian berlangsung, kartu peserta akan otomatis tampil di sini secara real-time untuk memantau status pengerjaan siswa.',
+                              tr(
+                                'Saat jadwal ujian berlangsung, kartu peserta akan otomatis tampil di sini secara real-time untuk memantau status pengerjaan siswa.',
+                                'While an exam is in progress, student cards will automatically appear here in real time so you can monitor their session status.',
+                              ),
                               style: TextStyle(
                                 fontSize: 11.5,
                                 height: 1.45,
@@ -1626,7 +1642,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
     final user = record['user'] as Map<String, dynamic>? ?? {};
     final link = record['link'] as Map<String, dynamic>? ?? {};
     final dynamic examId = record['link_id'] ?? link['id'];
-    final String examTitle = link['title']?.toString() ?? 'Ujian';
+    final String examTitle = link['title']?.toString() ?? tr('Ujian', 'Exam');
     final String status = record['status']?.toString().toLowerCase() ?? 'pending';
     final String? lockReason = record['lock_reason']?.toString();
     final bool isKicked = status == 'terminated' || lockReason == 'proctor_kick' || record['is_kicked'] == true;
@@ -1648,7 +1664,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
     final bool canManageStudent = widget.controller.isAdmin || widget.controller.canUnlockStudentForExam(examId, exam: link);
     final bool canUnlock = isLocked && !isExamEnded && !isKicked && canManageStudent;
 
-    final studentName = user['name']?.toString() ?? 'Siswa';
+    final studentName = user['name']?.toString() ?? tr('Siswa', 'Student');
     final rawNisn = user['nisn']?.toString().trim();
     final rawUsername = user['username']?.toString().trim();
     final nisn = (rawNisn != null && rawNisn.isNotEmpty && rawNisn != '-')
@@ -1679,7 +1695,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
       avatarBg = const Color(0xFFBE123C).withValues(alpha: 0.12);
       iconColor = const Color(0xFFBE123C);
       statusIcon = Icons.person_off_rounded;
-      statusLabel = 'DIKELUARKAN';
+      statusLabel = tr('DIKELUARKAN', 'REMOVED');
       statusBadgeBg = const Color(0xFFBE123C).withValues(alpha: 0.12);
       statusBadgeTextColor = const Color(0xFFBE123C);
     } else if (isLocked) {
@@ -1687,7 +1703,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
       avatarBg = const Color(0xFFEF4444).withValues(alpha: 0.12);
       iconColor = const Color(0xFFEF4444);
       statusIcon = Icons.lock_rounded;
-      statusLabel = 'TERKUNCI';
+      statusLabel = tr('TERKUNCI', 'LOCKED');
       statusBadgeBg = const Color(0xFFEF4444).withValues(alpha: 0.12);
       statusBadgeTextColor = const Color(0xFFEF4444);
     } else if (isCompleted) {
@@ -1695,7 +1711,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
       avatarBg = const Color(0xFF10B981).withValues(alpha: 0.12);
       iconColor = const Color(0xFF10B981);
       statusIcon = Icons.check_circle_rounded;
-      statusLabel = score != null ? 'SELESAI ($score)' : 'SELESAI';
+      statusLabel = score != null ? tr('SELESAI ($score)', 'COMPLETED ($score)') : tr('SELESAI', 'COMPLETED');
       statusBadgeBg = const Color(0xFF10B981).withValues(alpha: 0.12);
       statusBadgeTextColor = const Color(0xFF10B981);
     } else if (isExpired) {
@@ -1703,7 +1719,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
       avatarBg = const Color(0xFF64748B).withValues(alpha: 0.12);
       iconColor = const Color(0xFF64748B);
       statusIcon = Icons.access_time_rounded;
-      statusLabel = 'WAKTU HABIS';
+      statusLabel = tr('WAKTU HABIS', 'TIME UP');
       statusBadgeBg = const Color(0xFF64748B).withValues(alpha: 0.12);
       statusBadgeTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569);
     } else if (isWaiting) {
@@ -1712,7 +1728,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
       avatarBg = const Color(0xFFF59E0B).withValues(alpha: 0.12);
       iconColor = const Color(0xFFF59E0B);
       statusIcon = Icons.hourglass_top_rounded;
-      statusLabel = 'MENUNGGU';
+      statusLabel = tr('MENUNGGU', 'WAITING');
       statusBadgeBg = const Color(0xFFF59E0B).withValues(alpha: 0.12);
       statusBadgeTextColor = const Color(0xFFF59E0B);
     } else {
@@ -1720,7 +1736,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
       avatarBg = const Color(0xFF10B981).withValues(alpha: 0.12);
       iconColor = const Color(0xFF10B981);
       statusIcon = Icons.sensors_rounded;
-      statusLabel = 'SEDANG UJIAN';
+      statusLabel = tr('SEDANG UJIAN', 'IN PROGRESS');
       statusBadgeBg = const Color(0xFF10B981).withValues(alpha: 0.12);
       statusBadgeTextColor = const Color(0xFF10B981);
     }
@@ -1841,7 +1857,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                                       const Icon(Icons.school_outlined, size: 11.5, color: Color(0xFF8B5CF6)),
                                       const SizedBox(width: 4),
                                       Text(
-                                        'Kelas $userClass',
+                                        tr('Kelas $userClass', 'Class $userClass'),
                                         style: const TextStyle(
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.w600,
@@ -1897,7 +1913,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                               const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
-                                  hasBoundDevice ? '${deviceName ?? serial}' : 'Belum terikat ke perangkat',
+                                  hasBoundDevice ? '${deviceName ?? serial}' : tr('Belum terikat ke perangkat', 'Not bound to a device'),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -1931,7 +1947,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                               ],
                               const SizedBox(width: 8),
                               Text(
-                                'Ketuk untuk aksi',
+                                tr('Ketuk untuk aksi', 'Tap for actions'),
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w500,
@@ -1961,7 +1977,10 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            'Pelanggaran: ${StudentDetailModal.formatViolationReason(lockReason)}',
+                            tr(
+                              'Pelanggaran: ${StudentDetailModal.formatViolationReason(lockReason)}',
+                              'Violation: ${StudentDetailModal.formatViolationReason(lockReason)}',
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -1988,7 +2007,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                         elevation: 0,
                       ),
                       icon: const Icon(Icons.lock_open_rounded, size: 15),
-                      label: const Text('Buka Kunci Ujian Siswa Ini', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      label: Text(tr('Buka Kunci Ujian Siswa Ini', 'Unlock This Student'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                       onPressed: () async {
                         final linkId = examId;
                         final userId = user['id'];
@@ -2008,15 +2027,18 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                               if (ok) {
                                 AppNotification.showSuccess(
                                   context,
-                                  'Kunci Dibuka',
-                                  subtitle: '$studentName dapat melanjutkan ujian.',
+                                  tr('Kunci Dibuka', 'Unlocked'),
+                                  subtitle: tr('$studentName dapat melanjutkan ujian.', '$studentName can now resume the exam.'),
                                 );
                                 await widget.controller.loadMonitoringData(silent: true);
                               } else {
                                 AppNotification.showError(
                                   context,
-                                  'Gagal Membuka Kunci',
-                                  subtitle: 'Tidak dapat membuka kunci sesi siswa. Periksa koneksi ke server.',
+                                  tr('Gagal Membuka Kunci', 'Failed to Unlock'),
+                                  subtitle: tr(
+                                    'Tidak dapat membuka kunci sesi siswa. Periksa koneksi ke server.',
+                                    'Unable to unlock student session. Check server connection.',
+                                  ),
                                 );
                               }
                             }
@@ -2047,7 +2069,10 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          'Hanya Pengawas/Pembuat yang Berwenang Membuka Kunci',
+                          tr(
+                            'Hanya Pengawas/Pembuat yang Berwenang Membuka Kunci',
+                            'Only Assigned Proctors/Creators Can Unlock',
+                          ),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -2169,7 +2194,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                 onChanged: (_) => setState(() {}),
                 style: TextStyle(fontSize: 13, color: isDark ? Colors.white : const Color(0xFF0F172A)),
                 decoration: InputDecoration(
-                  hintText: 'Cari judul ujian, mapel, kelas, token, atau pembuat...',
+                  hintText: tr('Cari judul ujian, mapel, kelas, token, atau pembuat...', 'Search exam title, subject, class, token, or creator...'),
                   hintStyle: TextStyle(fontSize: 12, color: isDark ? AppTheme.textSecondary : const Color(0xFF94A3B8)),
                   prefixIcon: const Icon(Icons.search_rounded, size: 18),
                   suffixIcon: ValueListenableBuilder<TextEditingValue>(
@@ -2179,7 +2204,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                       return IconButton(
                         icon: const Icon(Icons.cancel_rounded, size: 18, color: Color(0xFF94A3B8)),
                         splashRadius: 18,
-                        tooltip: 'Hapus Teks Pencarian',
+                        tooltip: tr('Hapus Teks Pencarian', 'Clear Search'),
                         onPressed: () {
                           _examSearchController.clear();
                           setState(() {});
@@ -2209,7 +2234,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
               child: Row(
                 children: [
                   _buildExamScheduleFilterChip(
-                    label: 'Semua',
+                    label: tr('Semua', 'All'),
                     value: 'all',
                     count: exams.length,
                     isDark: isDark,
@@ -2218,7 +2243,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                   ),
                   const SizedBox(width: 8),
                   _buildExamScheduleFilterChip(
-                    label: 'Sedang Ujian',
+                    label: tr('Sedang Ujian', 'Ongoing'),
                     value: 'ongoing',
                     count: ongoingCount,
                     isDark: isDark,
@@ -2227,7 +2252,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                   ),
                   const SizedBox(width: 8),
                   _buildExamScheduleFilterChip(
-                    label: 'Terjadwal',
+                    label: tr('Terjadwal', 'Scheduled'),
                     value: 'upcoming',
                     count: upcomingCount,
                     isDark: isDark,
@@ -2236,7 +2261,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                   ),
                   const SizedBox(width: 8),
                   _buildExamScheduleFilterChip(
-                    label: 'Selesai',
+                    label: tr('Selesai', 'Finished'),
                     value: 'finished',
                     count: finishedCount,
                     isDark: isDark,
@@ -2245,7 +2270,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                   ),
                   const SizedBox(width: 8),
                   _buildExamScheduleFilterChip(
-                    label: 'Nonaktif',
+                    label: tr('Nonaktif', 'Inactive'),
                     value: 'inactive',
                     count: inactiveCount,
                     isDark: isDark,
@@ -2263,7 +2288,10 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                 child: Row(
                   children: [
                     Text(
-                      'Menampilkan ${filteredExams.length} dari ${exams.length} jadwal ujian',
+                      tr(
+                        'Menampilkan ${filteredExams.length} dari ${exams.length} jadwal ujian',
+                        'Showing ${filteredExams.length} of ${exams.length} exam schedules',
+                      ),
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w500,
@@ -2312,7 +2340,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                             searchQuery: _examSearchController.text.isNotEmpty
                                 ? _examSearchController.text
                                 : _examScheduleFilter,
-                            categoryLabel: 'Jadwal Ujian',
+                            categoryLabel: tr('Jadwal Ujian', 'Exam Schedules'),
                             accentColor: const Color(0xFFEA580C),
                             isDark: isDark,
                             onClearSearch: () {
@@ -2323,12 +2351,15 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                             },
                           )
                         : ShieiEmptyState(
-                            title: 'Belum Ada Jadwal Ujian',
-                            message: 'Belum ada jadwal ujian sekolah terdaftar. Buat jadwal ujian baru untuk memulai asesmen.',
+                            title: tr('Belum Ada Jadwal Ujian', 'No Exam Schedules Yet'),
+                            message: tr(
+                              'Belum ada jadwal ujian sekolah terdaftar. Buat jadwal ujian baru untuk memulai asesmen.',
+                              'No school exam schedules registered yet. Create a new exam schedule to begin assessments.',
+                            ),
                             icon: Icons.assignment_outlined,
                             accentColor: const Color(0xFFEA580C),
                             isDark: isDark,
-                            primaryActionLabel: '+ Buat Jadwal Ujian',
+                            primaryActionLabel: tr('+ Buat Jadwal Ujian', '+ Create Exam Schedule'),
                             onPrimaryAction: () => ExamFormDialog.show(context: context, controller: widget.controller),
                           ))
                     : ListView.builder(
@@ -2408,7 +2439,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
         orElse: () => null,
       );
 
-      final title = item?['title']?.toString() ?? '1 Jadwal Ujian';
+      final title = item?['title']?.toString() ?? tr('1 Jadwal Ujian', '1 Exam Schedule');
       final status = item?['status']?.toString() ?? 'active';
       final isActive = item?['is_active'] ?? (status == 'active');
 
@@ -2443,7 +2474,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                   ),
                   icon: const Icon(Icons.close_rounded, size: 16),
                   onPressed: _exitExamSelectionMode,
-                  tooltip: 'Batal',
+                  tooltip: tr('Batal', 'Cancel'),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -2461,10 +2492,10 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                           color: isDark ? Colors.white : const Color(0xFF0F172A),
                         ),
                       ),
-                      const ShieiAnimatedCounter(
+                      ShieiAnimatedCounter(
                         count: 1,
-                        suffix: ' Ujian Terpilih',
-                        style: TextStyle(
+                        suffix: tr(' Ujian Terpilih', ' Exam Selected'),
+                        style: const TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w500,
                           color: Color(0xFFEA580C),
@@ -2482,14 +2513,14 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: primaryColor.withValues(alpha: 0.25)),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.checklist_rounded, size: 14, color: primaryColor),
-                        SizedBox(width: 4),
+                        const Icon(Icons.checklist_rounded, size: 14, color: primaryColor),
+                        const SizedBox(width: 4),
                         Text(
-                          'Pilih Semua',
-                          style: TextStyle(
+                          tr('Pilih Semua', 'Select All'),
+                          style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                             color: primaryColor,
@@ -2561,11 +2592,11 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                           if (err == null) {
                             AppNotification.showSuccess(
                               context,
-                              nextStatus == 'active' ? 'Ujian Diaktifkan' : 'Ujian Dinonaktifkan',
-                              subtitle: 'Status ujian $title berhasil diperbarui.',
+                              nextStatus == 'active' ? tr('Ujian Diaktifkan', 'Exam Activated') : tr('Ujian Dinonaktifkan', 'Exam Deactivated'),
+                              subtitle: tr('Status ujian $title berhasil diperbarui.', 'Exam status for $title updated successfully.'),
                             );
                           } else {
-                            AppNotification.showError(context, 'Gagal Mengubah Status', subtitle: err);
+                            AppNotification.showError(context, tr('Gagal Mengubah Status', 'Failed to Update Status'), subtitle: err);
                           }
                         }
                       },
@@ -2587,7 +2618,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                             ),
                             const SizedBox(width: 5),
                             Text(
-                              isActive ? 'Nonaktifkan' : 'Aktifkan',
+                              isActive ? tr('Nonaktifkan', 'Deactivate') : tr('Aktifkan', 'Activate'),
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
@@ -2611,10 +2642,13 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                         _exitExamSelectionMode();
                         ConfirmDeleteDialog.show(
                           context: context,
-                          title: 'Hapus Jadwal Ujian?',
-                          itemType: 'Judul Ujian',
+                          title: tr('Hapus Jadwal Ujian?', 'Delete Exam Schedule?'),
+                          itemType: tr('Judul Ujian', 'Exam Title'),
                           itemName: title,
-                          message: 'Ujian ini dan rekaman sesi peserta terkait akan dihapus secara permanen dari server.',
+                          message: tr(
+                            'Ujian ini dan rekaman sesi peserta terkait akan dihapus secara permanen dari server.',
+                            'This exam and its associated student session records will be permanently deleted from the server.',
+                          ),
                           onConfirm: () => widget.controller.deleteExam(singleId),
                         );
                       },
@@ -2626,14 +2660,14 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.delete_outline_rounded, size: 15, color: Color(0xFFEF4444)),
-                            SizedBox(width: 5),
+                            const Icon(Icons.delete_outline_rounded, size: 15, color: Color(0xFFEF4444)),
+                            const SizedBox(width: 5),
                             Text(
-                              'Hapus',
-                              style: TextStyle(
+                              tr('Hapus', 'Delete'),
+                              style: const TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFFEF4444),
@@ -2680,7 +2714,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
             ),
             icon: const Icon(Icons.close_rounded, size: 18),
             onPressed: _exitExamSelectionMode,
-            tooltip: 'Batal Pilih',
+            tooltip: tr('Batal Pilih', 'Cancel Selection'),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -2690,7 +2724,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
               children: [
                 ShieiAnimatedCounter(
                   count: count,
-                  suffix: ' Ujian Terpilih',
+                  suffix: tr(' Ujian Terpilih', ' Exams Selected'),
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.bold,
@@ -2699,9 +2733,9 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                 ),
                 GestureDetector(
                   onTap: () => _selectAllExams(filteredExams),
-                  child: const Text(
-                    'Pilih Semua / Batal',
-                    style: TextStyle(
+                  child: Text(
+                    tr('Pilih Semua / Batal', 'Select All / Clear'),
+                    style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: primaryColor,
@@ -2720,9 +2754,9 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             icon: const Icon(Icons.delete_sweep_rounded, size: 18),
-            label: const Text(
-              'Hapus',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
+            label: Text(
+              tr('Hapus', 'Delete'),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
             ),
             onPressed: count > 0 ? () => _confirmBulkDeleteExams(context) : null,
           ),
@@ -2834,13 +2868,13 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
   Widget _buildExamCard(BuildContext context, Map<String, dynamic> exam, bool isDark) {
     final examId = exam['id'] is int ? exam['id'] as int : int.tryParse(exam['id']?.toString() ?? '') ?? 0;
     final isSelected = _selectedExamIds.contains(examId);
-    final title = exam['title']?.toString() ?? 'Ujian';
-    final subject = exam['subject']?.toString() ?? 'Umum';
+    final title = exam['title']?.toString() ?? tr('Ujian', 'Exam');
+    final subject = exam['subject']?.toString() ?? tr('Umum', 'General');
     final token = exam['token']?.toString() ?? '-';
     final tokenMode = exam['token_mode']?.toString() ?? 'static';
     final bool hasToken = token.isNotEmpty && token != '-' && token != 'TIDAK-ADA';
     final duration = exam['duration_minutes']?.toString() ?? '60';
-    String className = 'Semua Kelas';
+    String className = tr('Semua Kelas', 'All Classes');
     if (exam['class_majors'] != null && (exam['class_majors'] as List).isNotEmpty) {
       final names = (exam['class_majors'] as List)
           .map((m) => m['name']?.toString() ?? '')
@@ -2849,7 +2883,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
       if (names.length == 1) {
         className = names.first;
       } else if (names.length > 1) {
-        className = '${names.length} Kelas (${names.join(', ')})';
+        className = tr('${names.length} Kelas (${names.join(', ')})', '${names.length} Classes (${names.join(', ')})');
       }
     } else if (exam['class_major']?['name'] != null) {
       className = exam['class_major']['name'].toString();
@@ -2885,7 +2919,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
       }
     }
     if (creatorName.isEmpty) {
-      creatorName = 'Guru Pembuat Ujian';
+      creatorName = tr('Guru Pembuat Ujian', 'Exam Creator');
     }
 
     final canManage = widget.controller.canManageExam(exam);
@@ -2894,19 +2928,19 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
     final autoStatus = _getExamAutoStatus(startTimeRaw, endTimeRaw, isActive == true);
 
     // 2. Schedule timing formatting
-    String dateFormatted = 'Fleksibel';
-    String timeWindowFormatted = 'Waktu Bebas';
+    String dateFormatted = tr('Fleksibel', 'Flexible');
+    String timeWindowFormatted = tr('Waktu Bebas', 'Anytime');
     if (startTimeRaw != null) {
       try {
         final startDt = DateTime.parse(startTimeRaw.toString()).toLocal();
-        dateFormatted = DateFormat('d MMM yyyy', 'id_ID').format(startDt);
+        dateFormatted = DateFormat('d MMM yyyy', LocaleController.instance.intlLocale).format(startDt);
         final startHm = DateFormat('HH:mm').format(startDt);
         if (endTimeRaw != null) {
           final endDt = DateTime.parse(endTimeRaw.toString()).toLocal();
           final endHm = DateFormat('HH:mm').format(endDt);
           timeWindowFormatted = '$startHm - $endHm WIB';
         } else {
-          timeWindowFormatted = '$startHm WIB - Selesai';
+          timeWindowFormatted = tr('$startHm WIB - Selesai', '$startHm WIB - End');
         }
       } catch (_) {}
     }
@@ -3039,7 +3073,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                             const Icon(Icons.circle, color: Color(0xFF10B981), size: 6),
                             const SizedBox(width: 5),
                             Text(
-                              '$liveCount SISWA LIVE',
+                              tr('$liveCount SISWA LIVE', '$liveCount LIVE STUDENTS'),
                               style: const TextStyle(
                                 color: Color(0xFF10B981),
                                 fontSize: 10,
@@ -3089,22 +3123,22 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                               color: isDark ? Colors.white70 : const Color(0xFF475569),
                             ),
                           ),
-                          tooltip: 'Pilihan Aksi Ujian',
+                          tooltip: tr('Pilihan Aksi Ujian', 'Exam Action Options'),
                           padding: EdgeInsets.zero,
                           onSelected: (action) async {
                             if (action == 'copy_token') {
                               Clipboard.setData(ClipboardData(text: token));
                               AppNotification.showSuccess(
                                 context,
-                                'Token Disalin',
-                                subtitle: 'Kode PIN $token tersimpan di clipboard.',
+                                tr('Token Disalin', 'Token Copied'),
+                                subtitle: tr('Kode PIN $token tersimpan di clipboard.', 'PIN code $token copied to clipboard.'),
                               );
                             } else if (action == 'copy_url' && examUrl.isNotEmpty) {
                               Clipboard.setData(ClipboardData(text: examUrl));
                               AppNotification.showSuccess(
                                 context,
-                                'Link Soal Disalin',
-                                subtitle: 'Tautan URL ujian berhasil disalin.',
+                                tr('Link Soal Disalin', 'Exam Link Copied'),
+                                subtitle: tr('Tautan URL ujian berhasil disalin.', 'Exam URL copied to clipboard.'),
                               );
                             } else if (action == 'rotate' && examId != 0) {
                               final newToken = await widget.controller.rotateToken(examId);
@@ -3112,14 +3146,17 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                                 if (newToken != null) {
                                   AppNotification.showSuccess(
                                     context,
-                                    'Token Diperbarui',
-                                    subtitle: 'Token baru: $newToken',
+                                    tr('Token Diperbarui', 'Token Updated'),
+                                    subtitle: tr('Token baru: $newToken', 'New token: $newToken'),
                                   );
                                 } else {
                                   AppNotification.showError(
                                     context,
-                                    'Gagal Memperbarui Token',
-                                    subtitle: 'Tidak dapat mengacak PIN token ke server. Periksa koneksi.',
+                                    tr('Gagal Memperbarui Token', 'Failed to Update Token'),
+                                    subtitle: tr(
+                                      'Tidak dapat mengacak PIN token ke server. Periksa koneksi.',
+                                      'Unable to rotate PIN token on server. Check connection.',
+                                    ),
                                   );
                                 }
                               }
@@ -3136,11 +3173,16 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                                 if (err == null) {
                                   AppNotification.showSuccess(
                                     context,
-                                    nextStatus == 'active' ? 'Ujian Diaktifkan' : 'Ujian Dinonaktifkan',
-                                    subtitle: 'Status ujian $title berhasil diperbarui.',
+                                    nextStatus == 'active'
+                                        ? tr('Ujian Diaktifkan', 'Exam Activated')
+                                        : tr('Ujian Dinonaktifkan', 'Exam Deactivated'),
+                                    subtitle: tr(
+                                      'Status ujian $title berhasil diperbarui.',
+                                      'Exam status for $title updated successfully.',
+                                    ),
                                   );
                                 } else {
-                                  AppNotification.showError(context, 'Gagal Mengubah Status', subtitle: err);
+                                  AppNotification.showError(context, tr('Gagal Mengubah Status', 'Failed to Update Status'), subtitle: err);
                                 }
                               }
                             } else if (action == 'edit') {
@@ -3152,10 +3194,13 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                             } else if (action == 'delete' && examId != 0) {
                               ConfirmDeleteDialog.show(
                                 context: context,
-                                title: 'Hapus Jadwal Ujian?',
-                                itemType: 'Judul Ujian',
+                                title: tr('Hapus Jadwal Ujian?', 'Delete Exam Schedule?'),
+                                itemType: tr('Judul Ujian', 'Exam Title'),
                                 itemName: title,
-                                message: 'Ujian ini dan rekaman sesi peserta terkait akan dihapus secara permanen dari server.',
+                                message: tr(
+                                  'Ujian ini dan rekaman sesi peserta terkait akan dihapus secara permanen dari server.',
+                                  'This exam and its associated student session records will be permanently deleted from the server.',
+                                ),
                                 onConfirm: () => widget.controller.deleteExam(examId),
                               );
                             }
@@ -3166,46 +3211,46 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
 
                             return [
                               if (hasToken)
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: 'copy_token',
                                   child: Row(
                                     children: [
-                                      Icon(Icons.pin_rounded, size: 18, color: Color(0xFFEA580C)),
-                                      SizedBox(width: 10),
-                                      Text('Salin Kode Token PIN', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
+                                      const Icon(Icons.pin_rounded, size: 18, color: Color(0xFFEA580C)),
+                                      const SizedBox(width: 10),
+                                      Text(tr('Salin Kode Token PIN', 'Copy PIN Token Code'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
                                     ],
                                   ),
                                 ),
                               if (examUrl.isNotEmpty)
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: 'copy_url',
                                   child: Row(
                                     children: [
-                                      Icon(Icons.link_rounded, size: 18, color: Color(0xFF0284C7)),
-                                      SizedBox(width: 10),
-                                      Text('Salin Link / URL Soal', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
+                                      const Icon(Icons.link_rounded, size: 18, color: Color(0xFF0284C7)),
+                                      const SizedBox(width: 10),
+                                      Text(tr('Salin Link / URL Soal', 'Copy Exam Link / URL'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
                                     ],
                                   ),
                                 ),
                               if (canManage && isActive && !isEnded)
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: 'rotate',
                                   child: Row(
                                     children: [
-                                      Icon(Icons.autorenew_rounded, size: 18, color: Color(0xFFF97316)),
-                                      SizedBox(width: 10),
-                                      Text('Acak / Putar Token PIN', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
+                                      const Icon(Icons.autorenew_rounded, size: 18, color: Color(0xFFF97316)),
+                                      const SizedBox(width: 10),
+                                      Text(tr('Acak / Putar Token PIN', 'Rotate PIN Token'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
                                     ],
                                   ),
                                 ),
                               if (isActive && !isEnded)
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: 'broadcast',
                                   child: Row(
                                     children: [
-                                      Icon(Icons.campaign_outlined, size: 18, color: Color(0xFF3B82F6)),
-                                      SizedBox(width: 10),
-                                      Text('Siarkan Pengumuman', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
+                                      const Icon(Icons.campaign_outlined, size: 18, color: Color(0xFF3B82F6)),
+                                      const SizedBox(width: 10),
+                                      Text(tr('Siarkan Pengumuman', 'Broadcast Announcement'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
                                     ],
                                   ),
                                 ),
@@ -3222,7 +3267,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                                     ),
                                     const SizedBox(width: 10),
                                     Text(
-                                      isActive ? 'Nonaktifkan Jadwal' : 'Aktifkan Jadwal',
+                                      isActive ? tr('Nonaktifkan Jadwal', 'Deactivate Schedule') : tr('Aktifkan Jadwal', 'Activate Schedule'),
                                       style: TextStyle(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w500,
@@ -3232,25 +3277,25 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                                   ],
                                 ),
                               ),
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'edit',
                                 child: Row(
                                   children: [
-                                    Icon(Icons.edit_outlined, size: 18, color: Color(0xFF10B981)),
-                                    SizedBox(width: 10),
-                                    Text('Edit Jadwal Ujian', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
+                                    const Icon(Icons.edit_outlined, size: 18, color: Color(0xFF10B981)),
+                                    const SizedBox(width: 10),
+                                    Text(tr('Edit Jadwal Ujian', 'Edit Exam Schedule'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
                                   ],
                                 ),
                               ),
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'delete',
                                 child: Row(
                                   children: [
-                                    Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFEF4444)),
-                                    SizedBox(width: 10),
+                                    const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFEF4444)),
+                                    const SizedBox(width: 10),
                                     Text(
-                                      'Hapus Ujian',
-                                      style: TextStyle(fontSize: 12.5, color: Color(0xFFEF4444), fontWeight: FontWeight.bold),
+                                      tr('Hapus Ujian', 'Delete Exam'),
+                                      style: const TextStyle(fontSize: 12.5, color: Color(0xFFEF4444), fontWeight: FontWeight.bold),
                                     ),
                                   ],
                                 ),
@@ -3450,8 +3495,8 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                         Clipboard.setData(ClipboardData(text: token));
                         AppNotification.showSuccess(
                           context,
-                          'Token Disalin',
-                          subtitle: 'Kode PIN $token tersimpan di clipboard.',
+                          tr('Token Disalin', 'Token Copied'),
+                          subtitle: tr('Kode PIN $token tersimpan di clipboard.', 'PIN code $token copied to clipboard.'),
                         );
                       } : null,
                       borderRadius: BorderRadius.circular(8),
@@ -3505,8 +3550,8 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                       ),
                       child: Text(
                         tokenMode == 'dynamic'
-                            ? 'Putar 5 Mnt'
-                            : (tokenMode == 'disabled' ? 'Tanpa Token' : 'Token Tetap'),
+                            ? tr('Putar 5 Mnt', 'Rotate 5 Min')
+                            : (tokenMode == 'disabled' ? tr('Tanpa Token', 'No Token') : tr('Token Tetap', 'Static Token')),
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
@@ -3530,7 +3575,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
                       padding: const EdgeInsets.symmetric(vertical: 10),
                     ),
                     icon: const Icon(Icons.tune_rounded, size: 15),
-                    label: const Text('Detail & Peserta', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+                    label: Text(tr('Detail & Peserta', 'Details & Participants'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(

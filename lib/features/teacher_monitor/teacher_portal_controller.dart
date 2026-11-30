@@ -7,6 +7,7 @@ import '../../core/api/api_client.dart';
 import '../../core/api/endpoints.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/auth/token_storage.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class TeacherPortalController extends ChangeNotifier {
   final ApiClient _api = ApiClient();
@@ -1016,25 +1017,46 @@ class TeacherPortalController extends ChangeNotifier {
         case DioExceptionType.connectionTimeout:
         case DioExceptionType.sendTimeout:
         case DioExceptionType.receiveTimeout:
-          return 'Batas waktu koneksi habis (timeout). Periksa jaringan Anda.';
+          return tr(
+            'Batas waktu koneksi habis (timeout). Periksa jaringan Anda.',
+            'Connection timed out. Please check your network.',
+          );
         case DioExceptionType.connectionError:
-          return 'Gagal terhubung ke server ujian. Pastikan Wi-Fi atau jaringan aktif.';
+          return tr(
+            'Gagal terhubung ke server ujian. Pastikan Wi-Fi atau jaringan aktif.',
+            'Failed to connect to the exam server. Make sure Wi-Fi or network is active.',
+          );
         case DioExceptionType.badResponse:
           final code = error.response?.statusCode;
           if (code == 401) {
-            return 'Sesi login telah berakhir. Silakan masuk kembali.';
+            return tr(
+              'Sesi login telah berakhir. Silakan masuk kembali.',
+              'Your login session has expired. Please sign in again.',
+            );
           } else if (code == 403) {
-            return 'Anda tidak memiliki hak akses untuk tindakan ini.';
+            return tr(
+              'Anda tidak memiliki hak akses untuk tindakan ini.',
+              'You do not have permission for this action.',
+            );
           } else if (code == 404) {
-            return 'Data target tidak ditemukan di server.';
+            return tr(
+              'Data target tidak ditemukan di server.',
+              'Target data was not found on the server.',
+            );
           } else if (code == 422) {
-            return 'Data formulir tidak valid atau belum lengkap.';
+            return tr(
+              'Data formulir tidak valid atau belum lengkap.',
+              'Form data is invalid or incomplete.',
+            );
           } else if (code != null && code >= 500) {
-            return 'Terjadi kendala pada server (Error $code). Silakan coba lagi.';
+            return tr(
+              'Terjadi kendala pada server (Error $code). Silakan coba lagi.',
+              'A server error occurred (Error $code). Please try again.',
+            );
           }
           break;
         case DioExceptionType.cancel:
-          return 'Permintaan dibatalkan.';
+          return tr('Permintaan dibatalkan.', 'Request cancelled.');
         default:
           break;
       }
@@ -1046,40 +1068,76 @@ class TeacherPortalController extends ChangeNotifier {
   String _translateServerMessage(String msg, {required String fallback}) {
     final lower = msg.toLowerCase();
     if (lower.contains('unauthenticated') || lower.contains('unauthorized')) {
-      return 'Sesi login telah berakhir. Silakan login ulang.';
+      return tr(
+        'Sesi login telah berakhir. Silakan login ulang.',
+        'Login session expired. Please sign in again.',
+      );
     }
     if (lower.contains('forbidden') || lower.contains('not allowed') || lower.contains('this action is unauthorized')) {
-      return 'Akses ditolak. Anda tidak memiliki wewenang untuk tindakan ini.';
+      return tr(
+        'Akses ditolak. Anda tidak memiliki wewenang untuk tindakan ini.',
+        'Access denied. You are not authorized for this action.',
+      );
     }
     if (lower.contains('not found') || lower.contains('modelnotfound')) {
-      return 'Data target tidak ditemukan di sistem.';
+      return tr(
+        'Data target tidak ditemukan di sistem.',
+        'Target data was not found in the system.',
+      );
     }
     if (lower.contains('token expired') || lower.contains('token has expired')) {
-      return 'Sesi token kedaluwarsa. Silakan muat ulang data.';
+      return tr(
+        'Sesi token kedaluwarsa. Silakan muat ulang data.',
+        'Token session expired. Please refresh the data.',
+      );
     }
     if (lower.contains('connection refused') || lower.contains('failed host lookup')) {
-      return 'Tidak dapat terhubung ke server. Periksa koneksi jaringan Anda.';
+      return tr(
+        'Tidak dapat terhubung ke server. Periksa koneksi jaringan Anda.',
+        'Unable to connect to the server. Please check your network connection.',
+      );
     }
     if (lower.contains('network is unreachable')) {
-      return 'Jaringan tidak dapat dijangkau. Pastikan terhubung ke jaringan sekolah.';
+      return tr(
+        'Jaringan tidak dapat dijangkau. Pastikan terhubung ke jaringan sekolah.',
+        'Network is unreachable. Make sure you are connected to the school network.',
+      );
     }
     if (lower.contains('timeout') || lower.contains('timed out')) {
-      return 'Batas waktu koneksi habis. Silakan coba lagi.';
+      return tr(
+        'Batas waktu koneksi habis. Silakan coba lagi.',
+        'Connection timed out. Please try again.',
+      );
     }
     if (lower.contains('the given data was invalid') || lower.contains('validation failed')) {
-      return 'Data yang dimasukkan tidak valid. Periksa isian formulir.';
+      return tr(
+        'Data yang dimasukkan tidak valid. Periksa isian formulir.',
+        'The entered data is invalid. Please check the form fields.',
+      );
     }
     if (lower.contains('already taken') || lower.contains('has already been taken')) {
-      return 'Data tersebut sudah digunakan / terdaftar di sistem.';
+      return tr(
+        'Data tersebut sudah digunakan / terdaftar di sistem.',
+        'That value is already in use or registered in the system.',
+      );
     }
     if (lower.contains('student is not locked')) {
-      return 'Siswa saat ini tidak dalam status terkunci.';
+      return tr(
+        'Siswa saat ini tidak dalam status terkunci.',
+        'Student is not currently locked.',
+      );
     }
     if (lower.contains('exam has ended') || lower.contains('exam is inactive')) {
-      return 'Jadwal ujian sudah ditutup atau tidak aktif.';
+      return tr(
+        'Jadwal ujian sudah ditutup atau tidak aktif.',
+        'The exam schedule is closed or inactive.',
+      );
     }
     if (lower.contains('proctor already assigned')) {
-      return 'Guru pengawas sudah ditugaskan pada ujian ini.';
+      return tr(
+        'Guru pengawas sudah ditugaskan pada ujian ini.',
+        'This proctor is already assigned to this exam.',
+      );
     }
 
     // If already clean text without Exception stack trace, return as is
@@ -1099,9 +1157,9 @@ class TeacherPortalController extends ChangeNotifier {
         await loadExams();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal membuat jadwal ujian.');
+      return _localizeError(res.data?['message'], tr('Gagal membuat jadwal ujian.', 'Failed to create exam schedule.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal membuat jadwal ujian.');
+      return _localizeError(e, tr('Gagal membuat jadwal ujian.', 'Failed to create exam schedule.'));
     }
   }
 
@@ -1112,9 +1170,9 @@ class TeacherPortalController extends ChangeNotifier {
         await loadExams();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal memperbarui jadwal ujian.');
+      return _localizeError(res.data?['message'], tr('Gagal memperbarui jadwal ujian.', 'Failed to update exam schedule.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal memperbarui jadwal ujian.');
+      return _localizeError(e, tr('Gagal memperbarui jadwal ujian.', 'Failed to update exam schedule.'));
     }
   }
 
@@ -1126,9 +1184,9 @@ class TeacherPortalController extends ChangeNotifier {
         await loadMonitoringData(silent: true);
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal menghapus jadwal ujian.');
+      return _localizeError(res.data?['message'], tr('Gagal menghapus jadwal ujian.', 'Failed to delete exam schedule.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal menghapus jadwal ujian.');
+      return _localizeError(e, tr('Gagal menghapus jadwal ujian.', 'Failed to delete exam schedule.'));
     }
   }
 
@@ -1143,11 +1201,11 @@ class TeacherPortalController extends ChangeNotifier {
       await loadExams();
       await loadMonitoringData(silent: true);
       if (hasFailures) {
-        return 'Beberapa jadwal ujian tidak dapat dihapus.';
+        return tr('Beberapa jadwal ujian tidak dapat dihapus.', 'Some exam schedules could not be deleted.');
       }
       return null;
     } catch (e) {
-      return _localizeError(e, 'Gagal menghapus jadwal ujian terpilih.');
+      return _localizeError(e, tr('Gagal menghapus jadwal ujian terpilih.', 'Failed to delete selected exam schedules.'));
     }
   }
 
@@ -1165,9 +1223,9 @@ class TeacherPortalController extends ChangeNotifier {
         await loadTeachers();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal membuat kelas.');
+      return _localizeError(res.data?['message'], tr('Gagal membuat kelas.', 'Failed to create class.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal membuat kelas.');
+      return _localizeError(e, tr('Gagal membuat kelas.', 'Failed to create class.'));
     }
   }
 
@@ -1183,9 +1241,9 @@ class TeacherPortalController extends ChangeNotifier {
         await loadTeachers();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal memperbarui data kelas.');
+      return _localizeError(res.data?['message'], tr('Gagal memperbarui data kelas.', 'Failed to update class data.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal memperbarui data kelas.');
+      return _localizeError(e, tr('Gagal memperbarui data kelas.', 'Failed to update class data.'));
     }
   }
 
@@ -1201,9 +1259,9 @@ class TeacherPortalController extends ChangeNotifier {
         await loadTeachers();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal menghubungkan guru ke kelas.');
+      return _localizeError(res.data?['message'], tr('Gagal menghubungkan guru ke kelas.', 'Failed to assign teacher to class.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal menghubungkan guru ke kelas.');
+      return _localizeError(e, tr('Gagal menghubungkan guru ke kelas.', 'Failed to assign teacher to class.'));
     }
   }
 
@@ -1215,9 +1273,9 @@ class TeacherPortalController extends ChangeNotifier {
         await loadStudents();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal menghapus kelas.');
+      return _localizeError(res.data?['message'], tr('Gagal menghapus kelas.', 'Failed to delete class.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal menghapus kelas.');
+      return _localizeError(e, tr('Gagal menghapus kelas.', 'Failed to delete class.'));
     }
   }
 
@@ -1232,9 +1290,9 @@ class TeacherPortalController extends ChangeNotifier {
         await loadAllUsers();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal membuat akun pengguna.');
+      return _localizeError(res.data?['message'], tr('Gagal membuat akun pengguna.', 'Failed to create user account.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal membuat akun pengguna.');
+      return _localizeError(e, tr('Gagal membuat akun pengguna.', 'Failed to create user account.'));
     }
   }
 
@@ -1247,9 +1305,9 @@ class TeacherPortalController extends ChangeNotifier {
         await loadAllUsers();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal memperbarui data pengguna.');
+      return _localizeError(res.data?['message'], tr('Gagal memperbarui data pengguna.', 'Failed to update user data.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal memperbarui data pengguna.');
+      return _localizeError(e, tr('Gagal memperbarui data pengguna.', 'Failed to update user data.'));
     }
   }
 
@@ -1262,9 +1320,9 @@ class TeacherPortalController extends ChangeNotifier {
         await loadAllUsers();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal menghapus akun pengguna.');
+      return _localizeError(res.data?['message'], tr('Gagal menghapus akun pengguna.', 'Failed to delete user account.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal menghapus akun pengguna.');
+      return _localizeError(e, tr('Gagal menghapus akun pengguna.', 'Failed to delete user account.'));
     }
   }
 
@@ -1278,9 +1336,9 @@ class TeacherPortalController extends ChangeNotifier {
         await loadClasses();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal menambahkan akun siswa.');
+      return _localizeError(res.data?['message'], tr('Gagal menambahkan akun siswa.', 'Failed to add student account.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal menambahkan akun siswa.');
+      return _localizeError(e, tr('Gagal menambahkan akun siswa.', 'Failed to add student account.'));
     }
   }
 
@@ -1292,9 +1350,9 @@ class TeacherPortalController extends ChangeNotifier {
         await loadClasses();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal memperbarui data siswa.');
+      return _localizeError(res.data?['message'], tr('Gagal memperbarui data siswa.', 'Failed to update student data.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal memperbarui data siswa.');
+      return _localizeError(e, tr('Gagal memperbarui data siswa.', 'Failed to update student data.'));
     }
   }
 
@@ -1306,9 +1364,9 @@ class TeacherPortalController extends ChangeNotifier {
         await loadClasses();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal menghapus siswa.');
+      return _localizeError(res.data?['message'], tr('Gagal menghapus siswa.', 'Failed to delete student.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal menghapus siswa.');
+      return _localizeError(e, tr('Gagal menghapus siswa.', 'Failed to delete student.'));
     }
   }
 
@@ -1326,9 +1384,9 @@ class TeacherPortalController extends ChangeNotifier {
         if (isAdmin) await loadAllUsers();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal menghapus siswa terpilih.');
+      return _localizeError(res.data?['message'], tr('Gagal menghapus siswa terpilih.', 'Failed to delete selected students.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal menghapus siswa terpilih.');
+      return _localizeError(e, tr('Gagal menghapus siswa terpilih.', 'Failed to delete selected students.'));
     }
   }
 
@@ -1343,9 +1401,9 @@ class TeacherPortalController extends ChangeNotifier {
         if (isAdmin) await loadAllUsers();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal menghapus guru/staf terpilih.');
+      return _localizeError(res.data?['message'], tr('Gagal menghapus guru/staf terpilih.', 'Failed to delete selected teachers/staff.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal menghapus guru/staf terpilih.');
+      return _localizeError(e, tr('Gagal menghapus guru/staf terpilih.', 'Failed to delete selected teachers/staff.'));
     }
   }
 
@@ -1361,9 +1419,9 @@ class TeacherPortalController extends ChangeNotifier {
         await loadAllUsers();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal menghapus akun pengguna terpilih.');
+      return _localizeError(res.data?['message'], tr('Gagal menghapus akun pengguna terpilih.', 'Failed to delete selected user accounts.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal menghapus akun pengguna terpilih.');
+      return _localizeError(e, tr('Gagal menghapus akun pengguna terpilih.', 'Failed to delete selected user accounts.'));
     }
   }
 
@@ -1382,9 +1440,9 @@ class TeacherPortalController extends ChangeNotifier {
         if (isAdmin) await loadAllUsers();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal menambahkan data siswa massal.');
+      return _localizeError(res.data?['message'], tr('Gagal menambahkan data siswa massal.', 'Failed to bulk add students.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal menambahkan data siswa massal.');
+      return _localizeError(e, tr('Gagal menambahkan data siswa massal.', 'Failed to bulk add students.'));
     }
   }
 
@@ -1402,9 +1460,9 @@ class TeacherPortalController extends ChangeNotifier {
         if (isAdmin) await loadAllUsers();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal menambahkan guru/staf massal.');
+      return _localizeError(res.data?['message'], tr('Gagal menambahkan guru/staf massal.', 'Failed to bulk add teachers/staff.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal menambahkan guru/staf massal.');
+      return _localizeError(e, tr('Gagal menambahkan guru/staf massal.', 'Failed to bulk add teachers/staff.'));
     }
   }
 
@@ -1420,9 +1478,9 @@ class TeacherPortalController extends ChangeNotifier {
         await loadAllUsers();
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal menambahkan pengguna massal.');
+      return _localizeError(res.data?['message'], tr('Gagal menambahkan pengguna massal.', 'Failed to bulk add users.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal menambahkan pengguna massal.');
+      return _localizeError(e, tr('Gagal menambahkan pengguna massal.', 'Failed to bulk add users.'));
     }
   }
 
@@ -1443,9 +1501,9 @@ class TeacherPortalController extends ChangeNotifier {
         }
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal memutasi kelas siswa.');
+      return _localizeError(res.data?['message'], tr('Gagal memutasi kelas siswa.', 'Failed to transfer student class.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal memutasi kelas siswa.');
+      return _localizeError(e, tr('Gagal memutasi kelas siswa.', 'Failed to transfer student class.'));
     }
   }
 
@@ -1485,9 +1543,9 @@ class TeacherPortalController extends ChangeNotifier {
       if (res.data != null && (res.data['status'] == 'success' || res.statusCode == 200 || res.statusCode == 201)) {
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal mengirim pengumuman.');
+      return _localizeError(res.data?['message'], tr('Gagal mengirim pengumuman.', 'Failed to send announcement.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal mengirim pengumuman.');
+      return _localizeError(e, tr('Gagal mengirim pengumuman.', 'Failed to send announcement.'));
     }
   }
 
@@ -1497,9 +1555,9 @@ class TeacherPortalController extends ChangeNotifier {
       if (res.data != null && (res.data['status'] == 'success' || res.statusCode == 200)) {
         return null;
       }
-      return _localizeError(res.data?['message'], 'Gagal menghapus pengumuman.');
+      return _localizeError(res.data?['message'], tr('Gagal menghapus pengumuman.', 'Failed to delete announcement.'));
     } catch (e) {
-      return _localizeError(e, 'Gagal menghapus pengumuman.');
+      return _localizeError(e, tr('Gagal menghapus pengumuman.', 'Failed to delete announcement.'));
     }
   }
 

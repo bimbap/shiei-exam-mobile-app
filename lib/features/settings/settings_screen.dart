@@ -9,6 +9,7 @@ import '../../core/api/api_client.dart';
 import '../../core/api/endpoints.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/auth/token_storage.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/lockdown/volume_lock_service.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/update/app_update_service.dart';
@@ -30,9 +31,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final _authService = AuthService();
   bool _isSavingServer = false;
 
-  String _deviceSerial = 'Memuat...';
-  String _deviceName = 'Memuat...';
-  String _deviceModel = 'Memuat...';
+  String _deviceSerial = '';
+  String _deviceName = '';
+  String _deviceModel = '';
   bool _isScreenshotProtectionEnabled = true;
   bool _isAppExitBypassEnabled = false;
   bool _isAntiAlarmBypassEnabled = false;
@@ -124,8 +125,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           if (showToast) {
             AppNotification.showSuccess(
               context,
-              'Lisensi Berhasil Disinkronkan',
-              subtitle: 'Data kuota dan status lisensi sekolah terverifikasi.',
+              tr('Lisensi Berhasil Disinkronkan', 'License Synced Successfully'),
+              subtitle: tr(
+                'Data kuota dan status lisensi sekolah terverifikasi.',
+                'School quota and license status verified.',
+              ),
             );
           }
         }
@@ -134,8 +138,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (showToast && mounted) {
         AppNotification.show(
           context,
-          title: 'Gagal Sinkronisasi Lisensi',
-          subtitle: 'Periksa koneksi jaringan atau URL backend server.',
+          title: tr('Gagal Sinkronisasi Lisensi', 'License Sync Failed'),
+          subtitle: tr(
+            'Periksa koneksi jaringan atau URL backend server.',
+            'Check your network connection or backend server URL.',
+          ),
           type: NotificationType.error,
         );
       }
@@ -156,8 +163,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (_isLoggedIn && !_isAdmin) {
       AppNotification.show(
         context,
-        title: 'Akses Dibatasi',
-        subtitle: 'Logout terlebih dahulu sebelum mengubah alamat server sekolah.',
+        title: tr('Akses Dibatasi', 'Access Restricted'),
+        subtitle: tr(
+          'Logout terlebih dahulu sebelum mengubah alamat server sekolah.',
+          'Sign out first before changing the school server address.',
+        ),
         type: NotificationType.warning,
         duration: const Duration(milliseconds: 3200),
       );
@@ -168,8 +178,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (rawUrl.isEmpty) {
       AppNotification.show(
         context,
-        title: 'Pengaturan Database Gagal Tersimpan',
-        subtitle: 'Alamat URL server database tidak boleh kosong.',
+        title: tr('Pengaturan Database Gagal Tersimpan', 'Failed to Save Server Settings'),
+        subtitle: tr('Alamat URL server database tidak boleh kosong.', 'Server URL cannot be empty.'),
         type: NotificationType.error,
         duration: const Duration(milliseconds: 3200),
       );
@@ -180,8 +190,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (normalizedUrl == null) {
       AppNotification.show(
         context,
-        title: 'Alamat Server Ditolak',
-        subtitle: 'Koneksi HTTP polos hanya diizinkan untuk IP jaringan lokal sekolah. Domain publik wajib HTTPS.',
+        title: tr('Alamat Server Ditolak', 'Server Address Rejected'),
+        subtitle: tr(
+          'Koneksi HTTP polos hanya diizinkan untuk IP jaringan lokal sekolah. Domain publik wajib HTTPS.',
+          'Plain HTTP is only allowed for local school network IPs. Public domains must use HTTPS.',
+        ),
         type: NotificationType.error,
         duration: const Duration(milliseconds: 4000),
       );
@@ -206,12 +219,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       AppConfig.setCustomBaseUrl(normalizedUrl);
       _serverUrlController.text = AppConfig.baseUrl;
 
-      // 1. Notifikasi pertama: Pengaturan database berhasil tersimpan
+      // 1. First notification: server settings saved
       if (mounted) {
         AppNotification.show(
           context,
-          title: 'Pengaturan Database Berhasil Disimpan',
-          subtitle: urlChanged ? '${AppConfig.baseUrl} (Sesi lama dibersihkan)' : AppConfig.baseUrl,
+          title: tr('Pengaturan Database Berhasil Disimpan', 'Server Settings Saved'),
+          subtitle: urlChanged
+              ? '${AppConfig.baseUrl} (${tr('Sesi lama dibersihkan', 'Previous session cleared')})'
+              : AppConfig.baseUrl,
           type: NotificationType.success,
           duration: const Duration(milliseconds: 2500),
         );
@@ -221,18 +236,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
       setState(() => _isSavingServer = false);
       AppNotification.show(
         context,
-        title: 'Pengaturan Database Gagal Tersimpan',
-        subtitle: 'Terjadi kegagalan saat menyimpan konfigurasi ke memori.',
+        title: tr('Pengaturan Database Gagal Tersimpan', 'Failed to Save Server Settings'),
+        subtitle: tr(
+          'Terjadi kegagalan saat menyimpan konfigurasi ke memori.',
+          'An error occurred while saving configuration to storage.',
+        ),
         type: NotificationType.error,
         duration: const Duration(milliseconds: 3200),
       );
       return;
     }
 
-    // Jeda waktu yang cukup agar pengguna dapat membaca notifikasi pertama
+    // Brief delay so user can read the first notification
     await Future.delayed(const Duration(milliseconds: 1800));
 
-    // 2. Verifikasi koneksi aktif ke server backend & database (Push Notif ke-2)
+    // 2. Verify active connection to backend server & database
     try {
       final res = await ApiClient().dio.get(
         '/health',
@@ -245,8 +263,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (mounted) {
           AppNotification.show(
             context,
-            title: 'Koneksi Berhasil Tersambung',
-            subtitle: 'Database & backend terhubung aktif (${AppConfig.baseUrl})',
+            title: tr('Koneksi Berhasil Tersambung', 'Connection Established'),
+            subtitle: tr(
+              'Database & backend terhubung aktif (${AppConfig.baseUrl})',
+              'Database & backend actively connected (${AppConfig.baseUrl})',
+            ),
             type: NotificationType.success,
             duration: const Duration(milliseconds: 3500),
           );
@@ -258,8 +279,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (mounted) {
         AppNotification.show(
           context,
-          title: 'Koneksi Gagal Tersambung',
-          subtitle: 'Pengaturan tersimpan, tapi server backend tidak merespons.',
+          title: tr('Koneksi Gagal Tersambung', 'Connection Failed'),
+          subtitle: tr(
+            'Pengaturan tersimpan, tapi server backend tidak merespons.',
+            'Settings saved, but the backend server did not respond.',
+          ),
           type: NotificationType.error,
           duration: const Duration(milliseconds: 3500),
         );
@@ -283,15 +307,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (val) {
         AppNotification.show(
           context,
-          title: 'Proteksi Layar Ujian DIAKTIFKAN',
-          subtitle: 'Anti-screenshot otomatis aktif saat masuk ke lembar ujian.',
+          title: tr('Proteksi Layar Ujian DIAKTIFKAN', 'Exam Screen Protection ENABLED'),
+          subtitle: tr(
+            'Anti-screenshot otomatis aktif saat masuk ke lembar ujian.',
+            'Anti-screenshot activates automatically when entering an exam.',
+          ),
           type: NotificationType.info,
         );
       } else {
         AppNotification.show(
           context,
-          title: 'Proteksi Layar Ujian DINONAKTIFKAN',
-          subtitle: 'Tangkapan layar diizinkan saat ujian (Bypass aktif tanpa penalti).',
+          title: tr('Proteksi Layar Ujian DINONAKTIFKAN', 'Exam Screen Protection DISABLED'),
+          subtitle: tr(
+            'Tangkapan layar diizinkan saat ujian (Bypass aktif tanpa penalti).',
+            'Screenshots are allowed during exams (Bypass active without penalty).',
+          ),
           type: NotificationType.warning,
         );
       }
@@ -308,15 +338,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (val) {
         AppNotification.show(
           context,
-          title: 'Bypass Keluar Aplikasi DIAKTIFKAN',
-          subtitle: 'Keluar/minimize app diizinkan tanpa memicu lockout ujian.',
+          title: tr('Bypass Keluar Aplikasi DIAKTIFKAN', 'App Exit Bypass ENABLED'),
+          subtitle: tr(
+            'Keluar/minimize app diizinkan tanpa memicu lockout ujian.',
+            'Leaving/minimizing the app is allowed without triggering exam lockout.',
+          ),
           type: NotificationType.warning,
         );
       } else {
         AppNotification.show(
           context,
-          title: 'Bypass Keluar Aplikasi DINONAKTIFKAN',
-          subtitle: 'Proteksi fullscreen & lockout ujian kembali normal.',
+          title: tr('Bypass Keluar Aplikasi DINONAKTIFKAN', 'App Exit Bypass DISABLED'),
+          subtitle: tr(
+            'Proteksi fullscreen & lockout ujian kembali normal.',
+            'Fullscreen protection & exam lockout restored to normal.',
+          ),
           type: NotificationType.info,
         );
       }
@@ -333,15 +369,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (val) {
         AppNotification.show(
           context,
-          title: 'Bypass Suara Alarm DIAKTIFKAN',
-          subtitle: 'Sirine darurat & pemaksaan volume max dinonaktifkan saat lockout.',
+          title: tr('Bypass Suara Alarm DIAKTIFKAN', 'Alarm Sound Bypass ENABLED'),
+          subtitle: tr(
+            'Sirine darurat & pemaksaan volume max dinonaktifkan saat lockout.',
+            'Emergency siren & forced max volume disabled during lockout.',
+          ),
           type: NotificationType.warning,
         );
       } else {
         AppNotification.show(
           context,
-          title: 'Bypass Suara Alarm DINONAKTIFKAN',
-          subtitle: 'Sirine keamanan & volume 100% kembali aktif saat lockout.',
+          title: tr('Bypass Suara Alarm DINONAKTIFKAN', 'Alarm Sound Bypass DISABLED'),
+          subtitle: tr(
+            'Sirine keamanan & volume 100% kembali aktif saat lockout.',
+            'Security siren & 100% volume restored during lockout.',
+          ),
           type: NotificationType.info,
         );
       }
@@ -370,10 +412,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) {
       AppNotification.show(
         context,
-        title: val ? 'Mode Akun Terhubung Dipilih' : 'Mode Guest (Incognito) Aktif',
+        title: val
+            ? tr('Mode Akun Terhubung Dipilih', 'Connected Account Mode Selected')
+            : tr('Mode Guest (Incognito) Aktif', 'Guest Mode (Incognito) Active'),
         subtitle: val
-            ? 'Silakan hubungkan akun Google atau portal CBT sekolah sebelum ujian.'
-            : 'Nol history & cookie direset otomatis setiap kali sesi ujian dimulai atau berakhir.',
+            ? tr(
+                'Silakan hubungkan akun Google atau portal CBT sekolah sebelum ujian.',
+                'Please connect your Google account or school CBT portal before the exam.',
+              )
+            : tr(
+                'Nol history & cookie direset otomatis setiap kali sesi ujian dimulai atau berakhir.',
+                'Zero history & cookies are cleared automatically before and after every exam session.',
+              ),
         type: val ? NotificationType.success : NotificationType.info,
       );
     }
@@ -428,7 +478,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (providerLabel != null)
           'providerLabel': providerLabel
         else if (customUrl == null)
-          'providerLabel': 'Akun Google',
+          'providerLabel': tr('Akun Google', 'Google Account'),
       },
     );
     await _loadInfo();
@@ -436,11 +486,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       setState(() => _isChoosingBrowserMode = false);
     }
     if (result == true && mounted) {
-      final accountDisplay = _browserLoginEmail ?? _browserLoginLabel ?? 'Akun Browser';
+      final accountDisplay = _browserLoginEmail ?? _browserLoginLabel ?? tr('Akun Browser', 'Browser Account');
       AppNotification.showSuccess(
         context,
-        'Akun Browser Terhubung',
-        subtitle: 'Sesi $accountDisplay aktif dan siap dipakai saat membuka ujian.',
+        tr('Akun Browser Terhubung', 'Browser Account Connected'),
+        subtitle: tr(
+          'Sesi $accountDisplay aktif dan siap dipakai saat membuka ujian.',
+          'Session for $accountDisplay is active and ready for exams.',
+        ),
       );
     }
   }
@@ -459,7 +512,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         backgroundColor: isDark ? AppTheme.surfaceDark : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
-          'Hubungkan Portal CBT',
+          tr('Hubungkan Portal CBT', 'Connect CBT Portal'),
           style: TextStyle(
             fontSize: 15.5,
             fontWeight: FontWeight.bold,
@@ -471,7 +524,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Masukkan alamat web portal sekolah (HTTPS atau IP LAN) untuk menyimpan sesi login sebelum ujian:',
+              tr(
+                'Masukkan alamat web portal sekolah (HTTPS atau IP LAN) untuk menyimpan sesi login sebelum ujian:',
+                'Enter your school CBT portal URL (HTTPS or LAN IP) to save your login session before the exam:',
+              ),
               style: TextStyle(
                 fontSize: 12,
                 color: isDark ? AppTheme.textSecondary : const Color(0xFF475569),
@@ -481,9 +537,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             TextField(
               controller: ctrl,
               keyboardType: TextInputType.url,
-              decoration: const InputDecoration(
-                hintText: 'https://cbt.sekolah.sch.id',
-                prefixIcon: Icon(Icons.link_rounded, size: 18),
+              decoration: InputDecoration(
+                hintText: tr('https://cbt.sekolah.sch.id', 'https://cbt.school.edu'),
+                prefixIcon: const Icon(Icons.link_rounded, size: 18),
               ),
             ),
           ],
@@ -491,7 +547,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
+            child: Text(tr('Batal', 'Cancel')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -499,7 +555,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('Lanjutkan'),
+            child: Text(tr('Lanjutkan', 'Continue')),
           ),
         ],
       ),
@@ -515,7 +571,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final accountDisplay =
         (_browserLoginEmail?.isNotEmpty == true)
             ? _browserLoginEmail!
-            : (_browserLoginLabel ?? 'akun ini');
+            : (_browserLoginLabel ?? tr('akun ini', 'this account'));
 
     final action = await showDialog<String>(
       context: context,
@@ -539,7 +595,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Putuskan Koneksi Akun?',
+                tr('Putuskan Koneksi Akun?', 'Disconnect Account?'),
                 style: TextStyle(
                   fontSize: 15.5,
                   fontWeight: FontWeight.bold,
@@ -550,7 +606,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
         ),
         content: Text(
-          'Status koneksi untuk $accountDisplay akan diputuskan.\n\n• "Putuskan & Hapus Sesi" memutus akun, membersihkan cookie browser, dan menghapusnya dari daftar cepat.\n• "Lepas Saja" menjaga email & sesi web agar bisa disambung ulang tanpa ketik sandi.',
+          tr(
+            'Status koneksi untuk $accountDisplay akan diputuskan.\n\n• "Putuskan & Hapus Sesi" memutus akun, membersihkan cookie browser, dan menghapusnya dari daftar cepat.\n• "Lepas Saja" menjaga email & sesi web agar bisa disambung ulang tanpa ketik sandi.',
+            'Connection status for $accountDisplay will be disconnected.\n\n• "Disconnect & Clear Session" disconnects the account, clears browser cookies, and removes it from the quick list.\n• "Disconnect Only" keeps your email & web session so you can reconnect without re-entering your password.',
+          ),
           style: TextStyle(
             fontSize: 12.2,
             height: 1.45,
@@ -576,9 +635,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   onPressed: () => Navigator.pop(ctx, 'purge'),
-                  child: const Text(
-                    'Putuskan & Hapus Sesi',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                  child: Text(
+                    tr('Putuskan & Hapus Sesi', 'Disconnect & Clear Session'),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -594,9 +653,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   onPressed: () => Navigator.pop(ctx, 'disconnect'),
-                  child: const Text(
-                    'Lepas Saja (Simpan Sesi)',
-                    style: TextStyle(
+                  child: Text(
+                    tr('Lepas Saja (Simpan Sesi)', 'Disconnect Only (Keep Session)'),
+                    style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -614,9 +673,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text(
-                    'Batal',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                  child: Text(
+                    tr('Batal', 'Cancel'),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
@@ -653,10 +712,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
     AppNotification.showSuccess(
       context,
-      clearCookies ? 'Akun Diputuskan & Sesi Dihapus' : 'Koneksi Akun Dilepas',
+      clearCookies
+          ? tr('Akun Diputuskan & Sesi Dihapus', 'Account Disconnected & Session Cleared')
+          : tr('Koneksi Akun Dilepas', 'Account Disconnected'),
       subtitle: clearCookies
-          ? 'Cookie & daftar akun dibersihkan total. Pilih akun baru atau Mode Guest.'
-          : 'Akun dilepas sementara. Email & sesi tersimpan agar bisa disambungkan ulang dengan cepat.',
+          ? tr(
+              'Cookie & daftar akun dibersihkan total. Pilih akun baru atau Mode Guest.',
+              'Cookies & account list fully cleared. Choose a new account or Guest Mode.',
+            )
+          : tr(
+              'Akun dilepas sementara. Email & sesi tersimpan agar bisa disambungkan ulang dengan cepat.',
+              'Account temporarily disconnected. Email & session are saved for quick reconnection.',
+            ),
     );
   }
 
@@ -679,7 +746,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ? _browserLoginEmail!.trim()
           : (_browserLoginLabel?.trim().isNotEmpty == true
               ? _browserLoginLabel!.trim()
-              : 'Akun Browser Terhubung');
+              : tr('Akun Browser Terhubung', 'Connected Browser Account'));
       final avatarInitial =
           rawDisplay.isNotEmpty ? rawDisplay.substring(0, 1).toUpperCase() : 'A';
       final accountDisplay = rawDisplay;
@@ -743,7 +810,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ),
                             ),
                             child: Text(
-                              'TERHUBUNG • ${_browserLoginLabel ?? 'Sesi Aktif'}',
+                              '${tr('TERHUBUNG', 'CONNECTED')} • ${_browserLoginLabel ?? tr('Sesi Aktif', 'Active Session')}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -772,7 +839,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               border: Border.all(color: cardBorder),
             ),
             child: Text(
-              'Sesi login tersimpan aman hanya di peramban ujian. Putuskan koneksi jika ingin mengganti mode ke Guest.',
+              tr(
+                'Sesi login tersimpan aman hanya di peramban ujian. Putuskan koneksi jika ingin mengganti mode ke Guest.',
+                'Your login session is stored securely inside the exam browser only. Disconnect if you want to switch to Guest Mode.',
+              ),
               style: TextStyle(fontSize: 11, color: textColor, height: 1.38),
             ),
           ),
@@ -794,7 +864,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     size: 18,
                   ),
                   label: Text(
-                    isAndroid ? 'Ganti Akun' : 'Kelola Akun',
+                    isAndroid ? tr('Ganti Akun', 'Switch Account') : tr('Kelola Akun', 'Manage Account'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -820,9 +890,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 onPressed: _confirmDisconnectBrowserLogin,
                 icon: const Icon(Icons.link_off_rounded, size: 17),
-                label: const Text(
-                  'Putuskan',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                label: Text(
+                  tr('Putuskan', 'Disconnect'),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -836,9 +906,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               ),
-              child: const Text(
-                'Login ke portal CBT sekolah (non-Google)',
-                style: TextStyle(
+              child: Text(
+                tr('Login ke portal CBT sekolah (non-Google)', 'Sign in to school CBT portal (non-Google)'),
+                style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.primaryGlow,
@@ -877,7 +947,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Mode Guest (Incognito)',
+                      tr('Mode Guest (Incognito)', 'Guest Mode (Incognito)'),
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
@@ -885,9 +955,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    const Text(
-                      'Aktif • Nol history & nol cookie tersimpan',
-                      style: TextStyle(
+                    Text(
+                      tr('Aktif • Nol history & nol cookie tersimpan', 'Active • Zero history & zero cookies stored'),
+                      style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.accentGreen,
@@ -910,7 +980,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
             child: Text(
-              'Ujian selalu dimulai dari sesi bersih: tidak menyimpan login, nol riwayat browser, nol cache form, dan cookie dihapus otomatis.',
+              tr(
+                'Ujian selalu dimulai dari sesi bersih: tidak menyimpan login, nol riwayat browser, nol cache form, dan cookie dihapus otomatis.',
+                'Exams always start with a clean session: no saved logins, zero browser history, zero form cache, and cookies cleared automatically.',
+              ),
               style: TextStyle(fontSize: 11.2, color: textColor, height: 1.4),
             ),
           ),
@@ -928,9 +1001,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             onPressed: () => setState(() => _isChoosingBrowserMode = true),
             icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-            label: const Text(
-              'Ubah Opsi / Hubungkan Akun',
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+            label: Text(
+              tr('Ubah Opsi / Hubungkan Akun', 'Change Option / Connect Account'),
+              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -945,7 +1018,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'Pilih cara akses peramban saat membuka lembar soal:',
+                  tr(
+                    'Pilih cara akses peramban saat membuka lembar soal:',
+                    'Choose how the exam browser handles sessions:',
+                  ),
                   style: TextStyle(fontSize: 11.8, color: textColor, height: 1.4),
                 ),
               ),
@@ -957,9 +1033,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     visualDensity: VisualDensity.compact,
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   ),
-                  child: const Text(
-                    'Batal',
-                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+                  child: Text(
+                    tr('Batal', 'Cancel'),
+                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -972,9 +1048,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ? Icons.account_circle_rounded
                 : Icons.verified_user_rounded,
             iconColor: AppTheme.primaryGlow,
-            title: isAndroid ? 'Hubungkan Akun Google' : 'Hubungkan Akun Web',
-            subtitle: 'Simpan sesi agar langsung siap membuka soal Google Form',
-            badgeText: 'Rekomendasi',
+            title: isAndroid
+                ? tr('Hubungkan Akun Google', 'Connect Google Account')
+                : tr('Hubungkan Akun Web', 'Connect Web Account'),
+            subtitle: tr(
+              'Simpan sesi agar langsung siap membuka soal Google Form',
+              'Save session so Google Forms exams open without re-login',
+            ),
+            badgeText: tr('Rekomendasi', 'Recommended'),
             titleColor: titleColor,
             textColor: textColor,
             onTap: () => _openBrowserLoginConnect(),
@@ -983,8 +1064,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _buildBrowserModeRow(
             icon: Icons.language_rounded,
             iconColor: const Color(0xFF0EA5E9),
-            title: 'Portal CBT Sekolah (URL Kustom)',
-            subtitle: 'Login ke web CBT mandiri / Moodle (non-Google)',
+            title: tr('Portal CBT Sekolah (URL Kustom)', 'School CBT Portal (Custom URL)'),
+            subtitle: tr(
+              'Login ke web CBT mandiri / Moodle (non-Google)',
+              'Sign in to self-hosted CBT / Moodle (non-Google)',
+            ),
             titleColor: titleColor,
             textColor: textColor,
             onTap: _openCustomPortalDialog,
@@ -993,8 +1077,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _buildBrowserModeRow(
             icon: Icons.privacy_tip_outlined,
             iconColor: AppTheme.accentGreen,
-            title: 'Mode Guest (Incognito)',
-            subtitle: 'Tanpa akun tersimpan · cookie & cache otomatis bersih',
+            title: tr('Mode Guest (Incognito)', 'Guest Mode (Incognito)'),
+            subtitle: tr(
+              'Tanpa akun tersimpan · cookie & cache otomatis bersih',
+              'No saved account · cookies & cache cleared automatically',
+            ),
             titleColor: titleColor,
             textColor: textColor,
             onTap: () => _toggleKeepBrowserLogin(false),
@@ -1109,17 +1196,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final textColor = isDark ? AppTheme.textSecondary : const Color(0xFF475569);
     final dividerColor = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
 
+    final loadingLabel = tr('Memuat...', 'Loading...');
     return Scaffold(
       backgroundColor: AppTheme.background(context),
       appBar: AppBar(
-        title: const Text('Pengaturan & Informasi'),
+        title: Text(tr('Pengaturan & Informasi', 'Settings & Info')),
       ),
       body: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.all(16),
         children: [
           // Section 1: Server Connection
-          _buildSectionHeader('KONEKSI SERVER UJIAN', Icons.dns_rounded),
+          _buildSectionHeader(tr('KONEKSI SERVER UJIAN', 'EXAM SERVER CONNECTION'), Icons.dns_rounded),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -1131,7 +1219,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Alamat IP / Domain Backend Sekolah:',
+                  tr('Alamat IP / Domain Backend Sekolah:', 'School Backend IP / Domain Address:'),
                   style: TextStyle(fontSize: 12, color: textColor),
                 ),
                 const SizedBox(height: 8),
@@ -1139,15 +1227,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   controller: _serverUrlController,
                   enabled: !_isLoggedIn,
                   onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-                  decoration: const InputDecoration(
-                    hintText: 'Contoh: 192.168.1.100:8000 atau https://exam.sekolah.sch.id',
-                    prefixIcon: Icon(Icons.link_rounded, color: AppTheme.primaryGlow),
+                  decoration: InputDecoration(
+                    hintText: tr(
+                      'Contoh: 192.168.1.100:8000 atau https://exam.sekolah.sch.id',
+                      'e.g. 192.168.1.100:8000 or https://exam.school.edu',
+                    ),
+                    prefixIcon: const Icon(Icons.link_rounded, color: AppTheme.primaryGlow),
                   ),
                 ),
                 if (_isLoggedIn) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'Alamat server dikunci selama sesi aktif. Logout dulu untuk mengganti server.',
+                    tr(
+                      'Alamat server dikunci selama sesi aktif. Logout dulu untuk mengganti server.',
+                      'Server address is locked during an active session. Sign out first to change servers.',
+                    ),
                     style: TextStyle(fontSize: 11, color: textColor),
                   ),
                 ] else ...[
@@ -1175,7 +1269,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               )
                             : const Icon(Icons.save_rounded, size: 18),
                         label: Text(
-                          _isSavingServer ? 'Menguji Koneksi...' : 'Simpan Pengaturan Server',
+                          _isSavingServer
+                              ? tr('Menguji Koneksi...', 'Testing Connection...')
+                              : tr('Simpan Pengaturan Server', 'Save Server Settings'),
                           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                         ),
                         onPressed:
@@ -1189,20 +1285,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 20),
 
-          // Section 1.5: Status & Pengaturan Lisensi Sekolah (Khusus Administrator)
+          // Section 1.5: Status & Pengaturan Lisensi Sekolah (Admin Only)
           if (_isAdmin) ...[
-            _buildSectionHeader('STATUS & PENGATURAN LISENSI SEKOLAH', Icons.workspace_premium_rounded),
+            _buildSectionHeader(tr('STATUS & PENGATURAN LISENSI SEKOLAH', 'SCHOOL LICENSE STATUS & SETTINGS'), Icons.workspace_premium_rounded),
             _buildAdminLicenseCard(isDark, cardBg, cardBorder, titleColor, textColor, dividerColor),
             const SizedBox(height: 20),
           ],
 
           // Section 1.8: Connect Login for Browser
-          _buildSectionHeader('KONEKSI LOGIN BROWSER', Icons.public_rounded),
+          _buildSectionHeader(tr('KONEKSI LOGIN BROWSER', 'BROWSER LOGIN CONNECTION'), Icons.public_rounded),
           _buildBrowserLoginCard(isDark, cardBg, cardBorder, titleColor, textColor, dividerColor),
           const SizedBox(height: 20),
 
           // Section 2: Hardware & Device Lock
-          _buildSectionHeader('INFORMASI PERANGKAT & HARDWARE LOCK', Icons.phonelink_lock_rounded),
+          _buildSectionHeader(tr('INFORMASI PERANGKAT & HARDWARE LOCK', 'DEVICE INFO & HARDWARE LOCK'), Icons.phonelink_lock_rounded),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -1212,13 +1308,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             child: Column(
               children: [
-                _buildInfoRow('Tipe Perangkat HP:', _deviceName, isDark: isDark),
+                _buildInfoRow(tr('Tipe Perangkat HP:', 'Device Name:'), _deviceName.isEmpty ? loadingLabel : _deviceName, isDark: isDark),
                 Divider(color: dividerColor, height: 18),
-                _buildInfoRow('Model Hardware ID:', _deviceModel, isDark: isDark),
+                _buildInfoRow(tr('Model Hardware ID:', 'Hardware Model ID:'), _deviceModel.isEmpty ? loadingLabel : _deviceModel, isDark: isDark),
                 Divider(color: dividerColor, height: 18),
-                _buildInfoRow('Hardware Serial Binding:', _deviceSerial, isDark: isDark),
+                _buildInfoRow(tr('Hardware Serial Binding:', 'Hardware Serial Binding:'), _deviceSerial.isEmpty ? loadingLabel : _deviceSerial, isDark: isDark),
                 Divider(color: dividerColor, height: 18),
-                _buildInfoRow('Status Sesi Siswa:', '1 Sesi Aktif', valueColor: AppTheme.accentGreen, isDark: isDark),
+                _buildInfoRow(tr('Status Sesi Siswa:', 'Session Status:'), tr('1 Sesi Aktif', '1 Active Session'), valueColor: AppTheme.accentGreen, isDark: isDark),
                 if (kDebugMode) ...[
                   Divider(color: dividerColor, height: 18),
                   Row(
@@ -1234,7 +1330,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 Text(
-                                  'Anti-Screenshot Lembar Ujian',
+                                  tr('Anti-Screenshot Lembar Ujian', 'Exam Anti-Screenshot'),
                                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: titleColor),
                                 ),
                                 Container(
@@ -1262,8 +1358,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             const SizedBox(height: 3),
                             Text(
                               _isScreenshotProtectionEnabled
-                                  ? 'Aktif saat ujian (Home & Pengaturan tetap bisa ditangkap)'
-                                  : 'Proteksi dinonaktifkan (Bisa Screenshot & Dokumentasi)',
+                                  ? tr('Aktif saat ujian (Home & Pengaturan tetap bisa ditangkap)', 'Active during exams (Home & Settings remain capturable)')
+                                  : tr('Proteksi dinonaktifkan (Bisa Screenshot & Dokumentasi)', 'Protection disabled (Screenshots allowed for testing)'),
                               style: TextStyle(
                                 fontSize: 11,
                                 color: _isScreenshotProtectionEnabled ? AppTheme.primaryGlow : const Color(0xFFFBBF24),
@@ -1296,7 +1392,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 Text(
-                                  'Bypass Keluar Aplikasi (Testing)',
+                                  tr('Bypass Keluar Aplikasi (Testing)', 'App Exit Bypass (Testing)'),
                                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: titleColor),
                                 ),
                                 Container(
@@ -1324,8 +1420,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             const SizedBox(height: 3),
                             Text(
                               _isAppExitBypassEnabled
-                                  ? 'Bypass aktif: Bebas minimize/keluar app tanpa memicu lockout'
-                                  : 'Standar: Proteksi fullscreen & deteksi keluar app aktif',
+                                  ? tr('Bypass aktif: Bebas minimize/keluar app tanpa memicu lockout', 'Bypass active: Free to minimize/exit without triggering lockout')
+                                  : tr('Standar: Proteksi fullscreen & deteksi keluar app aktif', 'Standard: Fullscreen protection & app-exit detection active'),
                               style: TextStyle(
                                 fontSize: 11,
                                 color: _isAppExitBypassEnabled ? const Color(0xFFFBBF24) : AppTheme.primaryGlow,
@@ -1358,7 +1454,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 Text(
-                                  'Bypass Suara Alarm (Anti-Berisik)',
+                                  tr('Bypass Suara Alarm (Anti-Berisik)', 'Alarm Sound Bypass (Silent Mode)'),
                                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: titleColor),
                                 ),
                                 Container(
@@ -1386,8 +1482,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             const SizedBox(height: 3),
                             Text(
                               _isAntiAlarmBypassEnabled
-                                  ? 'Bypass aktif: Sirine hening & volume tidak dipaksa 100% saat lockout'
-                                  : 'Standar: Sirine keamanan berbunyi kencang & volume dipaksa 100%',
+                                  ? tr('Bypass aktif: Sirine hening & volume tidak dipaksa 100% saat lockout', 'Bypass active: Siren muted & volume not forced to 100% on lockout')
+                                  : tr('Standar: Sirine keamanan berbunyi kencang & volume dipaksa 100%', 'Standard: Security siren loud & volume forced to 100%'),
                               style: TextStyle(
                                 fontSize: 11,
                                 color: _isAntiAlarmBypassEnabled ? const Color(0xFFFBBF24) : AppTheme.primaryGlow,
@@ -1412,13 +1508,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 20),
 
-          // Section 3: Tema & Tampilan Aplikasi (White / Dark / System Mode)
-          _buildSectionHeader('TEMA & TAMPILAN APLIKASI', Icons.palette_rounded),
+          // Section 3: Interface Language (ID / EN)
+          _buildSectionHeader(tr('BAHASA ANTARMUKA', 'INTERFACE LANGUAGE'), Icons.translate_rounded),
+          _buildLanguageSelector(isDark, cardBg, cardBorder, titleColor, textColor),
+          const SizedBox(height: 20),
+
+          // Section 3.5: Tema & Tampilan Aplikasi (White / Dark / System Mode)
+          _buildSectionHeader(tr('TEMA & TAMPILAN APLIKASI', 'APP THEME & APPEARANCE'), Icons.palette_rounded),
           _buildThemeSelector(isDark, cardBg, cardBorder, titleColor, textColor),
           const SizedBox(height: 20),
 
-          // Section: Catatan Rilis & Pembaruan Aplikasi (Navigates to dedicated ChangelogScreen)
-          _buildSectionHeader('PEMBARUAN SISTEM', Icons.campaign_rounded),
+          // Section: Release Notes & Changelog
+          _buildSectionHeader(tr('PEMBARUAN SISTEM', 'SYSTEM UPDATES'), Icons.campaign_rounded),
           Material(
             color: Colors.transparent,
             borderRadius: BorderRadius.circular(14),
@@ -1450,7 +1551,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Catatan Rilis & Changelog',
+                            tr('Catatan Rilis & Changelog', 'Release Notes & Changelog'),
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
@@ -1459,7 +1560,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            'Lihat daftar pembaruan fitur & pengumuman resmi',
+                            tr(
+                              'Lihat daftar pembaruan fitur & pengumuman resmi',
+                              'View feature updates & official announcements',
+                            ),
                             style: TextStyle(fontSize: 11.5, color: textColor),
                           ),
                         ],
@@ -1473,8 +1577,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 20),
 
-          // Section 4: Ketentuan Layanan & Kebijakan Privasi
-          _buildSectionHeader('KETENTUAN & PRIVASI', Icons.gavel_rounded),
+          // Section 4: Terms of Service & Privacy Policy
+          _buildSectionHeader(tr('KETENTUAN & PRIVASI', 'TERMS & PRIVACY'), Icons.gavel_rounded),
           Material(
             color: cardBg,
             clipBehavior: Clip.antiAlias,
@@ -1490,7 +1594,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: AppTheme.primaryGlow,
                   ),
                   title: Text(
-                    'Ketentuan Layanan (ToS)',
+                    tr('Ketentuan Layanan (ToS)', 'Terms of Service (ToS)'),
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
@@ -1498,7 +1602,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   subtitle: Text(
-                    'Perjanjian penggunaan, hardware lock & aturan pengawasan',
+                    tr(
+                      'Perjanjian penggunaan, hardware lock & aturan pengawasan',
+                      'Usage agreement, hardware lock & proctoring rules',
+                    ),
                     style: TextStyle(fontSize: 12, color: textColor),
                   ),
                   trailing: const Icon(
@@ -1507,12 +1614,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (_) => const LegalDocumentScreen(
-                        title: 'Ketentuan Layanan (ToS)',
-                        subtitle:
-                            'Perjanjian penggunaan, hardware lock & aturan pengawasan',
-                        effectiveLabel:
-                            'SHIEI Exam Pro · Berlaku efektif 16 Nov 2026',
+                      builder: (_) => LegalDocumentScreen(
+                        title: tr('Ketentuan Layanan (ToS)', 'Terms of Service (ToS)'),
+                        subtitle: tr(
+                          'Perjanjian penggunaan, hardware lock & aturan pengawasan',
+                          'Usage agreement, hardware lock & proctoring rules',
+                        ),
+                        effectiveLabel: tr(
+                          'SHIEI Exam Pro · Berlaku efektif 16 Nov 2026',
+                          'SHIEI Exam Pro · Effective Nov 16, 2026',
+                        ),
                         sections: LegalDocumentScreen.termsSections,
                         icon: Icons.description_outlined,
                       ),
@@ -1526,7 +1637,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: AppTheme.accentGreen,
                   ),
                   title: Text(
-                    'Kebijakan Privasi',
+                    tr('Kebijakan Privasi', 'Privacy Policy'),
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
@@ -1534,7 +1645,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   subtitle: Text(
-                    'Transparansi izin perangkat, server sekolah & proteksi data',
+                    tr(
+                      'Transparansi izin perangkat, server sekolah & proteksi data',
+                      'Device permissions, school server & data protection transparency',
+                    ),
                     style: TextStyle(fontSize: 12, color: textColor),
                   ),
                   trailing: const Icon(
@@ -1543,12 +1657,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (_) => const LegalDocumentScreen(
-                        title: 'Kebijakan Privasi',
-                        subtitle:
-                            'Transparansi izin perangkat, server sekolah & proteksi data',
-                        effectiveLabel:
-                            'Pembaruan Kebijakan Privasi SHIEI · 16 Nov 2026',
+                      builder: (_) => LegalDocumentScreen(
+                        title: tr('Kebijakan Privasi', 'Privacy Policy'),
+                        subtitle: tr(
+                          'Transparansi izin perangkat, server sekolah & proteksi data',
+                          'Device permissions, school server & data protection transparency',
+                        ),
+                        effectiveLabel: tr(
+                          'Pembaruan Kebijakan Privasi SHIEI · 16 Nov 2026',
+                          'SHIEI Privacy Policy Update · Nov 16, 2026',
+                        ),
                         sections: LegalDocumentScreen.privacySections,
                         icon: Icons.privacy_tip_outlined,
                         accentColor: AppTheme.accentGreen,
@@ -1561,8 +1679,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 20),
 
-          // Section 5: Tentang Aplikasi
-          _buildSectionHeader('TENTANG APLIKASI', Icons.info_outline_rounded),
+          // Section 5: About App
+          _buildSectionHeader(tr('TENTANG APLIKASI', 'ABOUT APP'), Icons.info_outline_rounded),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -1612,7 +1730,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Text(
-                                'Versi ${AppUpdateService.displayAppVersion} (Build ${AppUpdateService.displayBuildNumber})',
+                                '${tr('Versi', 'Version')} ${AppUpdateService.displayAppVersion} (Build ${AppUpdateService.displayBuildNumber})',
                                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: titleColor),
                               ),
                               if (AppUpdateService.isDebugBuild)
@@ -1636,9 +1754,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ],
                           ),
                           const SizedBox(height: 2),
-                          const Text(
-                            'Menjaga Integritas, Mengawal Kejujuran Ujian',
-                            style: TextStyle(fontSize: 10.5, color: AppTheme.primaryGlow),
+                          Text(
+                            tr(
+                              'Menjaga Integritas, Mengawal Kejujuran Ujian',
+                              'Guarding Integrity, Upholding Exam Honesty',
+                            ),
+                            style: const TextStyle(fontSize: 10.5, color: AppTheme.primaryGlow),
                           ),
                         ],
                       ),
@@ -1647,13 +1768,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Aplikasi ujian digital sekolah yang mengunci layar perangkat selama ujian berlangsung, mencegah keluar aplikasi atau layar terbagi, serta menjaga setiap sesi ujian tetap tertib dan jujur.',
+                  tr(
+                    'Aplikasi ujian digital sekolah yang mengunci layar perangkat selama ujian berlangsung, mencegah keluar aplikasi atau layar terbagi, serta menjaga setiap sesi ujian tetap tertib dan jujur.',
+                    'A school digital exam app that locks the device screen during exams, prevents app switching or split-screen, and keeps every exam session orderly and honest.',
+                  ),
                   style: TextStyle(fontSize: 12, color: textColor, height: 1.4),
                 ),
                 Divider(color: dividerColor, height: 22),
-                _buildInfoRow('Versi Rilis Kiosk:', AppUpdateService.fullVersionString, valueColor: AppTheme.primaryGlow, isDark: isDark),
+                _buildInfoRow(tr('Versi Rilis Kiosk:', 'Kiosk Release Version:'), AppUpdateService.fullVersionString, valueColor: AppTheme.primaryGlow, isDark: isDark),
                 const SizedBox(height: 8),
-                _buildInfoRow('Pengembang:', 'HexaDev', isDark: isDark),
+                _buildInfoRow(tr('Pengembang:', 'Developer:'), 'HexaDev', isDark: isDark),
                 const SizedBox(height: 8),
                 _buildActionInfoRow(
                   label: 'Email:',
@@ -1662,28 +1786,152 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   isDark: isDark,
                   onTap: () => _confirmExternalLaunch(
                     icon: Icons.mail_outline_rounded,
-                    title: 'Buka Aplikasi Email?',
-                    body: 'Anda akan mengirim email ke contact@hexadev.my.id melalui aplikasi email perangkat.',
-                    confirmLabel: 'Buka Email',
+                    title: tr('Buka Aplikasi Email?', 'Open Email App?'),
+                    body: tr(
+                      'Anda akan mengirim email ke contact@hexadev.my.id melalui aplikasi email perangkat.',
+                      'You are about to send an email to contact@hexadev.my.id using your device email app.',
+                    ),
+                    confirmLabel: tr('Buka Email', 'Open Email'),
                     targetUrl: 'mailto:contact@hexadev.my.id',
-                    failureMessage: 'Tidak ditemukan aplikasi email terpasang. Hubungi contact@hexadev.my.id secara manual.',
+                    failureMessage: tr(
+                      'Tidak ditemukan aplikasi email terpasang. Hubungi contact@hexadev.my.id secara manual.',
+                      'No email app found on this device. Please contact contact@hexadev.my.id manually.',
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
                 _buildActionInfoRow(
-                  label: 'Situs:',
+                  label: tr('Situs:', 'Website:'),
                   value: 'shiei.hexadev.my.id',
                   icon: Icons.open_in_new_rounded,
                   isDark: isDark,
                   onTap: () => _confirmExternalLaunch(
                     icon: Icons.open_in_browser_rounded,
-                    title: 'Buka Situs Web?',
-                    body: 'Anda akan membuka shiei.hexadev.my.id melalui browser perangkat Anda.',
-                    confirmLabel: 'Buka Browser',
+                    title: tr('Buka Situs Web?', 'Open Website?'),
+                    body: tr(
+                      'Anda akan membuka shiei.hexadev.my.id melalui browser perangkat Anda.',
+                      'You are about to open shiei.hexadev.my.id in your device browser.',
+                    ),
+                    confirmLabel: tr('Buka Browser', 'Open Browser'),
                     targetUrl: 'https://shiei.hexadev.my.id',
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLanguageSelector(bool isDark, Color cardBg, Color cardBorder, Color titleColor, Color textColor) {
+    final isEn = LocaleController.instance.isEn;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr(
+              'Pilih bahasa antarmuka aplikasi (diterapkan langsung):',
+              'Choose the app interface language (applied immediately):',
+            ),
+            style: TextStyle(fontSize: 12, color: textColor),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            height: 46,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+              borderRadius: BorderRadius.circular(23),
+              border: Border.all(
+                color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                width: 1.2,
+              ),
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final segmentWidth = constraints.maxWidth / 2;
+                return Stack(
+                  children: [
+                    AnimatedPositioned(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeInOutCubic,
+                      left: isEn ? segmentWidth : 0,
+                      top: 0,
+                      bottom: 0,
+                      width: segmentWidth,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                          borderRadius: BorderRadius.circular(19),
+                          border: Border.all(
+                            color: isDark
+                                ? AppTheme.primaryShiei.withValues(alpha: 0.5)
+                                : const Color(0xFFCBD5E1),
+                            width: 1.2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: isDark
+                                  ? AppTheme.primaryShiei.withValues(alpha: 0.2)
+                                  : const Color(0x180F172A),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(19),
+                            onTap: () => LocaleController.instance.setLanguage('id'),
+                            child: Center(
+                              child: Text(
+                                'Bahasa Indonesia',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: !isEn ? FontWeight.w800 : FontWeight.w600,
+                                  color: !isEn
+                                      ? AppTheme.primaryShiei
+                                      : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(19),
+                            onTap: () => LocaleController.instance.setLanguage('en'),
+                            child: Center(
+                              child: Text(
+                                'English',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: isEn ? FontWeight.w800 : FontWeight.w600,
+                                  color: isEn
+                                      ? AppTheme.primaryShiei
+                                      : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ],
@@ -1705,7 +1953,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Pilih preferensi tema tampilan aplikasi:',
+            tr('Pilih preferensi tema tampilan aplikasi:', 'Choose your app theme preference:'),
             style: TextStyle(fontSize: 12, color: textColor),
           ),
           const SizedBox(height: 14),
@@ -1769,7 +2017,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       children: [
                         _buildPillSegmentIcon(
                           icon: Icons.light_mode_rounded,
-                          tooltip: 'Mode Terang',
+                          tooltip: tr('Mode Terang', 'Light Mode'),
                           isSelected: activeIndex == 0,
                           isDark: isDark,
                           onTap: () {
@@ -1779,7 +2027,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         _buildPillSegmentIcon(
                           icon: Icons.dark_mode_rounded,
-                          tooltip: 'Mode Gelap',
+                          tooltip: tr('Mode Gelap', 'Dark Mode'),
                           isSelected: activeIndex == 1,
                           isDark: isDark,
                           onTap: () {
@@ -1789,7 +2037,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         _buildPillSegmentIcon(
                           icon: Icons.phone_android_rounded,
-                          tooltip: 'Ikuti Sistem HP',
+                          tooltip: tr('Ikuti Sistem HP', 'Follow Device System'),
                           isSelected: activeIndex == 2,
                           isDark: isDark,
                           onTap: () {
@@ -1869,18 +2117,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     switch (mode) {
       case ThemeMode.light:
-        title = 'Mode Terang';
-        subtitle = 'Tampilan putih bersih dengan kontras tinggi';
+        title = tr('Mode Terang', 'Light Mode');
+        subtitle = tr('Tampilan putih bersih dengan kontras tinggi', 'Clean light interface with high contrast');
         icon = Icons.wb_sunny_rounded;
         break;
       case ThemeMode.dark:
-        title = 'Mode Gelap';
-        subtitle = 'Nuansa gelap obsidian OLED hemat baterai';
+        title = tr('Mode Gelap', 'Dark Mode');
+        subtitle = tr('Nuansa gelap obsidian OLED hemat baterai', 'Battery-friendly obsidian OLED dark theme');
         icon = Icons.nightlight_round;
         break;
       case ThemeMode.system:
-        title = 'Ikuti Sistem HP (Otomatis)';
-        subtitle = 'Otomatis menyesuaikan dengan setelan tema perangkat HP Anda';
+        title = tr('Ikuti Sistem HP (Otomatis)', 'Follow Device System (Auto)');
+        subtitle = tr('Otomatis menyesuaikan dengan setelan tema perangkat HP Anda', 'Automatically matches your device system theme');
         icon = Icons.brightness_auto_rounded;
         break;
     }
@@ -1990,7 +2238,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color textColor,
     Color dividerColor,
   ) {
-    final schoolName = _schoolData?['name']?.toString() ?? 'Sekolah Terdaftar';
+    final schoolName = _schoolData?['name']?.toString() ?? tr('Sekolah Terdaftar', 'Registered School');
     final tier = (_schoolData?['tier']?.toString() ?? 'STANDARD').toUpperCase();
     final usedStudents = _schoolData?['used_students'] ?? 0;
     final maxStudents = _schoolData?['max_students'] ?? 1000;
@@ -2003,7 +2251,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         : 'SHIEI-****-****-****';
     final expiresAt = _schoolData?['license_expires_at'] != null
         ? _schoolData!['license_expires_at'].toString().split('T')[0]
-        : 'Permanen / Aktif';
+        : tr('Permanen / Aktif', 'Permanent / Active');
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -2050,7 +2298,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  isVerified ? 'TERVERIFIKASI & AKTIF' : status,
+                  isVerified ? tr('TERVERIFIKASI & AKTIF', 'VERIFIED & ACTIVE') : status,
                   style: TextStyle(
                     color: isVerified ? const Color(0xFF10B981) : const Color(0xFFEF4444),
                     fontSize: 9.5,
@@ -2061,17 +2309,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
           ),
           Divider(color: dividerColor, height: 20),
-          _buildInfoRow('Nama Sekolah Terdaftar:', schoolName, isDark: isDark),
+          _buildInfoRow(tr('Nama Sekolah Terdaftar:', 'Registered School:'), schoolName, isDark: isDark),
           Divider(color: dividerColor, height: 18),
-          _buildInfoRow('Batas Kuota Siswa Aktif:', '$usedStudents / $maxStudents Siswa', valueColor: const Color(0xFF10B981), isDark: isDark),
+          _buildInfoRow(tr('Batas Kuota Siswa Aktif:', 'Active Student Quota:'), '$usedStudents / $maxStudents ${tr('Siswa', 'Students')}', valueColor: const Color(0xFF10B981), isDark: isDark),
           Divider(color: dividerColor, height: 18),
-          _buildInfoRow('Masa Berlaku Lisensi:', expiresAt, isDark: isDark),
+          _buildInfoRow(tr('Masa Berlaku Lisensi:', 'License Valid Until:'), expiresAt, isDark: isDark),
           Divider(color: dividerColor, height: 18),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Serial Kunci Lisensi:',
+                tr('Serial Kunci Lisensi:', 'License Key Serial:'),
                 style: TextStyle(fontSize: 12, color: isDark ? AppTheme.textSecondary : const Color(0xFF475569)),
               ),
               Row(
@@ -2105,8 +2353,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Clipboard.setData(ClipboardData(text: licenseKey));
                       AppNotification.showSuccess(
                         context,
-                        'Serial Lisensi Disalin',
-                        subtitle: 'Kunci lisensi disalin ke clipboard.',
+                        tr('Serial Lisensi Disalin', 'License Serial Copied'),
+                        subtitle: tr('Kunci lisensi disalin ke clipboard.', 'License key copied to clipboard.'),
                       );
                     },
                     child: Padding(
@@ -2139,7 +2387,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   )
                 : const Icon(Icons.sync_rounded, size: 17, color: Color(0xFFF59E0B)),
             label: Text(
-              _isLoadingLicense ? 'Menyinkronkan Lisensi...' : 'Segarkan Status & Kuota Lisensi',
+              _isLoadingLicense
+                  ? tr('Menyinkronkan Lisensi...', 'Syncing License...')
+                  : tr('Segarkan Status & Kuota Lisensi', 'Refresh License Status & Quota'),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
@@ -2216,7 +2466,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierLabel: 'Batal',
+      barrierLabel: tr('Batal', 'Cancel'),
       barrierColor: Colors.black.withValues(alpha: 0.6),
       transitionDuration: const Duration(milliseconds: 240),
       pageBuilder: (ctx, _, __) => AlertDialog(
@@ -2256,7 +2506,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'Batal',
+              tr('Batal', 'Cancel'),
               style: TextStyle(
                 color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
               ),
@@ -2275,7 +2525,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               if (!ok && mounted && failureMessage != null) {
                 AppNotification.show(
                   context,
-                  title: 'Tidak Dapat Membuka',
+                  title: tr('Tidak Dapat Membuka', 'Unable to Open'),
                   subtitle: failureMessage,
                   type: NotificationType.info,
                 );

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../../../core/i18n/locale_controller.dart';
 import '../../../shared/widgets/app_notification.dart';
 import '../teacher_portal_controller.dart';
 
@@ -54,35 +55,35 @@ class _QrUnblockScannerDialogState extends State<QrUnblockScannerDialog> {
 
     setState(() {
       _isProcessing = true;
-      _statusMessage = 'Memverifikasi QR Code...';
+      _statusMessage = tr('Memverifikasi QR Code...', 'Verifying QR Code...');
     });
 
     try {
       final Map<String, dynamic> data = jsonDecode(rawValue);
       if (data['app'] != 'shiei' || data['action'] != 'unblock') {
-        _handleInvalidQr('Format QR tidak cocok untuk Project SHIEI.');
+        _handleInvalidQr(tr('Format QR tidak cocok untuk Project SHIEI.', 'QR format is not valid for Project SHIEI.'));
         return;
       }
 
       final examId = data['exam_id'];
       final studentId = data['student_id'];
-      final studentName = data['name']?.toString() ?? 'Siswa';
+      final studentName = data['name']?.toString() ?? tr('Siswa', 'Student');
 
       final intExamId = examId is int ? examId : int.tryParse(examId.toString()) ?? 0;
       final intStudentId = studentId is int ? studentId : int.tryParse(studentId.toString()) ?? 0;
 
       if (intExamId <= 0 || intStudentId <= 0) {
-        _handleInvalidQr('Data ID Ujian atau ID Siswa tidak valid.');
+        _handleInvalidQr(tr('Data ID Ujian atau ID Siswa tidak valid.', 'Invalid Exam ID or Student ID data.'));
         return;
       }
 
       if (!widget.controller.isAdmin && !widget.controller.canUnlockStudentForExam(intExamId)) {
-        _handleInvalidQr('Akses Ditolak: Anda bukan pengawas atau pembuat ujian ini.');
+        _handleInvalidQr(tr('Akses Ditolak: Anda bukan pengawas atau pembuat ujian ini.', 'Access Denied: You are not a proctor or creator of this exam.'));
         return;
       }
 
       setState(() {
-        _statusMessage = 'Membuka kunci: $studentName...';
+        _statusMessage = tr('Membuka kunci: $studentName...', 'Unlocking: $studentName...');
       });
 
       // Execute unblock via controller
@@ -97,16 +98,16 @@ class _QrUnblockScannerDialogState extends State<QrUnblockScannerDialog> {
 
         AppNotification.showSuccess(
           context,
-          'Kunci Berhasil Dibuka!',
-          subtitle: '$studentName sekarang dapat melanjutkan ujian.',
+          tr('Kunci Berhasil Dibuka!', 'Unlocked Successfully!'),
+          subtitle: tr('$studentName sekarang dapat melanjutkan ujian.', '$studentName can now resume the exam.'),
         );
 
         Navigator.of(context).pop(true);
       } else {
-        _handleInvalidQr('Gagal membuka kunci dari server. Periksa koneksi.');
+        _handleInvalidQr(tr('Gagal membuka kunci dari server. Periksa koneksi.', 'Failed to unlock from server. Check your connection.'));
       }
     } catch (e) {
-      _handleInvalidQr('Gagal membaca data QR. Pastikan QR valid.');
+      _handleInvalidQr(tr('Gagal membaca data QR. Pastikan QR valid.', 'Failed to read QR data. Make sure the QR code is valid.'));
     }
   }
 
@@ -240,14 +241,14 @@ class _QrUnblockScannerDialogState extends State<QrUnblockScannerDialog> {
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: Colors.white24),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.qr_code_scanner_rounded, size: 16, color: Color(0xFF8B5CF6)),
-                        SizedBox(width: 6),
+                        const Icon(Icons.qr_code_scanner_rounded, size: 16, color: Color(0xFF8B5CF6)),
+                        const SizedBox(width: 6),
                         Text(
-                          'Scan QR Siswa',
-                          style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                          tr('Scan QR Siswa', 'Scan Student QR'),
+                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -313,14 +314,17 @@ class _QrUnblockScannerDialogState extends State<QrUnblockScannerDialog> {
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: const Color(0xFF334155)),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      Icon(Icons.info_outline_rounded, color: Color(0xFF94A3B8), size: 20),
-                      SizedBox(width: 12),
+                      const Icon(Icons.info_outline_rounded, color: Color(0xFF94A3B8), size: 20),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Arahkan kamera ke QR Code di layar HP siswa yang terkunci untuk membuka blokir seketika.',
-                          style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.35),
+                          tr(
+                            'Arahkan kamera ke QR Code di layar HP siswa yang terkunci untuk membuka blokir seketika.',
+                            'Point the camera at the QR Code on the locked student\'s screen to unblock instantly.',
+                          ),
+                          style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.35),
                         ),
                       ),
                     ],

@@ -8,6 +8,7 @@ import '../../config/routes.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/endpoints.dart';
 import '../../core/auth/token_storage.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/lockdown/cheat_reporter.dart';
 import '../../core/lockdown/volume_lock_service.dart';
 import '../../core/notifications/exam_reminder_service.dart';
@@ -130,32 +131,65 @@ class _ExamListScreenState extends State<ExamListScreen> {
 
   String _formatLockReason(String? reason) {
     if (reason == null || reason.trim().isEmpty) {
-      return 'Sesi ujian terkunci karena pelanggaran keamanan. Silakan temui pengawas di ruang ujian untuk membuka kunci.';
+      return tr(
+        'Sesi ujian terkunci karena pelanggaran keamanan. Silakan temui pengawas di ruang ujian untuk membuka kunci.',
+        'Exam session locked due to a security violation. Please see the proctor in the exam room to unlock.',
+      );
     }
     final r = reason.trim();
     if (r.contains('Exam session is locked') || r.contains('security violation')) {
-      return 'Sesi ujian terkunci karena pelanggaran keamanan. Silakan temui pengawas di ruang ujian untuk membuka kunci.';
+      return tr(
+        'Sesi ujian terkunci karena pelanggaran keamanan. Silakan temui pengawas di ruang ujian untuk membuka kunci.',
+        'Exam session locked due to a security violation. Please see the proctor in the exam room to unlock.',
+      );
     }
     switch (r) {
       case 'screenshot_attempt':
-        return 'Percobaan tangkapan layar (screenshot) terdeteksi. Temui pengawas untuk membuka.';
+        return tr(
+          'Percobaan tangkapan layar (screenshot) terdeteksi. Temui pengawas untuk membuka.',
+          'Screenshot attempt detected. See the proctor to unlock.',
+        );
       case 'app_minimize':
-        return 'Meninggalkan atau meminimalkan aplikasi ujian. Temui pengawas untuk membuka.';
+        return tr(
+          'Meninggalkan atau meminimalkan aplikasi ujian. Temui pengawas untuk membuka.',
+          'Left or minimized the exam app. See the proctor to unlock.',
+        );
       case 'tab_switch':
       case 'loss_of_focus':
-        return 'Aplikasi kehilangan fokus utama. Temui pengawas untuk membuka.';
+        return tr(
+          'Aplikasi kehilangan fokus utama. Temui pengawas untuk membuka.',
+          'App lost primary focus. See the proctor to unlock.',
+        );
       case 'split_screen':
-        return 'Layar terbelah (split screen) terdeteksi. Temui pengawas untuk membuka.';
+        return tr(
+          'Layar terbelah (split screen) terdeteksi. Temui pengawas untuk membuka.',
+          'Split screen detected. See the proctor to unlock.',
+        );
       case 'bluetooth_enabled':
-        return 'Koneksi Bluetooth aktif saat ujian. Temui pengawas untuk membuka.';
+        return tr(
+          'Koneksi Bluetooth aktif saat ujian. Temui pengawas untuk membuka.',
+          'Bluetooth enabled during exam. See the proctor to unlock.',
+        );
       case 'external_display':
-        return 'Layar eksternal tersambung ke perangkat. Temui pengawas untuk membuka.';
+        return tr(
+          'Layar eksternal tersambung ke perangkat. Temui pengawas untuk membuka.',
+          'External display connected to device. See the proctor to unlock.',
+        );
       case 'overlay_detected':
-        return 'Aplikasi mengambang atau panel notifikasi ditarik. Temui pengawas untuk membuka.';
+        return tr(
+          'Aplikasi mengambang atau panel notifikasi ditarik. Temui pengawas untuk membuka.',
+          'Floating app or notification shade detected. See the proctor to unlock.',
+        );
       case 'notification_pulldown':
-        return 'Panel notifikasi sistem ditarik ke bawah. Temui pengawas untuk membuka.';
+        return tr(
+          'Panel notifikasi sistem ditarik ke bawah. Temui pengawas untuk membuka.',
+          'System notification shade pulled down. See the proctor to unlock.',
+        );
       case 'volume_tamper':
-        return 'Manipulasi volume suara terdeteksi. Temui pengawas untuk membuka.';
+        return tr(
+          'Manipulasi volume suara terdeteksi. Temui pengawas untuk membuka.',
+          'Audio volume tampering detected. See the proctor to unlock.',
+        );
       default:
         return r;
     }
@@ -329,11 +363,11 @@ class _ExamListScreenState extends State<ExamListScreen> {
                 } else {
                   isDeviceIntegrityOk = !isRoot && !isFrida && isSigValid;
                   if (isRoot) {
-                    integrityReason = 'Perangkat Root terdeteksi';
+                    integrityReason = tr('Perangkat Root terdeteksi', 'Rooted device detected');
                   } else if (isFrida) {
-                    integrityReason = 'Frida hooking terdeteksi';
+                    integrityReason = tr('Frida hooking terdeteksi', 'Frida hooking detected');
                   } else if (!isSigValid) {
-                    integrityReason = 'Tanda tangan aplikasi tidak resmi';
+                    integrityReason = tr('Tanda tangan aplikasi tidak resmi', 'Unofficial app signature');
                   }
                 }
               } catch (_) {
@@ -402,7 +436,11 @@ class _ExamListScreenState extends State<ExamListScreen> {
                 final bool hasOverlay = overlayResult['has_overlay'] == true;
                 if (hasOverlay) {
                   isOverlayReady = false;
-                  overlayReason = overlayResult['reason']?.toString() ?? 'Tutup jendela mengambang / PiP sebelum ujian';
+                  overlayReason = overlayResult['reason']?.toString() ??
+                      tr(
+                        'Tutup jendela mengambang / PiP sebelum ujian',
+                        'Close floating window / PiP before the exam',
+                      );
                 } else {
                   isOverlayReady = true;
                   overlayReason = null;
@@ -476,7 +514,11 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     if (modalCtx.mounted) {
                       setModalState(() {
                         isOverlayReady = false;
-                        overlayReason = check['reason']?.toString() ?? 'Jendela mengambang terdeteksi di atas layar';
+                        overlayReason = check['reason']?.toString() ??
+                            tr(
+                              'Jendela mengambang terdeteksi di atas layar',
+                              'Floating window detected over the screen',
+                            );
                       });
                     }
                   }
@@ -551,7 +593,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                               Row(
                                 children: [
                                   Text(
-                                    'Diagnostik Kesiapan Ujian',
+                                    tr('Diagnostik Kesiapan Ujian', 'Exam Readiness Diagnostics'),
                                     style: TextStyle(color: titleColor, fontSize: 16, fontWeight: FontWeight.bold),
                                   ),
                                   const SizedBox(width: 6),
@@ -567,8 +609,10 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                     ),
                                     child: Text(
                                       isChecking
-                                          ? 'MEMERIKSA ${currentStep < 10 ? currentStep + 1 : 10}/10...'
-                                          : (allPassed ? 'SIAP UJIAN' : 'BELUM SIAP'),
+                                          ? '${tr('MEMERIKSA', 'CHECKING')} ${currentStep < 10 ? currentStep + 1 : 10}/10...'
+                                          : (allPassed
+                                              ? tr('SIAP UJIAN', 'READY')
+                                              : tr('BELUM SIAP', 'NOT READY')),
                                       style: TextStyle(
                                         fontSize: 9.5,
                                         fontWeight: FontWeight.bold,
@@ -581,7 +625,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                 ],
                               ),
                               Text(
-                                exam['title'] ?? 'Pemeriksaan Kesiapan Ujian',
+                                exam['title'] ?? tr('Pemeriksaan Kesiapan Ujian', 'Exam Readiness Check'),
                                 style: TextStyle(color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B), fontSize: 12),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -594,7 +638,10 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     const SizedBox(height: 14),
 
                     Text(
-                      'Sistem sedang memeriksa kondisi HP dan ketentuan ujian agar kamu dapat mengerjakan ujian dengan tertib dan lancar:',
+                      tr(
+                        'Sistem sedang memeriksa kondisi HP dan ketentuan ujian agar kamu dapat mengerjakan ujian dengan tertib dan lancar:',
+                        'The system is checking your device and exam requirements so you can take the exam smoothly:',
+                      ),
                       style: TextStyle(color: descColor, fontSize: 12, height: 1.4),
                     ),
                     const SizedBox(height: 14),
@@ -611,12 +658,14 @@ class _ExamListScreenState extends State<ExamListScreen> {
                         children: [
                           _buildDiagnosticRow(
                             icon: Icons.bluetooth_disabled_rounded,
-                            title: 'Koneksi Bluetooth',
+                            title: tr('Koneksi Bluetooth', 'Bluetooth Connection'),
                             subtitle: currentStep == 0 && isChecking
-                                ? 'Memeriksa hardware...'
+                                ? tr('Memeriksa hardware...', 'Checking hardware...')
                                 : (currentStep < 0
-                                    ? 'Menunggu antrean...'
-                                    : (isBtOff ? 'MATI (Sesuai Standar)' : 'DILARANG! Harap matikan Bluetooth')),
+                                    ? tr('Menunggu antrean...', 'Waiting in queue...')
+                                    : (isBtOff
+                                        ? tr('MATI (Sesuai Standar)', 'OFF (Compliant)')
+                                        : tr('DILARANG! Harap matikan Bluetooth', 'PROHIBITED! Please turn off Bluetooth'))),
                             isPassed: isBtOff,
                             isLoading: isChecking && currentStep == 0,
                             isPending: isChecking && currentStep < 0,
@@ -626,14 +675,14 @@ class _ExamListScreenState extends State<ExamListScreen> {
                           Divider(color: listDivider, height: 1),
                           _buildDiagnosticRow(
                             icon: Icons.phone_disabled_rounded,
-                            title: 'Panggilan Telepon & Suara (VoIP)',
+                            title: tr('Panggilan Telepon & Suara (VoIP)', 'Phone & Voice Calls (VoIP)'),
                             subtitle: currentStep == 1 && isChecking
-                                ? 'Memeriksa panggilan seluler & VoIP (WhatsApp/Discord)...'
+                                ? tr('Memeriksa panggilan seluler & VoIP (WhatsApp/Discord)...', 'Checking cellular & VoIP calls (WhatsApp/Discord)...')
                                 : (currentStep < 1
-                                    ? 'Menunggu antrean...'
+                                    ? tr('Menunggu antrean...', 'Waiting in queue...')
                                     : (isNoCallActive
-                                        ? 'TIDAK ADA PANGGILAN (Aman)'
-                                        : 'DILARANG! Tutup panggilan seluler / WhatsApp sebelum ujian')),
+                                        ? tr('TIDAK ADA PANGGILAN (Aman)', 'NO ACTIVE CALLS (Safe)')
+                                        : tr('DILARANG! Tutup panggilan seluler / WhatsApp sebelum ujian', 'PROHIBITED! End cellular / WhatsApp calls before the exam'))),
                             isPassed: isNoCallActive,
                             isLoading: isChecking && currentStep == 1,
                             isPending: isChecking && currentStep < 1,
@@ -642,14 +691,14 @@ class _ExamListScreenState extends State<ExamListScreen> {
                           Divider(color: listDivider, height: 1),
                           _buildDiagnosticRow(
                             icon: Icons.tv_off_rounded,
-                            title: 'Layar Eksternal & Mirroring',
+                            title: tr('Layar Eksternal & Mirroring', 'External Display & Mirroring'),
                             subtitle: currentStep == 2 && isChecking
-                                ? 'Memeriksa display...'
+                                ? tr('Memeriksa display...', 'Checking display...')
                                 : (currentStep < 2
-                                    ? 'Menunggu antrean...'
+                                    ? tr('Menunggu antrean...', 'Waiting in queue...')
                                     : (isNoExternalDisplay
-                                        ? 'TIDAK TERHUBUNG (Aman)'
-                                        : 'DILARANG! Lepas kabel display/mirroring')),
+                                        ? tr('TIDAK TERHUBUNG (Aman)', 'NOT CONNECTED (Safe)')
+                                        : tr('DILARANG! Lepas kabel display/mirroring', 'PROHIBITED! Disconnect display cable/mirroring'))),
                             isPassed: isNoExternalDisplay,
                             isLoading: isChecking && currentStep == 2,
                             isPending: isChecking && currentStep < 2,
@@ -658,20 +707,20 @@ class _ExamListScreenState extends State<ExamListScreen> {
                           Divider(color: listDivider, height: 1),
                           _buildDiagnosticRow(
                             icon: Icons.usb_off_rounded,
-                            title: 'USB Debugging (Mode Pengembang)',
+                            title: tr('USB Debugging (Mode Pengembang)', 'USB Debugging (Developer Mode)'),
                             subtitle: currentStep == 3 && isChecking
-                                ? 'Memeriksa status sambungan USB...'
+                                ? tr('Memeriksa status sambungan USB...', 'Checking USB connection status...')
                                 : (currentStep < 3
-                                    ? 'Menunggu antrean...'
+                                    ? tr('Menunggu antrean...', 'Waiting in queue...')
                                     : (kDebugMode
                                         ? (isUsbDebuggingDetected
-                                            ? 'Mode Debug Developer (Bypass Aktif)'
-                                            : 'NONAKTIF (Sesuai Standar)')
+                                            ? tr('Mode Debug Developer (Bypass Aktif)', 'Developer Debug Mode (Bypass Active)')
+                                            : tr('NONAKTIF (Sesuai Standar)', 'DISABLED (Compliant)'))
                                         : (isNoUsbDebugging
                                             ? (isUsbDebuggingDetected
-                                                ? 'Opsi Pengembang Aktif (Kabel Tidak Terhubung — Aman)'
-                                                : 'NONAKTIF (Sesuai Standar)')
-                                            : 'DILARANG! Terhubung ke PC. Cabut Kabel USB.'))),
+                                                ? tr('Opsi Pengembang Aktif (Kabel Tidak Terhubung — Aman)', 'Developer Options On (Cable Disconnected — Safe)')
+                                                : tr('NONAKTIF (Sesuai Standar)', 'DISABLED (Compliant)'))
+                                            : tr('DILARANG! Terhubung ke PC. Cabut Kabel USB.', 'PROHIBITED! Connected to PC. Unplug USB cable.')))),
                             isPassed: isNoUsbDebugging,
                             isLoading: isChecking && currentStep == 3,
                             isPending: isChecking && currentStep < 3,
@@ -681,14 +730,14 @@ class _ExamListScreenState extends State<ExamListScreen> {
                           Divider(color: listDivider, height: 1),
                           _buildDiagnosticRow(
                             icon: Icons.verified_user_rounded,
-                            title: 'Integritas Sistem & Anti-Mod',
+                            title: tr('Integritas Sistem & Anti-Mod', 'System Integrity & Anti-Tamper'),
                             subtitle: currentStep == 4 && isChecking
-                                ? 'Memverifikasi keaslian sistem...'
+                                ? tr('Memverifikasi keaslian sistem...', 'Verifying system authenticity...')
                                 : (currentStep < 4
-                                    ? 'Menunggu antrean...'
+                                    ? tr('Menunggu antrean...', 'Waiting in queue...')
                                     : (isDeviceIntegrityOk
-                                        ? 'TERVERIFIKASI RESMI (Aman)'
-                                        : 'DILARANG! $integrityReason')),
+                                        ? tr('TERVERIFIKASI RESMI (Aman)', 'OFFICIALLY VERIFIED (Safe)')
+                                        : '${tr('DILARANG!', 'PROHIBITED!')} $integrityReason')),
                             isPassed: isDeviceIntegrityOk,
                             isLoading: isChecking && currentStep == 4,
                             isPending: isChecking && currentStep < 4,
@@ -697,14 +746,14 @@ class _ExamListScreenState extends State<ExamListScreen> {
                           Divider(color: listDivider, height: 1),
                           _buildDiagnosticRow(
                             icon: Icons.brightness_high_rounded,
-                            title: 'Kecerahan Layar (Min. 40%)',
+                            title: tr('Kecerahan Layar (Min. 40%)', 'Screen Brightness (Min. 40%)'),
                             subtitle: currentStep == 5 && isChecking
-                                ? 'Memeriksa sensor kecerahan...'
+                                ? tr('Memeriksa sensor kecerahan...', 'Checking brightness sensor...')
                                 : (currentStep < 5
-                                    ? 'Menunggu antrean...'
+                                    ? tr('Menunggu antrean...', 'Waiting in queue...')
                                     : (isBrightnessOk
-                                        ? '$brightnessPercent% (Sesuai Standar ≥ 40%)'
-                                        : '$brightnessPercent% (Terlalu Redup! Harap naikkan ≥ 40%)')),
+                                        ? '$brightnessPercent% (${tr('Sesuai Standar', 'Compliant')} ≥ 40%)'
+                                        : '$brightnessPercent% (${tr('Terlalu Redup! Harap naikkan ≥ 40%', 'Too Dim! Please raise to ≥ 40%')})')),
                             isPassed: isBrightnessOk,
                             isLoading: isChecking && currentStep == 5,
                             isPending: isChecking && currentStep < 5,
@@ -717,18 +766,18 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                 : (batteryLevel != -1 && batteryLevel <= 25
                                     ? Icons.battery_alert_rounded
                                     : Icons.battery_std_rounded),
-                            title: 'Kapasitas Baterai & Daya',
+                            title: tr('Kapasitas Baterai & Daya', 'Battery Capacity & Power'),
                             subtitle: currentStep == 6 && isChecking
-                                ? 'Memeriksa daya...'
+                                ? tr('Memeriksa daya...', 'Checking power...')
                                 : (currentStep < 6
-                                    ? 'Menunggu antrean...'
+                                    ? tr('Menunggu antrean...', 'Waiting in queue...')
                                     : (batteryLevel == -1
-                                        ? 'Baterai Siaga'
+                                        ? tr('Baterai Siaga', 'Battery Ready')
                                         : isCharging
-                                            ? '$batteryLevel% (Sedang Mengisi Daya — Aman)'
+                                            ? '$batteryLevel% (${tr('Sedang Mengisi Daya — Aman', 'Charging — Safe')})'
                                             : (batteryLevel <= 25
-                                                ? '$batteryLevel% (Peringatan Baterai Rendah ≤ 25%)'
-                                                : '$batteryLevel% (Baterai Aman)'))),
+                                                ? '$batteryLevel% (${tr('Peringatan Baterai Rendah ≤ 25%', 'Low Battery Warning ≤ 25%')})'
+                                                : '$batteryLevel% (${tr('Baterai Aman', 'Battery Safe')})'))),
                             isPassed: true,
                             isWarning: !isCharging && batteryLevel != -1 && batteryLevel <= 25,
                             isLoading: isChecking && currentStep == 6,
@@ -738,12 +787,14 @@ class _ExamListScreenState extends State<ExamListScreen> {
                           Divider(color: listDivider, height: 1),
                           _buildDiagnosticRow(
                             icon: Icons.volume_up_rounded,
-                            title: 'Audio & Sirene Kiosk',
+                            title: tr('Audio & Sirene Kiosk', 'Audio & Kiosk Siren'),
                             subtitle: currentStep == 7 && isChecking
-                                ? 'Menyiapkan volume...'
+                                ? tr('Menyiapkan volume...', 'Preparing volume...')
                                 : (currentStep < 7
-                                    ? 'Menunggu antrean...'
-                                    : (isVolumeReady ? 'Volume 100% Siaga (Sirene Siap)' : 'DILARANG! Volume Belum Maksimal / Izin Dibutuhkan')),
+                                    ? tr('Menunggu antrean...', 'Waiting in queue...')
+                                    : (isVolumeReady
+                                        ? tr('Volume 100% Siaga (Sirene Siap)', '100% Volume Ready (Siren Armed)')
+                                        : tr('DILARANG! Volume Belum Maksimal / Izin Dibutuhkan', 'PROHIBITED! Volume Not Max / Permission Required'))),
                             isPassed: isVolumeReady,
                             isLoading: isChecking && currentStep == 7,
                             isPending: isChecking && currentStep < 7,
@@ -752,14 +803,14 @@ class _ExamListScreenState extends State<ExamListScreen> {
                           Divider(color: listDivider, height: 1),
                           _buildDiagnosticRow(
                             icon: Icons.picture_in_picture_alt_rounded,
-                            title: 'Anti-Overlay & Jendela Mengambang',
+                            title: tr('Anti-Overlay & Jendela Mengambang', 'Anti-Overlay & Floating Windows'),
                             subtitle: currentStep == 8 && isChecking
-                                ? 'Memindai jendela mengambang & PiP...'
+                                ? tr('Memindai jendela mengambang & PiP...', 'Scanning floating windows & PiP...')
                                 : (currentStep < 8
-                                    ? 'Menunggu antrean...'
+                                    ? tr('Menunggu antrean...', 'Waiting in queue...')
                                     : (isOverlayReady
-                                        ? 'Mode Kiosk Bersih (Bebas Overlay / PiP)'
-                                        : 'DILARANG! ${overlayReason ?? "Jendela Mengambang / PiP Terdeteksi!"}')),
+                                        ? tr('Mode Kiosk Bersih (Bebas Overlay / PiP)', 'Clean Kiosk Mode (No Overlay / PiP)')
+                                        : '${tr('DILARANG!', 'PROHIBITED!')} ${overlayReason ?? tr("Jendela Mengambang / PiP Terdeteksi!", "Floating Window / PiP Detected!")}')),
                             isPassed: isOverlayReady,
                             isLoading: isChecking && currentStep == 8,
                             isPending: isChecking && currentStep < 8,
@@ -769,12 +820,14 @@ class _ExamListScreenState extends State<ExamListScreen> {
                           Divider(color: listDivider, height: 1),
                           _buildDiagnosticRow(
                             icon: Icons.wifi_rounded,
-                            title: 'Koneksi Server',
+                            title: tr('Koneksi Server', 'Server Connection'),
                             subtitle: currentStep == 9 && isChecking
-                                ? 'Menguji latensi...'
+                                ? tr('Menguji latensi...', 'Testing latency...')
                                 : (currentStep < 9
-                                    ? 'Menunggu antrean...'
-                                    : (isServerOk ? '${latencyMs}ms (Koneksi Stabil)' : 'DILARANG! Koneksi Terganggu (Gagal Menghubungi Server)')),
+                                    ? tr('Menunggu antrean...', 'Waiting in queue...')
+                                    : (isServerOk
+                                        ? '${latencyMs}ms (${tr('Koneksi Stabil', 'Stable Connection')})'
+                                        : tr('DILARANG! Koneksi Terganggu (Gagal Menghubungi Server)', 'PROHIBITED! Connection Unstable (Cannot Reach Server)'))),
                             isPassed: isServerOk,
                             isLoading: isChecking && currentStep == 9,
                             isPending: isChecking && currentStep < 9,
@@ -798,7 +851,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                           ),
                           onPressed: isChecking ? null : () => runInspection(resetTouch: true),
                           icon: const Icon(Icons.refresh_rounded, size: 16),
-                          label: const Text('Pindai Ulang', style: TextStyle(fontSize: 12)),
+                          label: Text(tr('Pindai Ulang', 'Rescan'), style: const TextStyle(fontSize: 12)),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -818,12 +871,17 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                       if (modalCtx.mounted) {
                                         setModalState(() {
                                           isOverlayReady = false;
-                                          overlayReason = overlayCheck['reason']?.toString() ?? 'Jendela mengambang terdeteksi';
+                                          overlayReason = overlayCheck['reason']?.toString() ??
+                                              tr('Jendela mengambang terdeteksi', 'Floating window detected');
                                         });
                                         AppNotification.showError(
                                           modalCtx,
-                                          'Aplikasi Mengambang Terdeteksi!',
-                                          subtitle: overlayCheck['reason']?.toString() ?? 'Tutup semua jendela mengambang, bubble chat, atau split screen sebelum masuk ujian.',
+                                          tr('Aplikasi Mengambang Terdeteksi!', 'Floating App Detected!'),
+                                          subtitle: overlayCheck['reason']?.toString() ??
+                                              tr(
+                                                'Tutup semua jendela mengambang, bubble chat, atau split screen sebelum masuk ujian.',
+                                                'Close all floating windows, chat bubbles, or split screen before entering the exam.',
+                                              ),
                                         );
                                       }
                                       return;
@@ -838,8 +896,11 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                         });
                                         AppNotification.showError(
                                           modalCtx,
-                                          'Koneksi Bluetooth Aktif!',
-                                          subtitle: 'Matikan Bluetooth sebelum melanjutkan masuk ke ujian.',
+                                          tr('Koneksi Bluetooth Aktif!', 'Bluetooth Is Enabled!'),
+                                          subtitle: tr(
+                                            'Matikan Bluetooth sebelum melanjutkan masuk ke ujian.',
+                                            'Turn off Bluetooth before entering the exam.',
+                                          ),
                                         );
                                       }
                                       return;
@@ -866,8 +927,11 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                         });
                                         AppNotification.showError(
                                           modalCtx,
-                                          'Panggilan Suara Aktif!',
-                                          subtitle: 'Tutup panggilan telepon sebelum masuk ke ruang ujian.',
+                                          tr('Panggilan Suara Aktif!', 'Active Voice Call!'),
+                                          subtitle: tr(
+                                            'Tutup panggilan telepon sebelum masuk ke ruang ujian.',
+                                            'End the phone call before entering the exam room.',
+                                          ),
                                         );
                                       }
                                       return;
@@ -878,8 +942,11 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                       if (modalCtx.mounted) {
                                         AppNotification.showWarning(
                                           modalCtx,
-                                          'Koneksi Internet Terputus',
-                                          subtitle: 'Perangkat tidak terhubung ke jaringan. Sambungkan Wi-Fi atau data sebelum masuk ujian.',
+                                          tr('Koneksi Internet Terputus', 'Internet Disconnected'),
+                                          subtitle: tr(
+                                            'Perangkat tidak terhubung ke jaringan. Sambungkan Wi-Fi atau data sebelum masuk ujian.',
+                                            'Device is not connected to a network. Connect to Wi-Fi or mobile data before entering the exam.',
+                                          ),
                                         );
                                       }
                                       return;
@@ -901,7 +968,9 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                 : null,
                             icon: Icon(allPassed ? Icons.play_arrow_rounded : Icons.lock_rounded, size: 18),
                             label: Text(
-                              allPassed ? 'Siap, Lanjut Masuk Ujian' : 'Syarat Belum Terpenuhi',
+                              allPassed
+                                  ? tr('Siap, Lanjut Masuk Ujian', 'Ready, Enter Exam')
+                                  : tr('Syarat Belum Terpenuhi', 'Requirements Not Met'),
                               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                             ),
                           ),
@@ -949,10 +1018,10 @@ class _ExamListScreenState extends State<ExamListScreen> {
               child: const Icon(Icons.battery_alert_rounded, color: Color(0xFFF59E0B), size: 22),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Peringatan Baterai Rendah',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                tr('Peringatan Baterai Rendah', 'Low Battery Warning'),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -962,7 +1031,10 @@ class _ExamListScreenState extends State<ExamListScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Sisa daya baterai perangkat Anda saat ini $batteryLevel% dan tidak sedang diisi daya.',
+              tr(
+                'Sisa daya baterai perangkat Anda saat ini $batteryLevel% dan tidak sedang diisi daya.',
+                'Your device battery is currently at $batteryLevel% and is not charging.',
+              ),
               style: TextStyle(
                 fontSize: 13.5,
                 color: isDark ? Colors.white70 : const Color(0xFF334155),
@@ -985,7 +1057,10 @@ class _ExamListScreenState extends State<ExamListScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Ujian berjalan dalam mode kiosk layar penuh yang mengonsumsi daya lebih banyak. Sangat disarankan menyambungkan charger.',
+                      tr(
+                        'Ujian berjalan dalam mode kiosk layar penuh yang mengonsumsi daya lebih banyak. Sangat disarankan menyambungkan charger.',
+                        'The exam runs in fullscreen kiosk mode which uses more power. Connecting a charger is strongly recommended.',
+                      ),
                       style: TextStyle(
                         fontSize: 11.5,
                         height: 1.4,
@@ -998,7 +1073,10 @@ class _ExamListScreenState extends State<ExamListScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Apakah Anda yakin ingin tetap melanjutkan ujian?',
+              tr(
+                'Apakah Anda yakin ingin tetap melanjutkan ujian?',
+                'Are you sure you want to continue with the exam?',
+              ),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -1014,7 +1092,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
             ),
             onPressed: () => Navigator.pop(dlgCtx, false),
             child: Text(
-              'Cas Dulu / Batal',
+              tr('Cas Dulu / Batal', 'Charge First / Cancel'),
               style: TextStyle(
                 color: isDark ? Colors.white60 : const Color(0xFF64748B),
                 fontWeight: FontWeight.w600,
@@ -1030,7 +1108,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
               elevation: 0,
             ),
             onPressed: () => Navigator.pop(dlgCtx, true),
-            child: const Text('Tetap Lanjut Ujian', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(tr('Tetap Lanjut Ujian', 'Continue Exam Anyway'), style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -1138,8 +1216,11 @@ class _ExamListScreenState extends State<ExamListScreen> {
     if (exam['is_available'] != true || (!requiresToken && exam['url'] == null)) {
       AppNotification.showWarning(
         context,
-        'Ujian Belum Tersedia',
-        subtitle: 'Ujian belum dapat dimulai sesuai jadwal yang ditetapkan.',
+        tr('Ujian Belum Tersedia', 'Exam Not Yet Available'),
+        subtitle: tr(
+          'Ujian belum dapat dimulai sesuai jadwal yang ditetapkan.',
+          'The exam cannot be started yet according to the set schedule.',
+        ),
       );
       return;
     }
@@ -1218,7 +1299,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Masukkan Token Ujian',
+                        tr('Masukkan Token Ujian', 'Enter Exam Token'),
                         style: TextStyle(color: titleColor, fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -1229,7 +1310,10 @@ class _ExamListScreenState extends State<ExamListScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Ujian "${exam['title']}" memerlukan 6 karakter token yang dibagikan oleh pengawas ruangan.',
+                      tr(
+                        'Ujian "${exam['title']}" memerlukan 6 karakter token yang dibagikan oleh pengawas ruangan.',
+                        'Exam "${exam['title']}" requires a 6-character token provided by the room proctor.',
+                      ),
                       style: TextStyle(color: descColor, fontSize: 12, height: 1.4),
                     ),
                     const SizedBox(height: 16),
@@ -1289,7 +1373,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                   TextButton(
                     onPressed: isVerifying ? null : () => Navigator.pop(ctx),
                     child: Text(
-                      'Batal',
+                      tr('Batal', 'Cancel'),
                       style: TextStyle(color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B)),
                     ),
                   ),
@@ -1318,7 +1402,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                           )
-                        : const Text('Mulai Ujian'),
+                        : Text(tr('Mulai Ujian', 'Start Exam')),
                   ),
                 ],
               ),
@@ -1341,7 +1425,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
 
     if (sanitizedInput.isEmpty) {
       setModalState(() {
-        setError('Token tidak boleh kosong.');
+        setError(tr('Token tidak boleh kosong.', 'Token cannot be empty.'));
       });
       return;
     }
@@ -1350,7 +1434,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
     final examId = rawExamId is int ? rawExamId : int.tryParse(rawExamId?.toString() ?? '');
     if (examId == null) {
       setModalState(() {
-        setError('ID ujian tidak valid.');
+        setError(tr('ID ujian tidak valid.', 'Invalid exam ID.'));
       });
       return;
     }
@@ -1382,7 +1466,8 @@ class _ExamListScreenState extends State<ExamListScreen> {
         return;
       }
 
-      final msg = (body is Map ? body['message']?.toString() : null) ?? 'Token ujian salah atau sudah kadaluarsa!';
+      final msg = (body is Map ? body['message']?.toString() : null) ??
+          tr('Token ujian salah atau sudah kadaluarsa!', 'Exam token is invalid or expired!');
       if (dialogContext.mounted) {
         setModalState(() {
           setLoading(false);
@@ -1392,7 +1477,10 @@ class _ExamListScreenState extends State<ExamListScreen> {
     } on DioException catch (e) {
       final data = e.response?.data;
       final serverMsg = (data is Map ? data['message']?.toString() : null) ??
-          'Gagal memverifikasi token ke server. Periksa koneksi Anda.';
+          tr(
+            'Gagal memverifikasi token ke server. Periksa koneksi Anda.',
+            'Failed to verify token with server. Check your connection.',
+          );
       if (dialogContext.mounted) {
         setModalState(() {
           setLoading(false);
@@ -1403,7 +1491,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
       if (dialogContext.mounted) {
         setModalState(() {
           setLoading(false);
-          setError('Gagal memverifikasi token ujian.');
+          setError(tr('Gagal memverifikasi token ujian.', 'Failed to verify exam token.'));
         });
       }
     }
@@ -1424,15 +1512,24 @@ class _ExamListScreenState extends State<ExamListScreen> {
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: dialogBorder),
         ),
-        title: Text('Konfirmasi Keluar Akun', style: TextStyle(color: titleColor, fontWeight: FontWeight.bold)),
+        title: Text(
+          tr('Konfirmasi Keluar Akun', 'Confirm Sign Out'),
+          style: TextStyle(color: titleColor, fontWeight: FontWeight.bold),
+        ),
         content: Text(
-          'Keluar dari akun ujian? Anda harus masuk kembali menggunakan NISN/Nama Pengguna dan kata sandi.',
+          tr(
+            'Keluar dari akun ujian? Anda harus masuk kembali menggunakan NISN/Nama Pengguna dan kata sandi.',
+            'Sign out of your exam account? You will need to sign in again using your NISN/Username and password.',
+          ),
           style: TextStyle(color: contentColor, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Batal', style: TextStyle(color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B))),
+            child: Text(
+              tr('Batal', 'Cancel'),
+              style: TextStyle(color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B)),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -1448,7 +1545,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                 Navigator.of(context).pushReplacementNamed(AppRoutes.login);
               }
             },
-            child: const Text('Keluar'),
+            child: Text(tr('Keluar', 'Sign Out')),
           ),
         ],
       ),
@@ -1465,12 +1562,12 @@ class _ExamListScreenState extends State<ExamListScreen> {
         String getAppBarTitle() {
           switch (_currentTabIndex) {
             case 1:
-              return 'Riwayat Ujian Siswa';
+              return tr('Riwayat Ujian Siswa', 'Student Exam History');
             case 2:
-              return 'Profil Siswa';
+              return tr('Profil Siswa', 'Student Profile');
             case 0:
             default:
-              return 'Jadwal Ujian Siswa';
+              return tr('Jadwal Ujian Siswa', 'Student Exam Schedule');
           }
         }
 
@@ -1480,7 +1577,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
               return [
                 IconButton(
                   icon: const Icon(Icons.refresh_rounded),
-                  tooltip: 'Muat Ulang Riwayat',
+                  tooltip: tr('Muat Ulang Riwayat', 'Reload History'),
                   onPressed: () => _controller.loadHistory(isManualRefresh: true),
                 ),
               ];
@@ -1488,17 +1585,17 @@ class _ExamListScreenState extends State<ExamListScreen> {
               return [
                 IconButton(
                   icon: const Icon(Icons.refresh_rounded),
-                  tooltip: 'Muat Ulang Profil',
+                  tooltip: tr('Muat Ulang Profil', 'Reload Profile'),
                   onPressed: () => _controller.refreshProfile(isManualRefresh: true),
                 ),
                 IconButton(
                   icon: const Icon(Icons.settings_outlined),
-                  tooltip: 'Pengaturan Kiosk',
+                  tooltip: tr('Pengaturan Kiosk', 'Kiosk Settings'),
                   onPressed: () => Navigator.of(context).pushNamed(AppRoutes.settings),
                 ),
                 IconButton(
                   icon: const Icon(Icons.logout_rounded, color: AppTheme.dangerRed),
-                  tooltip: 'Keluar Akun',
+                  tooltip: tr('Keluar Akun', 'Sign Out'),
                   onPressed: _confirmLogout,
                 ),
               ];
@@ -1507,14 +1604,14 @@ class _ExamListScreenState extends State<ExamListScreen> {
               return [
                 IconButton(
                   icon: const Icon(Icons.refresh_rounded),
-                  tooltip: 'Muat Ulang Daftar Ujian',
+                  tooltip: tr('Muat Ulang Daftar Ujian', 'Reload Exam List'),
                   onPressed: () {
                     _controller.loadExams(clearPrevious: true);
                   },
                 ),
                 IconButton(
                   icon: const Icon(Icons.settings_outlined),
-                  tooltip: 'Pengaturan Kiosk',
+                  tooltip: tr('Pengaturan Kiosk', 'Kiosk Settings'),
                   onPressed: () => Navigator.of(context).pushNamed(AppRoutes.settings),
                 ),
               ];
@@ -1557,21 +1654,21 @@ class _ExamListScreenState extends State<ExamListScreen> {
               activeColor: AppTheme.primaryGlow,
               inactiveColor: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
               borderColor: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
-              items: const [
+              items: [
                 FluidNavItem(
                   icon: Icons.assignment_rounded,
                   activeIcon: Icons.assignment_rounded,
-                  label: 'Ujian',
+                  label: tr('Ujian', 'Exams'),
                 ),
                 FluidNavItem(
                   icon: Icons.history_edu_rounded,
                   activeIcon: Icons.history_edu_rounded,
-                  label: 'Riwayat',
+                  label: tr('Riwayat', 'History'),
                 ),
                 FluidNavItem(
                   icon: Icons.person_rounded,
                   activeIcon: Icons.person_rounded,
-                  label: 'Profil',
+                  label: tr('Profil', 'Profile'),
                 ),
               ],
               onTap: (index) {
@@ -1758,7 +1855,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    user?['name'] ?? 'Siswa Ujian',
+                                    user?['name'] ?? tr('Siswa Ujian', 'Exam Student'),
                                     style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,
@@ -1846,7 +1943,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                 fontSize: 13,
               ),
               decoration: InputDecoration(
-                hintText: 'Cari ujian atau mata pelajaran...',
+                hintText: tr('Cari ujian atau mata pelajaran...', 'Search exams or subjects...'),
                 hintStyle: TextStyle(
                   color: isDark ? AppTheme.textMuted : AppTheme.textMutedLight,
                   fontSize: 13,
@@ -1886,7 +1983,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
               Row(
                 children: [
                   Text(
-                    'Daftar Ujian Terjadwal',
+                    tr('Daftar Ujian Terjadwal', 'Scheduled Exams'),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -1901,9 +1998,9 @@ class _ExamListScreenState extends State<ExamListScreen> {
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: AppTheme.primaryShiei.withOpacity(0.3)),
                     ),
-                    child: const Text(
-                      '7 Hari',
-                      style: TextStyle(
+                    child: Text(
+                      tr('7 Hari', '7 Days'),
+                      style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                         color: AppTheme.primaryGlow,
@@ -1914,7 +2011,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
               ),
               if (_examSearchQuery.isNotEmpty)
                 Text(
-                  '${filteredExams.length} ditemukan',
+                  '${filteredExams.length} ${tr('ditemukan', 'found')}',
                   style: const TextStyle(fontSize: 11, color: AppTheme.primaryGlow, fontWeight: FontWeight.bold),
                 ),
             ],
@@ -1940,7 +2037,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(minimumSize: const Size(120, 38)),
                       onPressed: () => _controller.loadExams(clearPrevious: true),
-                      child: const Text('Coba Lagi'),
+                      child: Text(tr('Coba Lagi', 'Retry')),
                     ),
                   ],
                 ),
@@ -1985,7 +2082,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Semua Ujian Telah Selesai',
+                      tr('Semua Ujian Telah Selesai', 'All Exams Completed'),
                       style: TextStyle(
                         color: isDark ? Colors.white : AppTheme.textPrimaryLight,
                         fontWeight: FontWeight.bold,
@@ -1993,7 +2090,10 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Tidak ada jadwal ujian aktif dalam 7 hari ke depan. Anda dapat memeriksa riwayat dan hasil ujian di tab "Riwayat".',
+                      tr(
+                        'Tidak ada jadwal ujian aktif dalam 7 hari ke depan. Anda dapat memeriksa riwayat dan hasil ujian di tab "Riwayat".',
+                        'No active exams scheduled in the next 7 days. You can view past exams and results in the "History" tab.',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
@@ -2013,7 +2113,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     const Icon(Icons.search_off_rounded, size: 44, color: AppTheme.textSecondary),
                     const SizedBox(height: 12),
                     Text(
-                      'Tidak Ditemukan Hasil',
+                      tr('Tidak Ditemukan Hasil', 'No Results Found'),
                       style: TextStyle(
                         color: isDark ? Colors.white : AppTheme.textPrimaryLight,
                         fontWeight: FontWeight.bold,
@@ -2021,7 +2121,10 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Tidak ada ujian yang cocok dengan kata kunci "$_examSearchQuery".',
+                      tr(
+                        'Tidak ada ujian yang cocok dengan kata kunci "$_examSearchQuery".',
+                        'No exams matched "$_examSearchQuery".',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
@@ -2048,8 +2151,8 @@ class _ExamListScreenState extends State<ExamListScreen> {
     final isInProgress = !isLocked && !isCompleted && !isEnded;
 
     final score = item['score'];
-    final title = link['title'] ?? 'Ujian Digital';
-    final subject = link['subject'] ?? 'Umum';
+    final title = link['title'] ?? tr('Ujian Digital', 'Digital Exam');
+    final subject = link['subject'] ?? tr('Umum', 'General');
     final duration = link['duration_minutes'] ?? 60;
     final startTime = item['start_time'] ?? item['created_at'];
     final endTime = item['end_time'] ?? item['updated_at'];
@@ -2072,18 +2175,24 @@ class _ExamListScreenState extends State<ExamListScreen> {
     }
 
     String formatDurationSpent(int seconds) {
-      if (isEnded && seconds <= 0) return 'Tidak Dikerjakan (Waktu Berakhir)';
-      if (seconds <= 0) return 'Baru dimulai (< 1 menit)';
+      if (isEnded && seconds <= 0) return tr('Tidak Dikerjakan (Waktu Berakhir)', 'Not Attempted (Time Expired)');
+      if (seconds <= 0) return tr('Baru dimulai (< 1 menit)', 'Just started (< 1 min)');
       final hours = seconds ~/ 3600;
       final minutes = (seconds % 3600) ~/ 60;
       final remainingSeconds = seconds % 60;
 
       if (hours > 0) {
-        return '$hours Jam $minutes Menit $remainingSeconds Detik';
+        return tr(
+          '$hours Jam $minutes Menit $remainingSeconds Detik',
+          '${hours}h ${minutes}m ${remainingSeconds}s',
+        );
       } else if (minutes > 0) {
-        return '$minutes Menit $remainingSeconds Detik';
+        return tr(
+          '$minutes Menit $remainingSeconds Detik',
+          '${minutes}m ${remainingSeconds}s',
+        );
       } else {
-        return '$remainingSeconds Detik';
+        return tr('$remainingSeconds Detik', '${remainingSeconds}s');
       }
     }
 
@@ -2129,23 +2238,23 @@ class _ExamListScreenState extends State<ExamListScreen> {
     String formatViolationLabel(String? eventType) {
       switch (eventType) {
         case 'app_minimize':
-          return 'Keluar / Minimize Aplikasi';
+          return tr('Keluar / Minimize Aplikasi', 'Left / Minimized App');
         case 'overlay_detected':
-          return 'Overlay / Notifikasi Mengambang';
+          return tr('Overlay / Notifikasi Mengambang', 'Overlay / Floating Notification');
         case 'split_screen':
-          return 'Layar Belah (Split Screen)';
+          return tr('Layar Belah (Split Screen)', 'Split Screen');
         case 'screenshot_attempt':
-          return 'Percobaan Tangkapan Layar';
+          return tr('Percobaan Tangkapan Layar', 'Screenshot Attempt');
         case 'external_display':
-          return 'Layar Eksternal / Mirroring';
+          return tr('Layar Eksternal / Mirroring', 'External Display / Mirroring');
         case 'bluetooth_enabled':
-          return 'Bluetooth Aktif';
+          return tr('Bluetooth Aktif', 'Bluetooth Enabled');
         case 'usb_debugging':
-          return 'USB Debugging Aktif';
+          return tr('USB Debugging Aktif', 'USB Debugging Active');
         case 'proctor_kick':
-          return 'Dikeluarkan oleh Pengawas';
+          return tr('Dikeluarkan oleh Pengawas', 'Removed by Proctor');
         default:
-          return (eventType ?? 'Pelanggaran').replaceAll('_', ' ').toUpperCase();
+          return (eventType ?? tr('Pelanggaran', 'Violation')).replaceAll('_', ' ').toUpperCase();
       }
     }
 
@@ -2154,17 +2263,32 @@ class _ExamListScreenState extends State<ExamListScreen> {
 
     if (effectiveLocked) {
       integrityText = violationsCount > 0
-          ? '$violationsCount Pelanggaran Terdeteksi\n(Sesi Terkunci)'
-          : 'Sesi Terkunci /\nDihentikan Pengawas';
+          ? tr(
+              '$violationsCount Pelanggaran Terdeteksi\n(Sesi Terkunci)',
+              '$violationsCount Violation(s) Detected\n(Session Locked)',
+            )
+          : tr(
+              'Sesi Terkunci /\nDihentikan Pengawas',
+              'Session Locked /\nTerminated by Proctor',
+            );
       integrityColor = AppTheme.dangerRed;
     } else if (violationsCount > 0) {
-      integrityText = '$violationsCount Pelanggaran\n(Telah Dibuka Pengawas${unlockersSummary != null ? ': $unlockersSummary' : ''})';
+      integrityText = tr(
+        '$violationsCount Pelanggaran\n(Telah Dibuka Pengawas${unlockersSummary != null ? ': $unlockersSummary' : ''})',
+        '$violationsCount Violation(s)\n(Unlocked by Proctor${unlockersSummary != null ? ': $unlockersSummary' : ''})',
+      );
       integrityColor = const Color(0xFFF59E0B);
     } else if (isEnded && elapsedSec <= 0) {
-      integrityText = 'Tidak Mengerjakan\n(Waktu Ujian Berakhir)';
+      integrityText = tr(
+        'Tidak Mengerjakan\n(Waktu Ujian Berakhir)',
+        'Not Attempted\n(Exam Time Ended)',
+      );
       integrityColor = const Color(0xFF94A3B8);
     } else {
-      integrityText = 'Tertib / Bersih\n(0 Pelanggaran)';
+      integrityText = tr(
+        'Tertib / Bersih\n(0 Pelanggaran)',
+        'Clean / Compliant\n(0 Violations)',
+      );
       integrityColor = AppTheme.accentGreen;
     }
 
@@ -2172,7 +2296,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
       if (dateStr == null) return '-';
       try {
         final dt = DateTime.parse(dateStr.toString()).toLocal();
-        return DateFormat('d MMMM yyyy, HH:mm', 'id_ID').format(dt);
+        return DateFormat('d MMMM yyyy, HH:mm', LocaleController.instance.intlLocale).format(dt);
       } catch (_) {
         return dateStr.toString();
       }
@@ -2221,16 +2345,22 @@ class _ExamListScreenState extends State<ExamListScreen> {
                         : [const Color(0xFFEFF6FF), const Color(0xFFDBEAFE)])));
 
         final String bannerStatusTitle = effectiveLocked
-            ? 'STATUS: TERKUNCI / DIHENTIKAN'
+            ? tr('STATUS: TERKUNCI / DIHENTIKAN', 'STATUS: LOCKED / TERMINATED')
             : (isCompleted
-                ? 'STATUS: SELESAI & TERVERIFIKASI'
-                : (isEnded ? 'STATUS: UJIAN TELAH BERAKHIR' : 'STATUS: SEDANG DIKERJAKAN'));
+                ? tr('STATUS: SELESAI & TERVERIFIKASI', 'STATUS: COMPLETED & VERIFIED')
+                : (isEnded
+                    ? tr('STATUS: UJIAN TELAH BERAKHIR', 'STATUS: EXAM ENDED')
+                    : tr('STATUS: SEDANG DIKERJAKAN', 'STATUS: IN PROGRESS')));
 
         final String bannerSubtitle = effectiveLocked
-            ? 'Sesi dihentikan karena pelanggaran / pengawas'
+            ? tr('Sesi dihentikan karena pelanggaran / pengawas', 'Session stopped due to violation / proctor action')
             : (isCompleted
-                ? (score != null ? 'Nilai: $score / 100' : 'Jawaban tersimpan otomatis')
-                : (isEnded ? 'Batas waktu pengerjaan ujian telah selesai' : 'Sesi pengerjaan aktif sedang berlangsung'));
+                ? (score != null
+                    ? '${tr('Nilai', 'Score')}: $score / 100'
+                    : tr('Jawaban tersimpan otomatis', 'Answers saved automatically'))
+                : (isEnded
+                    ? tr('Batas waktu pengerjaan ujian telah selesai', 'Exam time window has ended')
+                    : tr('Sesi pengerjaan aktif sedang berlangsung', 'Active exam session in progress')));
 
         final IconData bannerIcon = isLocked
             ? Icons.lock_rounded
@@ -2418,7 +2548,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                         const SizedBox(width: 6),
                                         Flexible(
                                           child: Text(
-                                            'Info Ujian',
+                                            tr('Info Ujian', 'Exam Info'),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
@@ -2454,7 +2584,9 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                           const SizedBox(width: 6),
                                           Flexible(
                                             child: Text(
-                                              violationsCount > 0 ? 'Pelanggaran ($violationsCount)' : 'Pelanggaran',
+                                              violationsCount > 0
+                                                  ? '${tr('Pelanggaran', 'Violations')} ($violationsCount)'
+                                                  : tr('Pelanggaran', 'Violations'),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
@@ -2511,27 +2643,31 @@ class _ExamListScreenState extends State<ExamListScreen> {
                             ),
                             child: Column(
                               children: [
-                                _buildHistoryDetailRow(ctx, 'Lama Pengerjaan:', formatDurationSpent(elapsedSec), valueColor: AppTheme.primaryGlow),
+                                _buildHistoryDetailRow(ctx, tr('Lama Pengerjaan:', 'Time Spent:'), formatDurationSpent(elapsedSec), valueColor: AppTheme.primaryGlow),
                                 Divider(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0), height: 16),
-                                _buildHistoryDetailRow(ctx, 'Batas Alokasi Waktu:', FormatUtils.formatDurationHoursMinutes(duration)),
+                                _buildHistoryDetailRow(ctx, tr('Batas Alokasi Waktu:', 'Allocated Time:'), FormatUtils.formatDurationHoursMinutes(duration)),
                                 Divider(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0), height: 16),
                                 _buildHistoryDetailRow(
                                   ctx,
-                                  (isEnded && elapsedSec <= 0) ? 'Jadwal Mulai:' : 'Waktu Mulai:',
+                                  (isEnded && elapsedSec <= 0)
+                                      ? tr('Jadwal Mulai:', 'Scheduled Start:')
+                                      : tr('Waktu Mulai:', 'Start Time:'),
                                   formatDate(startTime),
                                 ),
                                 Divider(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0), height: 16),
                                 _buildHistoryDetailRow(
                                   ctx,
                                   isCompleted
-                                      ? 'Waktu Selesai:'
-                                      : (isEnded ? 'Waktu Berakhir:' : 'Aktivitas Terakhir:'),
+                                      ? tr('Waktu Selesai:', 'Completed At:')
+                                      : (isEnded
+                                          ? tr('Waktu Berakhir:', 'Ended At:')
+                                          : tr('Aktivitas Terakhir:', 'Last Activity:')),
                                   formatDate(endTime),
                                 ),
                                 Divider(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0), height: 16),
                                 _buildHistoryDetailRow(
                                   ctx,
-                                  'Riwayat Integritas:',
+                                  tr('Riwayat Integritas:', 'Integrity Record:'),
                                   integrityText,
                                   valueColor: integrityColor,
                                 ),
@@ -2564,7 +2700,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
-                                          'Status Terkunci: $lockReason',
+                                          '${tr('Status Terkunci', 'Locked Reason')}: $lockReason',
                                           style: const TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
@@ -2681,7 +2817,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                                             const SizedBox(width: 5),
                                                             Flexible(
                                                               child: Text(
-                                                                'Dibuka oleh: $logUnlocker',
+                                                                '${tr('Dibuka oleh', 'Unlocked by')}: $logUnlocker',
                                                                 style: TextStyle(
                                                                   fontSize: 10.5,
                                                                   fontWeight: FontWeight.w600,
@@ -2717,7 +2853,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Tutup Rincian', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: Text(tr('Tutup Rincian', 'Close Details'), style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ],
             ),
@@ -2867,7 +3003,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                 fontSize: 13,
               ),
               decoration: InputDecoration(
-                hintText: 'Cari riwayat ujian atau mata pelajaran...',
+                hintText: tr('Cari riwayat ujian atau mata pelajaran...', 'Search exam history or subjects...'),
                 hintStyle: TextStyle(
                   color: isDark ? AppTheme.textMuted : AppTheme.textMutedLight,
                   fontSize: 13,
@@ -2904,7 +3040,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Daftar Riwayat Ujian',
+                tr('Daftar Riwayat Ujian', 'Exam History'),
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
@@ -2913,7 +3049,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
               ),
               if (_historySearchQuery.isNotEmpty)
                 Text(
-                  '${filteredHistory.length} ditemukan',
+                  '${filteredHistory.length} ${tr('ditemukan', 'found')}',
                   style: const TextStyle(fontSize: 11, color: AppTheme.primaryGlow, fontWeight: FontWeight.bold),
                 ),
             ],
@@ -2932,7 +3068,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     const Icon(Icons.history_toggle_off_rounded, size: 54, color: AppTheme.textSecondary),
                     const SizedBox(height: 14),
                     Text(
-                      'Belum Ada Riwayat Ujian',
+                      tr('Belum Ada Riwayat Ujian', 'No Exam History Yet'),
                       style: TextStyle(
                         color: isDark ? Colors.white : AppTheme.textPrimaryLight,
                         fontWeight: FontWeight.bold,
@@ -2941,7 +3077,10 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Hasil dan riwayat ujian yang telah Anda selesaikan atau telah berakhir akan tercatat di sini.',
+                      tr(
+                        'Hasil dan riwayat ujian yang telah Anda selesaikan atau telah berakhir akan tercatat di sini.',
+                        'Results and records of exams you have completed or that have ended will appear here.',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
@@ -2956,7 +3095,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                       ),
                       onPressed: () => _controller.loadHistory(isManualRefresh: true),
                       icon: const Icon(Icons.refresh_rounded, size: 16),
-                      label: const Text('Muat Ulang Riwayat'),
+                      label: Text(tr('Muat Ulang Riwayat', 'Reload History')),
                     ),
                   ],
                 ),
@@ -2971,7 +3110,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     const Icon(Icons.search_off_rounded, size: 44, color: AppTheme.textSecondary),
                     const SizedBox(height: 12),
                     Text(
-                      'Tidak Ditemukan Hasil',
+                      tr('Tidak Ditemukan Hasil', 'No Results Found'),
                       style: TextStyle(
                         color: isDark ? Colors.white : AppTheme.textPrimaryLight,
                         fontWeight: FontWeight.bold,
@@ -2979,7 +3118,10 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Tidak ada riwayat yang cocok dengan kata kunci "$_historySearchQuery".',
+                      tr(
+                        'Tidak ada riwayat yang cocok dengan kata kunci "$_historySearchQuery".',
+                        'No history matched "$_historySearchQuery".',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
@@ -3009,12 +3151,12 @@ class _ExamListScreenState extends State<ExamListScreen> {
 
               // 4 Dynamic Status Badge Configuration
               final String statusLabel = isLocked
-                  ? 'TERKUNCI'
+                  ? tr('TERKUNCI', 'LOCKED')
                   : (isInProgress
-                      ? 'SEDANG DIKERJAKAN'
+                      ? tr('SEDANG DIKERJAKAN', 'IN PROGRESS')
                       : (isCompleted
-                          ? 'SELESAI'
-                          : (isEnded ? 'BERAKHIR' : 'AKTIF')));
+                          ? tr('SELESAI', 'COMPLETED')
+                          : (isEnded ? tr('BERAKHIR', 'ENDED') : tr('AKTIF', 'ACTIVE'))));
 
               final Color statusColor = isLocked
                   ? AppTheme.dangerRed
@@ -3033,13 +3175,13 @@ class _ExamListScreenState extends State<ExamListScreen> {
                           : (isEnded ? Icons.event_busy_rounded : Icons.timelapse_rounded)));
 
               // Date formatting
-              final subject = (link['subject'] ?? 'Umum').toString();
-              String dateFormattedText = 'Waktu Fleksibel';
+              final subject = (link['subject'] ?? tr('Umum', 'General')).toString();
+              String dateFormattedText = tr('Waktu Fleksibel', 'Flexible Schedule');
               final rawDate = item['start_time'] ?? item['created_at'];
               if (rawDate != null) {
                 try {
                   final dt = DateTime.parse(rawDate.toString()).toLocal();
-                  dateFormattedText = '${DateFormat('d MMM yyyy, HH:mm', 'id_ID').format(dt)} WIB';
+                  dateFormattedText = '${DateFormat('d MMM yyyy, HH:mm', LocaleController.instance.intlLocale).format(dt)} WIB';
                 } catch (_) {
                   final s = rawDate.toString().trim();
                   if (s.isNotEmpty && s != '-') {
@@ -3068,30 +3210,30 @@ class _ExamListScreenState extends State<ExamListScreen> {
 
               String durationFormatted;
               if (isLocked) {
-                durationFormatted = 'Terkunci';
+                durationFormatted = tr('Terkunci', 'Locked');
               } else if (isInProgress) {
                 if (elapsedSec <= 0) {
-                  durationFormatted = 'Sedang Berjalan';
+                  durationFormatted = tr('Sedang Berjalan', 'In Progress');
                 } else {
                   final hours = elapsedSec ~/ 3600;
                   final minutes = (elapsedSec % 3600) ~/ 60;
                   if (hours > 0) {
-                    durationFormatted = '${hours}j ${minutes}m';
+                    durationFormatted = tr('${hours}j ${minutes}m', '${hours}h ${minutes}m');
                   } else {
-                    durationFormatted = '$minutes Menit';
+                    durationFormatted = tr('$minutes Menit', '$minutes Min');
                   }
                 }
               } else if (isEnded && elapsedSec <= 0) {
-                durationFormatted = 'Tidak Dikerjakan';
+                durationFormatted = tr('Tidak Dikerjakan', 'Not Attempted');
               } else if (elapsedSec <= 0) {
-                durationFormatted = '< 1 Menit';
+                durationFormatted = tr('< 1 Menit', '< 1 Min');
               } else {
                 final hours = elapsedSec ~/ 3600;
                 final minutes = (elapsedSec % 3600) ~/ 60;
                 if (hours > 0) {
-                  durationFormatted = '${hours}j ${minutes}m';
+                  durationFormatted = tr('${hours}j ${minutes}m', '${hours}h ${minutes}m');
                 } else {
-                  durationFormatted = '$minutes Menit';
+                  durationFormatted = tr('$minutes Menit', '$minutes Min');
                 }
               }
 
@@ -3100,13 +3242,13 @@ class _ExamListScreenState extends State<ExamListScreen> {
               if (score != null) {
                 scoreText = '$score / 100';
               } else if (isLocked) {
-                scoreText = 'Sesi Terhenti';
+                scoreText = tr('Sesi Terhenti', 'Session Stopped');
               } else if (isInProgress) {
-                scoreText = 'Sedang Ujian';
+                scoreText = tr('Sedang Ujian', 'In Exam');
               } else if (isEnded) {
-                scoreText = 'Waktu Habis';
+                scoreText = tr('Waktu Habis', 'Time Expired');
               } else {
-                scoreText = 'Terkirim';
+                scoreText = tr('Terkirim', 'Submitted');
               }
 
               // Integrity summary
@@ -3115,19 +3257,21 @@ class _ExamListScreenState extends State<ExamListScreen> {
               IconData integritySummaryIcon;
 
               if (isLocked) {
-                integritySummary = violationsCount > 0 ? '$violationsCount Pelanggaran' : 'Sesi Terkunci';
+                integritySummary = violationsCount > 0
+                    ? tr('$violationsCount Pelanggaran', '$violationsCount Violation(s)')
+                    : tr('Sesi Terkunci', 'Session Locked');
                 integritySummaryColor = AppTheme.dangerRed;
                 integritySummaryIcon = Icons.gpp_bad_rounded;
               } else if (violationsCount > 0) {
-                integritySummary = '$violationsCount Pelanggaran';
+                integritySummary = tr('$violationsCount Pelanggaran', '$violationsCount Violation(s)');
                 integritySummaryColor = const Color(0xFFF59E0B);
                 integritySummaryIcon = Icons.gpp_maybe_rounded;
               } else if (isEnded && elapsedSec <= 0) {
-                integritySummary = 'Tidak Mengerjakan';
+                integritySummary = tr('Tidak Mengerjakan', 'Not Attempted');
                 integritySummaryColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
                 integritySummaryIcon = Icons.remove_circle_outline_rounded;
               } else {
-                integritySummary = 'Integritas Bersih (0)';
+                integritySummary = tr('Integritas Bersih (0)', 'Clean Integrity (0)');
                 integritySummaryColor = isDark ? AppTheme.textSecondary : const Color(0xFF64748B);
                 integritySummaryIcon = Icons.verified_user_rounded;
               }
@@ -3285,7 +3429,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        link['title'] ?? 'Ujian Digital',
+                                        link['title'] ?? tr('Ujian Digital', 'Digital Exam'),
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 15,
@@ -3334,9 +3478,9 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        const Text(
-                                          'WAKTU PENGERJAAN',
-                                          style: TextStyle(
+                                        Text(
+                                          tr('WAKTU PENGERJAAN', 'TIME SPENT'),
+                                          style: const TextStyle(
                                             fontSize: 9,
                                             fontWeight: FontWeight.bold,
                                             color: AppTheme.textMuted,
@@ -3430,18 +3574,18 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                     ),
                                   ],
                                 ),
-                                const Row(
+                                Row(
                                   children: [
                                     Text(
-                                      'Lihat Rincian',
-                                      style: TextStyle(
+                                      tr('Lihat Rincian', 'View Details'),
+                                      style: const TextStyle(
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.bold,
                                         color: AppTheme.primaryGlow,
                                       ),
                                     ),
-                                    SizedBox(width: 3),
-                                    Icon(Icons.chevron_right_rounded, size: 16, color: AppTheme.primaryGlow),
+                                    const SizedBox(width: 3),
+                                    const Icon(Icons.chevron_right_rounded, size: 16, color: AppTheme.primaryGlow),
                                   ],
                                 ),
                               ],
@@ -3575,7 +3719,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                           ),
                                         ),
                                         Text(
-                                          'KARTU TANDA PESERTA',
+                                          tr('KARTU TANDA PESERTA', 'STUDENT EXAM PASS'),
                                           style: TextStyle(
                                             fontSize: 9.5,
                                             fontWeight: FontWeight.w600,
@@ -3594,14 +3738,14 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(color: AppTheme.accentGreen.withOpacity(0.4)),
                                   ),
-                                  child: const Row(
+                                  child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.verified_rounded, color: AppTheme.accentGreen, size: 12),
-                                      SizedBox(width: 4),
+                                      const Icon(Icons.verified_rounded, color: AppTheme.accentGreen, size: 12),
+                                      const SizedBox(width: 4),
                                       Text(
-                                        'AKTIF',
-                                        style: TextStyle(
+                                        tr('AKTIF', 'ACTIVE'),
+                                        style: const TextStyle(
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.bold,
                                           color: AppTheme.accentGreen,
@@ -3654,7 +3798,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        user['name'] ?? 'Peserta Ujian',
+                                        user['name'] ?? tr('Peserta Ujian', 'Exam Participant'),
                                         style: TextStyle(
                                           fontSize: 17,
                                           fontWeight: FontWeight.w800,
@@ -3688,7 +3832,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                           const Icon(Icons.lock_person_rounded, size: 13, color: AppTheme.primaryGlow),
                                           const SizedBox(width: 4),
                                           Text(
-                                            'Peran: Siswa / Peserta Didik',
+                                            tr('Peran: Siswa / Peserta Didik', 'Role: Student'),
                                             style: TextStyle(
                                               fontSize: 11,
                                               color: isDark ? AppTheme.textSecondary.withOpacity(0.9) : AppTheme.textSecondaryLight,
@@ -3713,7 +3857,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     Padding(
                       padding: const EdgeInsets.only(left: 4, bottom: 8),
                       child: Text(
-                        'STATISTIK INTEGRITAS UJIAN',
+                        tr('STATISTIK INTEGRITAS UJIAN', 'EXAM INTEGRITY STATISTICS'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
@@ -3729,7 +3873,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     Padding(
                       padding: const EdgeInsets.only(left: 4, bottom: 8),
                       child: Text(
-                        'PENGATURAN & PREFERENSI',
+                        tr('PENGATURAN & PREFERENSI', 'SETTINGS & PREFERENCES'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
@@ -3779,7 +3923,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'Ubah Kata Sandi',
+                                            tr('Ubah Kata Sandi', 'Change Password'),
                                             style: TextStyle(
                                               fontSize: 13,
                                               fontWeight: FontWeight.bold,
@@ -3788,7 +3932,10 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                           ),
                                           const SizedBox(height: 1),
                                           Text(
-                                            'Perbarui kata sandi akun untuk keamanan ujian',
+                                            tr(
+                                              'Perbarui kata sandi akun untuk keamanan ujian',
+                                              'Update your account password for exam security',
+                                            ),
                                             style: TextStyle(
                                               fontSize: 11,
                                               color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -3835,7 +3982,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'Pengaturan & Info Aplikasi',
+                                            tr('Pengaturan & Info Aplikasi', 'Settings & App Info'),
                                             style: TextStyle(
                                               fontSize: 13,
                                               fontWeight: FontWeight.bold,
@@ -3844,7 +3991,10 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                           ),
                                           const SizedBox(height: 1),
                                           Text(
-                                            'Versi aplikasi, cache data, dan preferensi umum',
+                                            tr(
+                                              'Versi aplikasi, cache data, dan preferensi umum',
+                                              'App version, data cache, and general preferences',
+                                            ),
                                             style: TextStyle(
                                               fontSize: 11,
                                               color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
@@ -3885,9 +4035,9 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     ),
                     onPressed: _confirmLogout,
                     icon: const Icon(Icons.logout_rounded, size: 18),
-                    label: const Text(
-                      'Keluar dari Akun Ujian',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    label: Text(
+                      tr('Keluar dari Akun Ujian', 'Sign Out of Exam Account'),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     ),
                   ),
                 ),
@@ -3925,7 +4075,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
             ),
             const SizedBox(width: 12),
             Text(
-              'Memuat grafik kedisiplinan ujian...',
+              tr('Memuat grafik kedisiplinan ujian...', 'Loading exam integrity chart...'),
               style: TextStyle(fontSize: 12, color: subColor),
             ),
           ],
@@ -3958,12 +4108,15 @@ class _ExamListScreenState extends State<ExamListScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Belum Ada Data Grafik Ujian',
+                    tr('Belum Ada Data Grafik Ujian', 'No Exam Chart Data Yet'),
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: titleColor),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Statistik ketertiban tanpa peringatan otomatis muncul setelah ujian selesai.',
+                    tr(
+                      'Statistik ketertiban tanpa peringatan otomatis muncul setelah ujian selesai.',
+                      'Compliance statistics will appear automatically after you complete an exam.',
+                    ),
                     style: TextStyle(fontSize: 11.2, color: subColor, height: 1.35),
                   ),
                 ],
@@ -4069,7 +4222,8 @@ class _ExamListScreenState extends State<ExamListScreen> {
       if (elapsedMin >= 60) {
         final hours = elapsedMin ~/ 60;
         final remMin = elapsedMin % 60;
-        return remMin == 0 ? '${hours}j' : '${hours}j ${remMin}m';
+        final h = tr('j', 'h');
+        return remMin == 0 ? '$hours$h' : '$hours$h ${remMin}m';
       }
       return '${elapsedMin}m';
     }
@@ -4086,11 +4240,11 @@ class _ExamListScreenState extends State<ExamListScreen> {
       final isEnded = rawStatus == 'ended' || rawStatus == 'expired' || item['is_expired'] == true;
       final elapsedSec = (item['elapsed_seconds'] as num?)?.toInt() ?? 0;
 
-      if (isLocked) return 'Terkunci | $violationsCount pelanggaran';
-      if (isCompleted && violationsCount == 0 && violationLogs.isEmpty) return 'Tertib | 0 Peringatan';
-      if (isCompleted) return 'Selesai | $violationsCount Peringatan';
-      if (isEnded && elapsedSec <= 0) return 'Tidak Dikerjakan';
-      return 'Sedang Berlangsung';
+      if (isLocked) return tr('Terkunci | $violationsCount pelanggaran', 'Locked | $violationsCount violation(s)');
+      if (isCompleted && violationsCount == 0 && violationLogs.isEmpty) return tr('Tertib | 0 Peringatan', 'Clean | 0 Warnings');
+      if (isCompleted) return tr('Selesai | $violationsCount Peringatan', 'Completed | $violationsCount Warning(s)');
+      if (isEnded && elapsedSec <= 0) return tr('Tidak Dikerjakan', 'Not Attempted');
+      return tr('Sedang Berlangsung', 'In Progress');
     }
 
     final chartPoints = List<IntegrityChartPoint>.generate(recentItems.length, (idx) {
@@ -4102,8 +4256,8 @@ class _ExamListScreenState extends State<ExamListScreen> {
           : (rawSubject.isNotEmpty ? rawSubject.toUpperCase() : 'U${idx + 1}');
       return IntegrityChartPoint(
         label: shortLabel,
-        title: barLink['title']?.toString() ?? 'Ujian Digital',
-        subject: rawSubject.isNotEmpty ? rawSubject : 'Umum',
+        title: barLink['title']?.toString() ?? tr('Ujian Digital', 'Digital Exam'),
+        subject: rawSubject.isNotEmpty ? rawSubject : tr('Umum', 'General'),
         statusText: resolveBarStatusText(barItem),
         durationSummary: resolveDurationSummary(barItem),
         value: resolveIntegrityScore(barItem),
@@ -4113,8 +4267,8 @@ class _ExamListScreenState extends State<ExamListScreen> {
     });
 
     final selLink = selectedItem['link'] is Map ? selectedItem['link'] as Map : const {};
-    final selTitle = selLink['title']?.toString() ?? 'Ujian Digital';
-    final selSubject = selLink['subject']?.toString() ?? 'Umum';
+    final selTitle = selLink['title']?.toString() ?? tr('Ujian Digital', 'Digital Exam');
+    final selSubject = selLink['subject']?.toString() ?? tr('Umum', 'General');
     final selColor = resolveBarColor(selectedItem);
     final selStatusText = resolveBarStatusText(selectedItem);
 
@@ -4147,12 +4301,15 @@ class _ExamListScreenState extends State<ExamListScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Kedisiplinan Ujian',
+                      tr('Kedisiplinan Ujian', 'Exam Integrity'),
                       style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: titleColor),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Riwayat kedisiplinan & waktu kerja — ketuk/geser grafik',
+                      tr(
+                        'Riwayat kedisiplinan & waktu kerja — ketuk/geser grafik',
+                        'Integrity & duration history — tap or drag chart',
+                      ),
                       style: TextStyle(fontSize: 11, color: subColor),
                     ),
                   ],
@@ -4177,7 +4334,9 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      currentCleanStreak > 0 ? '$currentCleanStreak× Beruntun Tertib' : '$cleanRate% Bersih',
+                      currentCleanStreak > 0
+                          ? tr('$currentCleanStreak× Beruntun Tertib', '$currentCleanStreak× Clean Streak')
+                          : tr('$cleanRate% Bersih', '$cleanRate% Clean'),
                       style: TextStyle(fontSize: 10.8, fontWeight: FontWeight.w800, color: rateColor),
                     ),
                   ],
@@ -4192,7 +4351,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
             children: [
               Expanded(
                 child: _buildStatMiniTile(
-                  label: 'Ujian Tertib',
+                  label: tr('Ujian Tertib', 'Clean Exams'),
                   value: '$cleanCompletedCount / $participatedCount',
                   color: AppTheme.accentGreen,
                   innerBg: innerBg,
@@ -4203,7 +4362,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: _buildStatMiniTile(
-                  label: 'Skor Disiplin',
+                  label: tr('Skor Disiplin', 'Integrity Score'),
                   value: '$cleanRate%',
                   color: rateColor,
                   innerBg: innerBg,
@@ -4214,7 +4373,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: _buildStatMiniTile(
-                  label: 'Total Peringatan',
+                  label: tr('Total Peringatan', 'Total Warnings'),
                   value: '$totalViolations',
                   color: totalViolations == 0 ? AppTheme.accentGreen : AppTheme.dangerRed,
                   innerBg: innerBg,
@@ -4271,9 +4430,9 @@ class _ExamListScreenState extends State<ExamListScreen> {
                       ],
                     ),
                   ),
-                  const Text(
-                    'Detail ›',
-                    style: TextStyle(
+                  Text(
+                    tr('Detail ›', 'Details ›'),
+                    style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.primaryGlow,
@@ -4326,31 +4485,31 @@ class _ExamListScreenState extends State<ExamListScreen> {
 
   Widget _buildExamCard(Map<String, dynamic> exam) {
     final isDark = AppTheme.isDark(context);
-    final subject = exam['subject'] ?? 'Umum';
-    final className = exam['class_major']?['name'] ?? 'Semua Kelas';
+    final subject = exam['subject'] ?? tr('Umum', 'General');
+    final className = exam['class_major']?['name'] ?? tr('Semua Kelas', 'All Classes');
     final teacherName = (exam['teacher_name'] ?? exam['creator']?['name'])?.toString();
     final duration = exam['duration'] ?? exam['duration_minutes'] ?? 60;
     final startTime = exam['start_time'];
     final endTime = exam['end_time'];
 
     // Format comprehensive date & time schedule
-    String dateFormatted = 'Sesuai Jadwal';
-    String timeWindowFormatted = 'Waktu Fleksibel';
+    String dateFormatted = tr('Sesuai Jadwal', 'Scheduled');
+    String timeWindowFormatted = tr('Waktu Fleksibel', 'Flexible Schedule');
     if (startTime != null) {
       try {
         final startDt = DateTime.parse(startTime.toString()).toLocal();
-        dateFormatted = DateFormat('d MMM yyyy', 'id_ID').format(startDt);
+        dateFormatted = DateFormat('d MMM yyyy', LocaleController.instance.intlLocale).format(startDt);
         final startHm = DateFormat('HH:mm').format(startDt);
         if (endTime != null) {
           final endDt = DateTime.parse(endTime.toString()).toLocal();
           final endHm = DateFormat('HH:mm').format(endDt);
           timeWindowFormatted = '$startHm - $endHm WIB';
         } else {
-          timeWindowFormatted = 'Mulai pk $startHm WIB';
+          timeWindowFormatted = tr('Mulai pk $startHm WIB', 'Starts $startHm WIB');
         }
       } catch (_) {
-        dateFormatted = 'Sesuai Jadwal';
-        timeWindowFormatted = 'Waktu Fleksibel';
+        dateFormatted = tr('Sesuai Jadwal', 'Scheduled');
+        timeWindowFormatted = tr('Waktu Fleksibel', 'Flexible Schedule');
       }
     }
 
@@ -4374,11 +4533,11 @@ class _ExamListScreenState extends State<ExamListScreen> {
     Color tokenModeColor;
 
     if (requiresToken) {
-      tokenModeLabel = 'Wajib Token';
+      tokenModeLabel = tr('Wajib Token', 'Token Required');
       tokenModeIcon = Icons.vpn_key_rounded;
       tokenModeColor = AppTheme.accentYellow;
     } else {
-      tokenModeLabel = 'Tanpa Token';
+      tokenModeLabel = tr('Tanpa Token', 'No Token');
       tokenModeIcon = Icons.lock_open_rounded;
       tokenModeColor = AppTheme.accentGreen;
     }
@@ -4481,7 +4640,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
 
           // Exam Title
           Text(
-            exam['title'] ?? 'Ujian Tanpa Judul',
+            exam['title'] ?? tr('Ujian Tanpa Judul', 'Untitled Exam'),
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -4502,7 +4661,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  'Pengampu: $teacherName',
+                  '${tr('Pengampu', 'Teacher')}: $teacherName',
                   style: TextStyle(
                     fontSize: 11.5,
                     color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
@@ -4536,7 +4695,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Alokasi Waktu',
+                                tr('Alokasi Waktu', 'Time Allocation'),
                                 style: TextStyle(
                                   fontSize: 9.5,
                                   color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
@@ -4571,7 +4730,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Pengaturan Token',
+                                tr('Pengaturan Token', 'Token Policy'),
                                 style: TextStyle(
                                   fontSize: 9.5,
                                   color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
@@ -4652,9 +4811,9 @@ class _ExamListScreenState extends State<ExamListScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Sesi Ujian Terkunci',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.dangerRed),
+                        Text(
+                          tr('Sesi Ujian Terkunci', 'Exam Session Locked'),
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.dangerRed),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -4707,12 +4866,16 @@ class _ExamListScreenState extends State<ExamListScreen> {
               ),
               label: Text(
                 isLocked
-                    ? 'Lihat Status Terkunci'
+                    ? tr('Lihat Status Terkunci', 'View Locked Status')
                     : (isInProgress
-                        ? 'Lanjutkan Pengerjaan'
+                        ? tr('Lanjutkan Pengerjaan', 'Continue Exam')
                         : (isAvailable
-                            ? (requiresToken ? 'Mulai (Masukkan Token)' : 'Mulai Mengerjakan')
-                            : (isExpired ? 'Ujian Telah Berakhir' : 'Belum Waktunya ($timeWindowFormatted)'))),
+                            ? (requiresToken
+                                ? tr('Mulai (Masukkan Token)', 'Start (Enter Token)')
+                                : tr('Mulai Mengerjakan', 'Start Exam'))
+                            : (isExpired
+                                ? tr('Ujian Telah Berakhir', 'Exam Has Ended')
+                                : tr('Belum Waktunya ($timeWindowFormatted)', 'Not Yet Open ($timeWindowFormatted)')))),
                 style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold),
               ),
             ),
@@ -4737,7 +4900,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: AppTheme.dangerRed.withValues(alpha: 0.4), width: 0.8),
         ),
-        child: const Text('TERKUNCI', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.dangerRed)),
+        child: Text(tr('TERKUNCI', 'LOCKED'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.dangerRed)),
       );
     }
     if (isInProgress) {
@@ -4748,7 +4911,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4), width: 0.8),
         ),
-        child: const Text('SEDANG DIKERJAKAN', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFFFBBF24))),
+        child: Text(tr('SEDANG DIKERJAKAN', 'IN PROGRESS'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFFFBBF24))),
       );
     }
     if (isAvailable) {
@@ -4759,7 +4922,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: AppTheme.accentGreen.withValues(alpha: 0.4), width: 0.8),
         ),
-        child: const Text('AKTIF', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.accentGreen)),
+        child: Text(tr('AKTIF', 'ACTIVE'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.accentGreen)),
       );
     }
     if (isExpired) {
@@ -4770,7 +4933,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: const Color(0xFF64748B).withValues(alpha: 0.3), width: 0.8),
         ),
-        child: const Text('BERAKHIR', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF94A3B8))),
+        child: Text(tr('BERAKHIR', 'ENDED'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF94A3B8))),
       );
     }
     return Container(
@@ -4780,7 +4943,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.3), width: 0.8),
       ),
-      child: const Text('AKAN DATANG', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF38BDF8))),
+      child: Text(tr('AKAN DATANG', 'UPCOMING'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF38BDF8))),
     );
   }
 }

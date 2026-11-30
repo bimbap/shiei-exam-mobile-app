@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../theme/app_theme.dart';
 
 /// A rich, actionable empty state with Shiei branding, glowing ambient rings,
@@ -43,15 +44,18 @@ class ShieiEmptyState extends StatelessWidget {
     Color? accentColor,
     String? categoryLabel,
   }) {
-    final label = categoryLabel ?? 'data';
+    final label = categoryLabel ?? tr('data', 'data');
     return ShieiEmptyState(
-      title: 'Tidak Ada $label Ditemukan',
-      message: 'Pencarian untuk "$searchQuery" tidak menemukan hasil yang cocok. Periksa kembali ejaan nama atau kata kunci Anda.',
+      title: tr('Tidak Ada $label Ditemukan', 'No $label Found'),
+      message: tr(
+        'Pencarian untuk "$searchQuery" tidak menemukan hasil yang cocok. Periksa kembali ejaan nama atau kata kunci Anda.',
+        'No results matched "$searchQuery". Please double-check your spelling or search keywords.',
+      ),
       icon: Icons.search_off_rounded,
       accentColor: accentColor ?? const Color(0xFF8B5CF6),
       searchQuery: searchQuery,
       onClearSearch: onClearSearch,
-      primaryActionLabel: 'Hapus Teks Pencarian',
+      primaryActionLabel: tr('Hapus Teks Pencarian', 'Clear Search'),
       onPrimaryAction: onClearSearch,
       isDark: isDark,
     );
