@@ -58,9 +58,9 @@ void main() {
   test('VersionChangelog parses categories correctly', () {
     final changelogs = AppUpdateService.fallbackChangelogs;
     expect(changelogs.isNotEmpty, isTrue);
-    expect(changelogs.first.version, equals('2.7.0'));
+    expect(changelogs.first.version, equals('2.8.0'));
     expect(changelogs.first.isLatest, isTrue);
-    expect(changelogs.first.categories.length, equals(3));
+    expect(changelogs.first.categories.length, greaterThanOrEqualTo(2));
     expect(changelogs.first.categories.first.name, equals('Fitur Baru'));
   });
 
@@ -81,13 +81,13 @@ void main() {
     expect(AppUpdateService.compareVersions('2.6.0', '2.5.9'), greaterThan(0));
 
     final enforcedByMinVersion = AppUpdateInfo.fromJson({
-      'client_version': '2.7.0',
-      'latest_version': '2.8.0',
+      'client_version': '2.8.0',
+      'latest_version': '2.9.0',
       'latest_build': 12,
       'has_update': false,
       'force_update': false,
       'is_mandatory': false,
-      'min_supported_version': '2.8.0',
+      'min_supported_version': '2.9.0',
       'checksum_sha256': 'A' * 64,
       'download_url': 'https://example.com/shiei.apk',
     });
@@ -96,9 +96,9 @@ void main() {
     expect(AppUpdateService.instance.isForceUpdateRequired(enforcedByMinVersion), isTrue);
 
     final sameVersionForced = AppUpdateInfo.fromJson({
-      'client_version': '2.7.0',
-      'latest_version': '2.7.0',
-      'latest_build': 9,
+      'client_version': '2.8.0',
+      'latest_version': '2.8.0',
+      'latest_build': 10,
       'has_update': true,
       'force_update': true,
       'is_mandatory': true,

@@ -147,13 +147,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   }
 
   bool get _canProceed {
-    if (_currentIndex == 2) {
+    if (_currentIndex == 3) {
       return _isNotificationGranted;
     }
-    if (_currentIndex == 3) {
+    if (_currentIndex == 4) {
       return _canInstallPackages;
     }
-    if (_currentIndex == 4) {
+    if (_currentIndex == 5) {
       return _hasContactsPermission;
     }
     return true;
@@ -195,7 +195,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
 
   void _onNext() async {
     if (!_canProceed) return;
-    if (_currentIndex < 6) {
+    if (_currentIndex < 7) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 400),
         curve: Curves.easeOutCubic,
@@ -218,7 +218,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
 
   @override
   Widget build(BuildContext context) {
-    final bool isLast = _currentIndex == 6;
+    final bool isLast = _currentIndex == 7;
     final isDark = AppTheme.isDark(context);
     final bg = AppTheme.background(context);
     final skipColor = isDark ? AppTheme.textSecondary : const Color(0xFF64748B);
@@ -271,7 +271,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
               ),
             ),
 
-            // Middle: Swipeable Carousel Content (7 Slides)
+            // Middle: Swipeable Carousel Content (8 Slides)
             Expanded(
               child: PageView(
                 controller: _pageController,
@@ -281,6 +281,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                   _checkPermissions();
                 },
                 children: [
+                  _buildSlideLanguageSelector(isDark),
                   _buildSlide1Welcome(isDark),
                   _buildSlideThemeSelector(isDark),
                   _buildSlide2Notification(isDark),
@@ -297,11 +298,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
               padding: const EdgeInsets.fromLTRB(24, 10, 24, 24),
               child: Column(
                 children: [
-                  // Animated Dots Indicator (7 dots)
+                  // Animated Dots Indicator (8 dots)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(
-                      7,
+                      8,
                       (idx) => AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
                         margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -381,7 +382,259 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
     );
   }
 
-  // --- SLIDE 1: WELCOME ---
+  // --- SLIDE 1: LANGUAGE SELECTION (ID / EN) ---
+  Widget _buildSlideLanguageSelector(bool isDark) {
+    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final descColor = isDark ? AppTheme.textSecondary : const Color(0xFF475569);
+    final tagBg = isDark ? AppTheme.surfaceCard : const Color(0xFFF1F5F9);
+    final tagBorder = isDark ? AppTheme.borderSubtle : const Color(0xFFE2E8F0);
+    final circleGradColors = isDark
+        ? [AppTheme.primaryGlow.withValues(alpha: 0.22), AppTheme.surfaceDark.withValues(alpha: 0.9)]
+        : [AppTheme.primaryGlow.withValues(alpha: 0.18), Colors.white];
+
+    final langCode = LocaleController.instance.languageCode;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight - 16),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Mascot / Language Avatar Frame
+                Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(colors: circleGradColors),
+                    border: Border.all(
+                      color: AppTheme.primaryShiei.withValues(alpha: 0.35),
+                      width: 2.2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: isDark ? AppTheme.primaryShiei.withValues(alpha: 0.25) : const Color(0x180F172A),
+                        blurRadius: 28,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: ClipOval(
+                    child: Image.asset(
+                      'assets/images/shiei_mascot_language.webp',
+                      fit: BoxFit.cover,
+                      cacheWidth: 360,
+                      errorBuilder: (_, __, ___) => const Icon(
+                        Icons.translate_rounded,
+                        size: 50,
+                        color: AppTheme.primaryGlow,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+
+                // Tag
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: tagBg,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: tagBorder),
+                  ),
+                  child: Text(
+                    tr('PILIHAN BAHASA', 'LANGUAGE PREFERENCE'),
+                    style: const TextStyle(
+                      color: AppTheme.primaryGlow,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // Title
+                Text(
+                  tr('Pilih Bahasa Aplikasi', 'Choose App Language'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: titleColor,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                    height: 1.25,
+                  ),
+                ),
+                const SizedBox(height: 8),
+
+                // Description
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 340),
+                  child: Text(
+                    tr(
+                      'Pilih bahasa yang paling nyaman untukmu. Kamu bisa mengubahnya kapan saja di Pengaturan.',
+                      'Choose the language you are most comfortable with. You can change it anytime in Settings.',
+                    ),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: descColor,
+                      fontSize: 13,
+                      height: 1.45,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // 2 Language Option Cards
+                _buildLanguageCard(
+                  title: 'Bahasa Indonesia',
+                  subtitle: 'Edisi Sekolah Indonesia (Default)',
+                  icon: Icons.translate_rounded,
+                  iconColor: AppTheme.primaryGlow,
+                  code: 'id',
+                  isSelected: langCode == 'id',
+                  isDark: isDark,
+                ),
+                const SizedBox(height: 10),
+                _buildLanguageCard(
+                  title: 'English',
+                  subtitle: 'International English Interface',
+                  icon: Icons.language_rounded,
+                  iconColor: const Color(0xFF38BDF8),
+                  code: 'en',
+                  isSelected: langCode == 'en',
+                  isDark: isDark,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildLanguageCard({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color iconColor,
+    required String code,
+    required bool isSelected,
+    required bool isDark,
+  }) {
+    final activeBg = isDark
+        ? AppTheme.primaryShiei.withValues(alpha: 0.18)
+        : AppTheme.primaryShiei.withValues(alpha: 0.08);
+    final idleBg = isDark ? const Color(0xFF1E293B).withValues(alpha: 0.7) : const Color(0xFFF8FAFC);
+    const activeBorder = AppTheme.primaryShiei;
+    final idleBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+
+    return InkWell(
+      onTap: () {
+        LocaleController.instance.setLanguage(code);
+        setState(() {});
+      },
+      borderRadius: BorderRadius.circular(16),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        constraints: const BoxConstraints(minHeight: 68),
+        decoration: BoxDecoration(
+          color: isSelected ? activeBg : idleBg,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isSelected ? activeBorder : idleBorder,
+            width: 1.5,
+          ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: AppTheme.primaryShiei.withValues(alpha: isDark ? 0.25 : 0.12),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: iconColor.withValues(alpha: isSelected ? 0.2 : 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: iconColor, size: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            color: isDark ? Colors.white : const Color(0xFF0F172A),
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      if (isSelected) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: AppTheme.primaryShiei,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            tr('AKTIF', 'ACTIVE'),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      color: isDark ? AppTheme.textSecondary : const Color(0xFF64748B),
+                      fontSize: 12,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+              color: isSelected
+                  ? AppTheme.primaryShiei
+                  : (isDark ? const Color(0xFF475569) : const Color(0xFFCBD5E1)),
+              size: 22,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // --- SLIDE 2: WELCOME ---
   Widget _buildSlide1Welcome(bool isDark) {
     return _buildSlideContainer(
       isDark: isDark,
