@@ -492,7 +492,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                 // 2 Language Option Cards
                 _buildLanguageCard(
                   title: 'Bahasa Indonesia',
-                  subtitle: 'Edisi Sekolah Indonesia (Default)',
+                  subtitle: 'Antarmuka Bahasa Indonesia (Default)',
                   icon: Icons.translate_rounded,
                   iconColor: AppTheme.primaryGlow,
                   code: 'id',

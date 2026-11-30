@@ -143,7 +143,7 @@ class LanguageSelectorSheet {
                   code: 'id',
                   badge: 'ID',
                   title: 'Bahasa Indonesia',
-                  subtitle: 'Default · Edisi Sekolah Indonesia',
+                  subtitle: 'Default · Antarmuka Bahasa Indonesia',
                   selected: current == 'id',
                 ),
                 const SizedBox(height: 10),

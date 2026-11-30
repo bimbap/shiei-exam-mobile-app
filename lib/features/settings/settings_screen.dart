@@ -15,6 +15,7 @@ import '../../core/theme/theme_controller.dart';
 import '../../core/update/app_update_service.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../shared/widgets/app_notification.dart';
+import '../../shared/widgets/language_selector_sheet.dart';
 import '../exam_player/url_exam_player.dart';
 import 'legal_document_screen.dart';
 import 'widgets/browser_account_picker_sheet.dart';
@@ -1826,115 +1827,75 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildLanguageSelector(bool isDark, Color cardBg, Color cardBorder, Color titleColor, Color textColor) {
     final isEn = LocaleController.instance.isEn;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: cardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            tr(
-              'Pilih bahasa antarmuka aplikasi (diterapkan langsung):',
-              'Choose the app interface language (applied immediately):',
-            ),
-            style: TextStyle(fontSize: 12, color: textColor),
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => LanguageSelectorSheet.show(context),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: cardBg,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: cardBorder),
           ),
-          const SizedBox(height: 12),
-          Container(
-            height: 46,
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(23),
-              border: Border.all(
-                color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                width: 1.2,
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryGlow.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppTheme.primaryGlow.withValues(alpha: 0.32)),
+                ),
+                child: const Icon(Icons.translate_rounded, color: AppTheme.primaryGlow, size: 21),
               ),
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final segmentWidth = constraints.maxWidth / 2;
-                return Stack(
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AnimatedPositioned(
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeInOutCubic,
-                      left: isEn ? segmentWidth : 0,
-                      top: 0,
-                      bottom: 0,
-                      width: segmentWidth,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                          borderRadius: BorderRadius.circular(19),
-                          border: Border.all(
-                            color: isDark
-                                ? AppTheme.primaryShiei.withValues(alpha: 0.5)
-                                : const Color(0xFFCBD5E1),
-                            width: 1.2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: isDark
-                                  ? AppTheme.primaryShiei.withValues(alpha: 0.2)
-                                  : const Color(0x180F172A),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
+                    Text(
+                      isEn ? 'English' : 'Bahasa Indonesia',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: titleColor,
                       ),
                     ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(19),
-                            onTap: () => LocaleController.instance.setLanguage('id'),
-                            child: Center(
-                              child: Text(
-                                'Bahasa Indonesia',
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: !isEn ? FontWeight.w800 : FontWeight.w600,
-                                  color: !isEn
-                                      ? AppTheme.primaryShiei
-                                      : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(19),
-                            onTap: () => LocaleController.instance.setLanguage('en'),
-                            child: Center(
-                              child: Text(
-                                'English',
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: isEn ? FontWeight.w800 : FontWeight.w600,
-                                  color: isEn
-                                      ? AppTheme.primaryShiei
-                                      : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 3),
+                    Text(
+                      tr(
+                        'Ketuk untuk mengganti bahasa antarmuka aplikasi',
+                        'Tap to switch the app interface language',
+                      ),
+                      style: TextStyle(fontSize: 11.5, color: textColor),
                     ),
                   ],
-                );
-              },
-            ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryGlow.withValues(alpha: isDark ? 0.18 : 0.1),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  isEn ? 'EN' : 'ID',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.primaryGlow,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Icon(Icons.chevron_right_rounded, color: AppTheme.textMuted),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

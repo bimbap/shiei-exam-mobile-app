@@ -679,8 +679,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                           fontSize: 12,
                                           color: AppTheme.primaryGlow,
                                           fontWeight: FontWeight.w600,
-                                          decoration: TextDecoration.underline,
-                                          decorationColor: AppTheme.primaryGlow,
                                         ),
                                       ),
                                     ],
