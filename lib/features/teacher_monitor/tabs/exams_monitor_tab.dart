@@ -2869,7 +2869,7 @@ class ExamsMonitorTabState extends State<ExamsMonitorTab> with TickerProviderSta
     final examId = exam['id'] is int ? exam['id'] as int : int.tryParse(exam['id']?.toString() ?? '') ?? 0;
     final isSelected = _selectedExamIds.contains(examId);
     final title = exam['title']?.toString() ?? tr('Ujian', 'Exam');
-    final subject = exam['subject']?.toString() ?? tr('Umum', 'General');
+    final subject = localizeSubject(exam['subject']?.toString());
     final token = exam['token']?.toString() ?? '-';
     final tokenMode = exam['token_mode']?.toString() ?? 'static';
     final bool hasToken = token.isNotEmpty && token != '-' && token != 'TIDAK-ADA';

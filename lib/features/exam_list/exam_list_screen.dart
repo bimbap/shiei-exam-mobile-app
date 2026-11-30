@@ -2152,7 +2152,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
 
     final score = item['score'];
     final title = link['title'] ?? tr('Ujian Digital', 'Digital Exam');
-    final subject = link['subject'] ?? tr('Umum', 'General');
+    final subject = localizeSubject(link['subject']?.toString());
     final duration = link['duration_minutes'] ?? 60;
     final startTime = item['start_time'] ?? item['created_at'];
     final endTime = item['end_time'] ?? item['updated_at'];
@@ -2730,7 +2730,8 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                         final log = rawLog is Map ? Map<String, dynamic>.from(rawLog) : <String, dynamic>{};
                                         final eventType = log['event_type']?.toString();
                                         final eventLabel = formatViolationLabel(eventType);
-                                        final details = log['details']?.toString();
+                                        final rawDetails = log['details']?.toString();
+                      final details = localizeViolationDetail(rawDetails);
                                         final occurredAt = formatDate(log['occurred_at']);
                                         final rawLogUnlocker = log['unlocked_by_name']?.toString();
                                         final logUnlocker = (rawLogUnlocker != null && rawLogUnlocker.isNotEmpty)
@@ -2787,7 +2788,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                                                         color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                                                       ),
                                                     ),
-                                                    if (details != null && details.isNotEmpty) ...[
+                                                    if (details.isNotEmpty) ...[
                                                       const SizedBox(height: 5),
                                                       Text(
                                                         details,
@@ -3175,7 +3176,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
                           : (isEnded ? Icons.event_busy_rounded : Icons.timelapse_rounded)));
 
               // Date formatting
-              final subject = (link['subject'] ?? tr('Umum', 'General')).toString();
+              final subject = localizeSubject(link['subject']?.toString());
               String dateFormattedText = tr('Waktu Fleksibel', 'Flexible Schedule');
               final rawDate = item['start_time'] ?? item['created_at'];
               if (rawDate != null) {
@@ -4485,7 +4486,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
 
   Widget _buildExamCard(Map<String, dynamic> exam) {
     final isDark = AppTheme.isDark(context);
-    final subject = exam['subject'] ?? tr('Umum', 'General');
+    final subject = localizeSubject(exam['subject']?.toString());
     final className = exam['class_major']?['name'] ?? tr('Semua Kelas', 'All Classes');
     final teacherName = (exam['teacher_name'] ?? exam['creator']?['name'])?.toString();
     final duration = exam['duration'] ?? exam['duration_minutes'] ?? 60;

@@ -243,7 +243,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> with SingleTickerPr
       if (mounted) _syncCallTicker(_examStudents);
     });
     final title = _currentExam['title']?.toString() ?? tr('Detail Ujian', 'Exam Details');
-    final subject = _currentExam['subject']?.toString() ?? tr('Umum', 'General');
+    final subject = localizeSubject(_currentExam['subject']?.toString());
     final token = _currentExam['token']?.toString() ?? '-';
     final duration = _currentExam['duration_minutes']?.toString() ?? '60';
     String className = tr('Semua Kelas', 'All Classes');
