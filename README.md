@@ -9,7 +9,7 @@
   <a href="https://github.com/bimbap/shiei-exam-mobile-app/releases"><img src="https://img.shields.io/badge/Release-v2.7.0-EA580C?style=for-the-badge" alt="Release v2.7.0" /></a>
 </p>
 
-> *Project SHIEI — Menjaga Integritas, Mengawal Kejujuran Ujian.*
+> *Project SHIEI — Guarding Integrity, Upholding Exam Honesty.*
 
 ---
 
