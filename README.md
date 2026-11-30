@@ -6,7 +6,7 @@
   <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter" /></a>
   <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-3.x-0175C2?style=for-the-badge&logo=dart&logoColor=white" alt="Dart" /></a>
   <img src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS-16A34A?style=for-the-badge" alt="Platform" />
-  <a href="https://github.com/bimbap/shiei-exam-mobile-app/releases"><img src="https://img.shields.io/badge/Release-v2.7.0-EA580C?style=for-the-badge" alt="Release v2.7.0" /></a>
+  <a href="https://github.com/bimbap/shiei-exam-mobile-app/releases"><img src="https://img.shields.io/badge/Release-v2.8.0-EA580C?style=for-the-badge" alt="Release v2.8.0" /></a>
 </p>
 
 > *Project SHIEI — Guarding Integrity, Upholding Exam Honesty.*
@@ -96,4 +96,4 @@ lib/
 
 ## 👨‍💻 Author
 
-**Ibrahim Muliatama** ([@bimbap](https://github.com/bimbap))
+[@bimbap](https://github.com/bimbap)
